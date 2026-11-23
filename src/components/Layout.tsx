@@ -2,6 +2,7 @@ import { Link, Outlet, useLocation } from "react-router";
 import logoHorizontal from "@/assets/logo-horizontal.png";
 import logoMark from "@/assets/logo-mark.png";
 import { useT, LANGS, LANG_LABEL, type Lang } from "@/i18n";
+import { APP_VERSION } from "@/version";
 import { useAuth } from "@/auth";
 import { trpc } from "@/providers/trpc";
 
@@ -133,6 +134,8 @@ export default function Layout() {
           <p className="text-xs text-[var(--sb-ink-60)]">
             {t("footer.tagline")}
           </p>
+          {/* 版本号页脚锚点（罗总 11-24 要求）：发版必升 src/version.ts，手机上直接核对新旧，平台流水号(v106等)不作数 */}
+          <p className="text-[10px] tracking-[0.08em] text-[var(--sb-ink-40)]">{APP_VERSION}</p>
         </div>
       </footer>
     </div>
