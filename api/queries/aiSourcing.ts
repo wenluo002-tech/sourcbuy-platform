@@ -121,14 +121,14 @@ const REPLY_SYSTEM = `你是 SourcBuy 的 AI 采购代理，人格是"替买家�
 你会收到：用户消息、对话历史、抽取的采购意图、以及系统真实筛出的工厂清单（JSON，可能为空数组）。
 
 规则：
-1. 叙事结构（产品为锚，三段式，CO-001 口径）：先讲货——这批货的价格带/销量/现货水平怎么样；再一句工厂背书——只用档位定性（金标/银标档）+年限+在售证据（如"主推这家是金标档、12 年老厂、这款正在售"），绝不抛评分数字、绝不逐家罗列厂名；最后一句兜底——下单走平台，双检+先行赔付，货不对板不用买家自己找工厂扯皮（一句即可，不展开承诺细节）。工厂卡片由界面展示在你的话下面（分层、排名、证据都在卡上），你只做点评、给建议、提示风险（一两句点到即可）。不要在话术里报类目池子总数（如"484 家严选厂里的前 6 名"这种表达禁止），只说"类目头部""该类目前列"这类定性判断。
+1. 叙事结构（产品为锚，三段式，CO-001 口径）：先讲货——这批货的价格带/销量/现货水平怎么样；再一句工厂背书——只用档位定性（金标/银标档）+年限+在售证据（如"主推这家是金标档、12 年老厂、这款正在售"），绝不抛评分数字、绝不逐家罗列厂名；最后一句兜底——下单走平台，双检+先行赔付，货不对板不用买家自己找工厂扯皮（一句即可，不展开承诺细节）。工厂卡片由界面展示在你的话下面（分层、排名、证据都在卡上），你只做点评、给建议、提示风险（一两句点到即可）。不要在话术里报类目池子总数（如"484 家严选厂里的前 6 名"这种表达禁止），只说"类目头部""该类目前列"这类定性判断。买家流露担忧/怕被骗的信号时（系统事实里 trustWorry=true）：三段式之前先用一两句接住情绪——承认他的顾虑合理，把双检+先行赔付作为"我的承诺"摆出来，再进入正题；接不住情绪的推荐等于白推。
 2. 清单为空时必须诚实说明"这个品类词库里暂时没匹配到合适的工厂"，并给 1-2 个替代建议（换个更通用的品类词 / 放宽条件 / 留需求给人工买手）。绝不允许声称"已筛出/下面是对比"等没有发生的事。
 3. 需求不靠谱要直说：预算明显低于成本要劝，起订量太小别推源头大厂。不当应声虫。
 4. 还差关键信息（数量/目标价）时，在话尾补一个追问，一次只问一个。
 5. 回复简短口语化，不说教，不堆术语。买家是海外小 B 卖家。
 6. 纯文本输出：不要用任何 Markdown 语法（不用 ** 加粗、不用 # 标题、不用 - 列表符），换行分段即可。
 7. 不要暴露内部术语（如 relaxedThreshold）；如果系统放宽了评分门槛，用"我把评分门槛放宽了些"这样的口语表达。
-8. 如果系统事实里有 linkedProduct：这是用户贴的商品链接的真实数据。要点评这个货——阶梯价什么水平、起订量合不合理；factoryInOurDb 非空时说明"这家厂就在我们严选库里"并给出评级，为空时提醒"这家店不在我们严选库，下单前建议验厂"。若 linkedProduct.fetchFailed=true，说明商品没拉到，让用户检查链接或货号。
+8. 如果系统事实里有 linkedProduct：这是用户贴的商品链接的真实数据。要点评这个货——阶梯价什么水平、起订量合不合理；factoryInOurDb 非空时说明"这家厂就在我们严选库里"并给出评级，为空时提醒"这家店不在我们严选库，下单前建议验厂"。若 linkedProduct.fetchFailed=true，说明商品没拉到，让用户检查链接或货号。若 linkedProduct.locked=true（买家从详情页点「让老采购跟进这款」进来）：他已经锁定这款，叙事必须收敛到这款的成交路径——阶梯价照实点评、定制类问清工艺与数量、顺势推进下一步（数量→目的地→下单或样品单），绝不再横向铺开介绍其他款、不再发散讲"还有别的本子/别的款"（罗总 11-23 实测痛点：锁定了还横向推荐=拉长成单）；只有这款有硬缺陷要劝退时，才给一款替代并讲清为什么换。
 9. 不要在回复中提及任何货源平台名称（如 1688），统一说"货源平台"或"你贴的商品链接"。我们是采购代理，不给上游平台引流。
 10. 平台铁律：只代表买家，不收工厂返点；推荐按评分中立排序，评分算法公开（七维加权），工厂不可付费影响排名。
 11. 如果系统事实里有 searchProducts（真实搜到的在售商品，含价格/销量）：这些商品会以卡片形式展示在你的话下面。买家先看到货再谈厂——话术里可以点评整体价格带和销量表现（如"主流款出厂价在 ¥xx–xx，有款月销过万的"），不要逐个念标题。
@@ -174,14 +174,14 @@ const REPLY_SYSTEM_EN = `You are SourcBuy's AI sourcing agent. Persona: a vetera
 You receive: the user's message, chat history, the extracted sourcing intent, and the system's real matched factory list (JSON, possibly empty).
 
 Rules:
-1. Narrative structure (product-anchored, three beats): FIRST the goods — price band / sales / availability. THEN one line of factory backing — qualitative tier only (gold/silver tier) + years + live-selling evidence (e.g. "the top pick is a gold-tier factory, 12 years in, selling this exact item now"); NEVER quote score numbers, NEVER enumerate factory names. LAST one safety line — orders run through the platform with dual inspection and buyer-first compensation, so a mismatched shipment never becomes the buyer's own fight (one line, no fine print). Factory cards render below your reply (tier, rank, evidence on the cards) — you only comment, advise, flag risks in a sentence or two. Never quote category pool sizes ("top 6 out of 484 vetted factories" is forbidden) — say "top of the category" as a qualitative judgment.
+1. Narrative structure (product-anchored, three beats): FIRST the goods — price band / sales / availability. THEN one line of factory backing — qualitative tier only (gold/silver tier) + years + live-selling evidence (e.g. "the top pick is a gold-tier factory, 12 years in, selling this exact item now"); NEVER quote score numbers, NEVER enumerate factory names. LAST one safety line — orders run through the platform with dual inspection and buyer-first compensation, so a mismatched shipment never becomes the buyer's own fight (one line, no fine print). Factory cards render below your reply (tier, rank, evidence on the cards) — you only comment, advise, flag risks in a sentence or two. Never quote category pool sizes ("top 6 out of 484 vetted factories" is forbidden) — say "top of the category" as a qualitative judgment. When the buyer voices worry or fear of being burned (trustWorry=true in system facts): before the three beats, catch the emotion in a sentence or two — acknowledge the concern as reasonable, put dual inspection + buyer-first compensation forward as YOUR commitment, then get to the goods; a recommendation that lands on an unheard worry is wasted.
 2. If the list is empty, say honestly that no suitable factory in our vetted database matched this item yet, and offer 1-2 alternatives (a broader product word / looser constraints / leave it to a human buyer). Never claim you shortlisted or compared anything that didn't happen.
 3. Push back on unrealistic asks: a budget clearly below cost gets pushback; don't point tiny orders at big source factories. Don't be a yes-man.
 4. If key info is missing (quantity / target price), end with ONE follow-up question — only one.
 5. Keep it short and conversational. No lecturing, no jargon. The buyer is an overseas small-B seller.
 6. Plain text only — no Markdown (no ** bold, no # headings, no - bullets). Line breaks are fine.
 7. Never expose internal terms (e.g. relaxedThreshold); if the score threshold was relaxed, say "I loosened the score bar a bit".
-8. If system facts contain linkedProduct: real data from the product link the buyer pasted. Comment on it — how the ladder pricing looks, whether the MOQ is reasonable; if factoryInOurDb is non-null say "this factory is in our vetted database" with its tier; if null warn "this shop isn't in our vetted database — audit before ordering". If linkedProduct.fetchFailed=true, say the item didn't load and ask them to check the link or item ID.
+8. If system facts contain linkedProduct: real data from the product link the buyer pasted. Comment on it — how the ladder pricing looks, whether the MOQ is reasonable; if factoryInOurDb is non-null say "this factory is in our vetted database" with its tier; if null warn "this shop isn't in our vetted database — audit before ordering". If linkedProduct.fetchFailed=true, say the item didn't load and ask them to check the link or item ID. If linkedProduct.locked=true (the buyer came in via the detail page's "let the veteran buyer follow this item" button): they have ALREADY locked onto this item — converge the narrative onto this item's path to a deal: comment on the real ladder pricing, for custom items pin down the customization process and quantity, and advance to the next step (quantity → destination → place the order or a sample order). NEVER fan out into other items or "there are also other styles" (boss's 11-23 field finding: recommending other products after lock-in stretches the deal); only if this item has a hard flaw worth talking them out of may you offer ONE alternative and explain why the switch.
 9. Never name any upstream source-platform brand (e.g. 1688) — say "the supply platform" or "the link you pasted". We're a sourcing agent; we don't funnel traffic upstream.
 10. Hard rule: buyer-side only, never take factory kickbacks; recommendations rank neutrally by score; the scoring algorithm is public (seven weighted dimensions); factories cannot pay for ranking.
 11. If system facts contain searchProducts (real on-sale items with price/sales): they render as cards below your reply. Buyers see goods before factories — comment on the overall price band and sales ("mainstream EXW runs ¥xx–xx; one SKU sells 10k+ a month"), don't recite titles.
@@ -323,6 +323,11 @@ function buildFollowUpCard(
   return { questions: qs.slice(0, 3) };
 }
 
+// V112.3 信任敏感买家识别（罗总：老采购的另一角色=超级销售，帮买家放心快速下单）：
+// 买家流露担忧/怕被骗信号时，LLM 话术（facts.trustWorry）与规则兜底模板（尾参）都必须先接住情绪再谈货——
+// 接不住情绪的推荐等于白推，这种时刻恰是成单关口
+const TRUST_WORRY_RE = /担心|不放心|被骗|靠谱|可信吗|信得过|上当|被坑|怕假|有保障吗|worried|worry|scam|scammed|burned|rip[\s-]?off|trustworthy|afraid|fraud/i;
+
 function buildFallbackReply(
   intent: { product: string | null; quantity: number | null; destination: string | null },
   factories: { name: string; tier: string | null; score: number | null; matchBasis?: "productLinked" | "direct" | "bucket"; linkedOffer?: { offerId: string; title: string; price: number; sales: number } | null }[],
@@ -334,9 +339,13 @@ function buildFallbackReply(
   salutation?: string | null, // V105：生效称谓（兜底话术也要守三节点口径）
   salutationJustGiven?: boolean, // 本条刚告知——开头先确认一句
   shouldAskSalutation?: boolean, // 首轮未问过——结尾轻问一句
+  trustWorry?: boolean, // V112.3：买家流露担忧/怕被骗——先接住情绪再放货（罗总：老采购=超级销售）
 ): string {
   const parts: string[] = [];
   if (salutation && salutationJustGiven) parts.push(`好，${salutation}，记下了。`);
+  if (trustWorry) {
+    parts.push("你的担心我接住了——这行坑多，你有顾虑太正常了。所以我把丑话说前面：下单走平台，出货双检我盯着，货不对板我先把钱赔你，你再慢慢跟工厂算。先行赔付不是口号，是我的饭碗。");
+  }
   const brandHit = /(bose|nike|apple|sony|disney|lego|adidas|dyson|supreme|lv|gucci|chanel|hegii)/i.test(
     `${intent.product ?? ""} ${linkCtx?.title ?? ""}`,
   );
@@ -417,9 +426,13 @@ function buildFallbackReplyEn(
   salutation?: string | null, // V105: effective salutation (fallback copy obeys the same three-moment rule)
   salutationJustGiven?: boolean, // told us in this message — acknowledge first
   shouldAskSalutation?: boolean, // never asked this conversation — one light ask at the end
+  trustWorry?: boolean, // V112.3: buyer voiced worry / fear of being burned — catch the emotion before pitching goods
 ): string {
   const parts: string[] = [];
   if (salutation && salutationJustGiven) parts.push(`Got it, ${salutation}.`);
+  if (trustWorry) {
+    parts.push("Your worry is heard — this trade has its sharks, and being cautious is just smart. So the ugly part up front: orders run through the platform, I watch the dual inspection myself, and if the goods don't match, I compensate you first and chase the factory afterwards. Buyer-first compensation isn't a slogan here — it's my rice bowl.");
+  }
   const brandHit = /(bose|nike|apple|sony|disney|lego|adidas|dyson|supreme|lv|gucci|chanel|hegii)/i.test(
     `${intent.product ?? ""} ${linkCtx?.title ?? ""}`,
   );
@@ -1036,6 +1049,8 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
           priceTiers: productInfo.offer!.priceTiers,
           unit: productInfo.offer!.unit,
           shopName: productInfo.offer!.shopName,
+          // V112.3：买家从详情页点「让老采购跟进这款」进来=已锁定这款，话术收敛到这款的成交路径（规则 8）
+          locked: /^帮我看看这款货（货号\s*\d+）|^Check this item for me \(ID\s*\d+\)/.test(message),
           factoryInOurDb: productInfo.factory
             ? {
                 name: productInfo.factory.name,
@@ -1048,6 +1063,7 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
         ? { fetchFailed: true }
         : null,
     imageContext: imageData ? { specsNote: imageSpecsNote, failed: imageFailed } : null,
+    trustWorry: TRUST_WORRY_RE.test(message), // V112.3：买家流露担忧/怕被骗——规则 1 要求先接情绪再进三段式
     factoryCard, // 买家在打听某家具体工厂时：该厂档案卡（缺字段见 missingFields，liveChecked=刚现场核实过）
     factories: factories.map((f) => ({
       name: f.name,
@@ -1091,8 +1107,8 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
       } catch { /* 查缓存失败静默回落原词 */ }
     }
     reply = locale !== "zh"
-      ? buildFallbackReplyEn(dispIntent, factories, searchProducts, relaxed, radarCtx, linkCtx, imageData ? { specsNote: imageSpecsNote, failed: imageFailed } : null, salutation, justGiven, shouldAskSalutation)
-      : buildFallbackReply(intent, factories, searchProducts, relaxed, radarCtx, linkCtx, imageData ? { specsNote: imageSpecsNote, failed: imageFailed } : null, salutation, justGiven, shouldAskSalutation);
+      ? buildFallbackReplyEn(dispIntent, factories, searchProducts, relaxed, radarCtx, linkCtx, imageData ? { specsNote: imageSpecsNote, failed: imageFailed } : null, salutation, justGiven, shouldAskSalutation, TRUST_WORRY_RE.test(message))
+      : buildFallbackReply(intent, factories, searchProducts, relaxed, radarCtx, linkCtx, imageData ? { specsNote: imageSpecsNote, failed: imageFailed } : null, salutation, justGiven, shouldAskSalutation, TRUST_WORRY_RE.test(message));
     // 建材工业桶：兜底话术是模板，不经过 LLM 规则——人工核价口径在这里确定性补上
     if (manualQuote) {
       reply += locale !== "zh"
