@@ -32,7 +32,10 @@ function FactoryDetailView({ f }: { f: any }) {
     for (const k of IMAGE_GROUP_KEYS) {
       const label = t(`factoryDetail.photoGroups.${k}`) as string;
       const list = ((f.images as Record<string, string[]>)?.[k] ?? [])
-        .filter((u: string) => /^https?:\/\//i.test(u))
+        // 2026-11-25 事故修复：后端图片代理（11-15 权益锁）把 images 改写为 /api/img/{token} 相对路径，
+        // 原过滤器只放行 http(s) 绝对 URL → 代理图被全部滤光，实拍图集整区块不渲染（"图片消失"根因）。
+        // 同源相对路径（/api/、/uploads/）天然安全；http(s) 白名单外域名直出；其余协议（javascript:/data:）仍拦截。
+        .filter((u: string) => /^https?:\/\//i.test(u) || u.startsWith("/api/") || u.startsWith("/uploads/"))
         .slice(0, 6);
       for (const src of list) out.push({ src, group: label });
     }
