@@ -203,21 +203,40 @@ app.get("/api/img/:token", async (c) => {
       }
     }
   } catch { /* 缓存读失败回落代理 */ }
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 12_000);
+  // 回源加固（2026-11-24，线上容器无缓存全量回源 alicdn 大面积失败事故）：
+  // ① 超时 12s→25s（海外/跨境链路 12s 不够，abort 直接 502）
+  // ② 带 Referer 伪装为 1688 站内请求（防盗链标准做法；仅服务端请求头，买家不可见，不违前台不露上游名纪律）
+  // ③ 失败重试 1 次（偶发抖动不自弃）
+  const fetchOnce = async (): Promise<{ buf: Buffer; mime: string } | null> => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 25_000);
+    try {
+      const r = await fetch(url, {
+        signal: ctl.signal,
+        redirect: "follow",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+          Accept: "image/avif,image/webp,image/*,*/*;q=0.8",
+          Referer: "https://www.1688.com/",
+        },
+      });
+      const mime = (r.headers.get("content-type") ?? "").toLowerCase();
+      if (!r.ok || !mime.startsWith("image/")) return null;
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length === 0 || buf.length > 15 * 1024 * 1024) return null;
+      return { buf, mime };
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const got = (await fetchOnce()) ?? (await fetchOnce());
+  if (!got) return c.json({ error: "Bad Gateway" }, 502);
   try {
-    const r = await fetch(url, {
-      signal: ctl.signal,
-      redirect: "follow",
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; SourcBuy-ImgProxy/1.0)", Accept: "image/*,*/*;q=0.8" },
-    });
-    const mime = (r.headers.get("content-type") ?? "").toLowerCase();
-    if (!r.ok || !mime.startsWith("image/")) return c.json({ error: "Not Found" }, 404);
-    const buf = Buffer.from(await r.arrayBuffer());
-    if (buf.length === 0 || buf.length > 15 * 1024 * 1024) return c.json({ error: "Not Found" }, 404);
     // 写-behind：压缩后回写本地库（.part+rename 防半截；任何失败静默，不影响出图）——浏览过的图自动沉淀为压缩本地资产
-    const s = await shrinkImage(buf, mime);
-    const savePath = s.buf !== buf ? absC : abs;
+    const s = await shrinkImage(got.buf, got.mime);
+    const savePath = s.buf !== got.buf ? absC : abs;
     try { fs.mkdirSync(IMG_LOCAL_ROOT, { recursive: true }); const part = savePath + ".part"; fs.writeFileSync(part, s.buf); fs.renameSync(part, savePath); } catch { /* 只读环境跳过 */ }
     c.header("Content-Type", s.mime);
     c.header("Cache-Control", "public, max-age=604800, immutable"); // token 确定性，可长缓存
@@ -225,8 +244,6 @@ app.get("/api/img/:token", async (c) => {
     return c.body(new Uint8Array(s.buf));
   } catch {
     return c.json({ error: "Bad Gateway" }, 502);
-  } finally {
-    clearTimeout(timer);
   }
 });
 

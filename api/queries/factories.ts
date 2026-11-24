@@ -89,7 +89,8 @@ export async function findFactories(f: FactoryFilter) {
       .where(where),
   ]);
   // v90 补漏：列表出口同样过图片代理（v89 只覆盖了 match/detail 等六处，此处漏网）
-  return { rows: rows.map((r) => { const m = maskFactory(r, !!f.unlocked); if (m.mainImage) m.mainImage = proxyImageUrl(m.mainImage); return m; }), total: cnt[0]?.c ?? 0, page, pageSize, category: categoryMatched };
+  // 2026-11-24 二次补漏：images 字典此前整个裸奔（买家复制图片地址→提取卖家身份反查源头店，权益锁被绕开），一并改写
+  return { rows: rows.map((r) => { const m = maskFactory(r, !!f.unlocked); if (m.mainImage) m.mainImage = proxyImageUrl(m.mainImage); if (m.images) m.images = Object.fromEntries(Object.entries(m.images as Record<string, unknown>).map(([k, v]) => [k, proxyImageList(v)])); return m; }), total: cnt[0]?.c ?? 0, page, pageSize, category: categoryMatched };
 }
 
 function eq2(col: any, val: any) {
