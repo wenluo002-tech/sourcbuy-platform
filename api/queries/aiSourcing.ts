@@ -268,65 +268,16 @@ function localIntentFallback(message: string): z.infer<typeof intentSchema> {
 }
 
 // 话术生成超时/失败时的规则兜底——只用系统已拿到的真实数据，一句都不编
-// ============ 补充问题卡（规则驱动，零 LLM）：缺关键信息时随回复附一张结构化卡 ============
-// 与参考站差异：非阻塞（匹配结果照出，卡附在下面）+ 多题同卡一次提交 + 常驻"跳过直接寻源"。
-// 一个采购需求只问一轮：买家答过（[补充]）或跳过（[跳过补充]）后，本轮会话不再出卡。
-export interface FollowUpQuestion {
-  key: "quantity" | "destination" | "deadline";
-  label: string;
-  why: string; // 老采购口吻解释"为什么问这个"——参考站的 Why I ask 是好设计，照抄
-  options: string[];
-}
-export interface FollowUpCard {
-  questions: FollowUpQuestion[];
-}
-function buildFollowUpCard(
-  intent: { product: string | null; quantity: number | null; destination: string | null; isGreeting: boolean },
-  message: string,
-  history: ChatMsg[],
-  locale: string = "zh"
-): FollowUpCard | null {
-  if (!intent.product || intent.isGreeting) return null;
-  if (message.startsWith("[补充]") || message.startsWith("[跳过补充]")) return null; // 本轮就是答卡/跳卡
-  const answered = history.some(
-    (m) => m.role === "user" && (m.content.startsWith("[补充]") || m.content.startsWith("[跳过补充]"))
-  );
-  if (answered) return null; // 答过/跳过，不再追问
-  const qs: FollowUpQuestion[] = [];
-  const en = locale !== "zh"; // 追问卡硬编码文案只有中英两套：非中文买家走英文（UI 壳已是买家语言，话术文案逐步补）
-  if (!intent.quantity) {
-    qs.push({
-      key: "quantity",
-      label: en ? "Roughly how many units first?" : "大概先要多少量？",
-      why: en ? "Quantity sets the service-fee tier — and whether you can share a container to cut freight" : "量决定走哪档服务费，也决定能不能拼柜省运费",
-      options: en ? ["Samples first", "100–500 pcs", "500–2,000 pcs", "2,000+ pcs"] : ["先拿样看看", "100–500 件", "500–2,000 件", "2,000 件以上"],
-    });
-  }
-  if (!intent.destination) {
-    qs.push({
-      key: "destination",
-      label: en ? "Which market is it headed to?" : "发往哪个市场？",
-      why: en ? "With a destination I can price landed cost (freight + customs included); without it I can only quote EXW" : "有了目的地我才能算到手价（运费清关全含），不然只能报出厂价",
-      options: en ? ["USA", "Europe", "Southeast Asia", "Middle East", "Latin America", "Other"] : ["美国", "欧洲", "东南亚", "中东", "拉美", "其他"],
-    });
-  }
-  const allUserText = message + history.filter((m) => m.role === "user").map((m) => m.content).join(" ");
-  if (!/[天周月个]内|交期|交货|尽快|越快|急|urgent|deadline|asap|within|month|week/i.test(allUserText)) {
-    qs.push({
-      key: "deadline",
-      label: en ? "How soon do you need it?" : "希望多久能到？",
-      why: en ? "A tight deadline rules out sea freight — the plan and price change completely" : "交期紧就走不了海运，方案和价格完全不一样",
-      options: en ? ["ASAP", "Within 1 month", "1–2 months", "Not set yet"] : ["越快越好", "1 个月内", "1–2 个月", "还没定"],
-    });
-  }
-  if (!qs.length) return null;
-  return { questions: qs.slice(0, 3) };
-}
 
 // V112.3 信任敏感买家识别（罗总：老采购的另一角色=超级销售，帮买家放心快速下单）：
 // 买家流露担忧/怕被骗信号时，LLM 话术（facts.trustWorry）与规则兜底模板（尾参）都必须先接住情绪再谈货——
 // 接不住情绪的推荐等于白推，这种时刻恰是成单关口
 const TRUST_WORRY_RE = /担心|不放心|被骗|靠谱|可信吗|信得过|上当|被坑|怕假|有保障吗|worried|worry|scam|scammed|burned|rip[\s-]?off|trustworthy|afraid|fraud/i;
+
+// CTA 锁定款跳入的 prefill 消息格式（V112.3）：买家已锁定这款，多处逻辑据此豁免/收敛
+const LOCKED_CTA_RE = /^帮我看看这款货（货号\s*\d+）|^Check this item for me \(ID\s*\d+\)/;
+// CO-005-1 确认卡定制维度：买家原话提到定制才显示该 chip（本地检测，绝不硬凑）
+const CUSTOM_MENTION_RE = /logo|定制|贴牌|OEM|ODM|印刷|印字|烫金|custom|personaliz/i;
 
 function buildFallbackReply(
   intent: { product: string | null; quantity: number | null; destination: string | null },
@@ -732,6 +683,47 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
     }
   }
 
+  // ---- CO-005-1 复述确认卡（决策单 SB-D-2026-11-24-01，罗总 11-24 拍板 v2 路径分治）----
+  // 路径 B：首条有效需求缺数量 → 先出需求确认卡（chips 复述听懂的部分+数量点选），
+  // 买家点「没错，开跑」才跑搜索——确认前零搜索零 LLM 成本，卡片文案全在前端 i18n。
+  // 路径 A：信息齐全（有数量）不拦，直接开跑，答卡顶挂 echoChips 可点改（见末尾 return）。
+  // 豁免：CTA 锁定款跳入/贴货号直达（买家已锁定这款，V112.3 收敛优先）、纯问候、非首条消息。
+  const firstUserMsg = !history.some((m) => m.role === "user");
+  const lockedCta = LOCKED_CTA_RE.test(message);
+  if (firstUserMsg && !intent.isGreeting && intent.product && intent.quantity == null && !lockedCta && !offerId && !productInfo) {
+    let dispProduct = intent.product;
+    if (locale !== "zh") {
+      try {
+        const { translateTexts } = await import("../lib/translate");
+        const pm = await translateTexts([intent.product], locale); // 品类词必须等翻译——确认卡出中文词是 i18n 事故
+        if (pm[intent.product]) dispProduct = pm[intent.product];
+      } catch { /* 翻译失败留原词，不阻塞确认卡 */ }
+    }
+    return {
+      reply: null, // 确认卡场景无文字气泡——卡片即回复
+      // 占位文本：前端 turn.content 与后端落库都用它——空 assistant 消息进 history 会被 LLM 网关 400 拒（实测）
+      replyStored:
+        locale !== "zh"
+          ? "(Requirement confirm card sent — waiting for the buyer to confirm quantity)"
+          : "（已发需求确认卡，等待买家确认数量）",
+      understood: true,
+      intent: { product: intent.product, quantity: null, destination: intent.destination, region: intent.region, budgetNote: intent.budgetNote },
+      intentSources: null, // 确认卡本身就是复述，来源行重复且 product 未翻译会漏中文——不渲染
+      confirm: {
+        product: dispProduct,
+        destination: intent.destination,
+        budgetNote: intent.budgetNote,
+        region: intent.region,
+        custom: CUSTOM_MENTION_RE.test(message) || null, // 提到定制才显示该 chip
+      },
+      factories: [],
+      products: [],
+      product: null,
+      followUp: null,
+      salutation,
+    };
+  }
+
   // 阶段二：真实匹配（先按 85 分门槛，不足 3 家放宽门槛补齐）
   // 品类词来源：意图抽取优先；用户贴了商品链接时，从真实商品标题/类目兜底
   let keyword = intent.product;
@@ -1050,7 +1042,7 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
           unit: productInfo.offer!.unit,
           shopName: productInfo.offer!.shopName,
           // V112.3：买家从详情页点「让老采购跟进这款」进来=已锁定这款，话术收敛到这款的成交路径（规则 8）
-          locked: /^帮我看看这款货（货号\s*\d+）|^Check this item for me \(ID\s*\d+\)/.test(message),
+          locked: LOCKED_CTA_RE.test(message),
           factoryInOurDb: productInfo.factory
             ? {
                 name: productInfo.factory.name,
@@ -1117,8 +1109,8 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
     }
   }
 
-  // 补充问题卡：规则驱动（非阻塞——结果照出，卡附在下面；答过/跳过就不再问）
-  const followUp = buildFollowUpCard(intent, message, history, locale);
+  // CO-005-1：旧追问卡已被需求确认卡吞并（决策单 SB-D-2026-11-24-01：两套卡绝不并存），此字段恒 null
+  const followUp = null;
 
   // 商品数据层翻译：locale≠zh 时批量翻标题+类目路径（缓存终身有效；失败/超时回落原文，绝不阻塞回复）。
   // 覆盖商品墙 searchProducts 与雷达/链接直达的单品卡 productInfo.offer——同一批一次调用，不多花时间。
@@ -1183,6 +1175,12 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
       ? { offer: productInfo.offer, factory: productInfo.factory }
       : null,
     followUp,
+    // CO-005-1 路径 A：信息齐全直接开跑，答卡顶挂「我理解的需求」chips（数量/目的地可点改，改即重跑）——
+    // 复述确认的价值保留、零阻塞；只首条需求挂，CTA 锁定款/贴货号不挂（锁定款卡片即复述）
+    echoChips:
+      firstUserMsg && !intent.isGreeting && intent.product && intent.quantity != null && !lockedCta && !offerId
+        ? { product: intent.product, quantity: intent.quantity, destination: intent.destination ?? null }
+        : null,
     salutation, // V105：当前生效称谓（null=未知）；前端据此写 localStorage 闭环
   };
 }

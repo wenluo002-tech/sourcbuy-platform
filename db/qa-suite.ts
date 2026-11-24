@@ -178,16 +178,16 @@ console.log("\n[3f] 探源引擎 P0 状态机（罗总 2026-11-18 终审：建�
   }
 }
 
-console.log("\n[3b] 追问卡四场景");
+console.log("\n[3b] 需求确认卡（CO-005-1 路径分治）四场景");
 {
   const a = await chat("我想采购一批瑜伽裤");
-  check("缺信息→出卡", !!a.followUp && a.followUp.questions.length >= 2, `${a.followUp?.questions?.length ?? 0}题`);
-  const b = await chat("[补充] 数量:500–2,000 件；目的地:美国", [{ role: "user", content: "我想采购一批瑜伽裤" }, { role: "assistant", content: "好的" }]);
-  check("提交补充→不再出卡", b.followUp == null);
-  const c = await chat("[跳过补充] 这些先不谈，直接帮我配", [{ role: "user", content: "我想采购保温杯" }]);
-  check("跳过→不再出卡", c.followUp == null);
-  const d = await chat("我要2000件瑜伽裤发美国，一个月内到");
-  check("信息全→不出卡", d.followUp == null);
+  check("缺数量→出确认卡（路径B，无文字气泡）", a.confirm != null && a.reply == null && a.followUp == null, a.confirm ? `product=${a.confirm.product}` : "无卡");
+  const b = await chat("[补充] 数量:500–2,000 件。原需求：我想采购一批瑜伽裤", [{ role: "user", content: "我想采购一批瑜伽裤" }, { role: "assistant", content: "（已发需求确认卡，等待买家确认数量）" }]);
+  check("确认开跑→不再出卡", b.confirm == null && b.followUp == null);
+  const c = await chat("我要2000件瑜伽裤发美国，一个月内到");
+  check("信息全→直接开跑+答卡顶chips（路径A）", c.confirm == null && c.echoChips != null && c.echoChips.quantity === 2000, JSON.stringify(c.echoChips ?? null));
+  const d = await chat("帮我看看这款货（货号 541141666008）：订书机");
+  check("CTA锁定款→不出确认卡（V112.3 收敛优先）", d.confirm == null);
 }
 
 console.log("\n[4] i18n 英文链路（locale=en 须全英文：问候兜底 / 追问卡 / 答卡协议）");
@@ -197,19 +197,18 @@ console.log("\n[4] i18n 英文链路（locale=en 须全英文：问候兜底 / �
   check("en 问候为英文", noCjk(g.reply));
   const a = await chat("I want to source a batch of yoga pants", [], "en");
   check(
-    "en 缺信息→出英文追问卡",
-    !!a.followUp && a.followUp.questions.length >= 2 &&
-      a.followUp.questions.every((q: any) => noCjk(q.label) && noCjk(q.why) && q.options.every((o: string) => noCjk(o))),
-    `${a.followUp?.questions?.length ?? 0}题`
+    "en 缺数量→出英文确认卡（品类词已翻译）",
+    a.confirm != null && a.reply == null && noCjk(a.confirm.product ?? ""),
+    `product=${a.confirm?.product ?? "无卡"}`
   );
   const b = await chat(
-    "[补充] Quantity:500–2,000 pcs；Destination:USA",
-    [{ role: "user", content: "I want to source yoga pants" }, { role: "assistant", content: "Sure" }],
+    "[补充] Quantity: 500–2,000 pcs. Original request: I want to source yoga pants",
+    [{ role: "user", content: "I want to source yoga pants" }, { role: "assistant", content: "（已发需求确认卡，等待买家确认数量）" }],
     "en"
   );
-  check("en 答卡→不再出卡", b.followUp == null);
+  check("en 确认开跑→不再出卡", b.confirm == null && b.followUp == null);
   const c = await chat("I need 2000 pcs of yoga leggings shipped to the US within one month", [], "en");
-  check("en 信息全→不再出卡", c.followUp == null);
+  check("en 信息全→路径A chips", c.confirm == null && c.echoChips != null, JSON.stringify(c.echoChips ?? null));
 }
 
 console.log("\n[5] 页面健康");

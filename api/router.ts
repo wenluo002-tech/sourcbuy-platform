@@ -278,13 +278,17 @@ export const appRouter = createRouter({
         try {
           threadId = await ensureThread({ threadId: input.threadId, anonId: input.anonId, userId: ctx.user?.id ?? null, locale: input.locale, firstMessage: input.message });
           const userMsgId = await appendMessage(threadId, "user", input.message, input.imageData ? { hasImage: true } : null);
-          await appendMessage(threadId, "assistant", result.reply, {
+          // CO-005-1：确认卡轮次 reply=null——落库用占位文本（空 assistant 消息进 history 会被 LLM 网关 400 拒），卡片本体走 payload 回放
+          const replyForStore: string = result.reply ?? (result as any).replyStored ?? "";
+          await appendMessage(threadId, "assistant", replyForStore, {
             intent: result.intent ?? null,
             factories: result.factories ?? [],
             products: result.products ?? [],
             product: result.product ?? null,
             linkContext: result.linkContext ?? null,
             followUp: result.followUp ?? null,
+            confirm: (result as any).confirm ?? null, // CO-005-1 路径 B 卡（回放用）
+            echoChips: (result as any).echoChips ?? null, // CO-005-1 路径 A chips（回放用）
             manualQuote: (result as any).manualQuote ?? false,
             sourcingRequestId: result.sourcingRequestId ?? null,
             topPick: (result as any).topPick ?? null, // V111 主推标注（回放用）

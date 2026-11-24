@@ -26,17 +26,17 @@ const r = await sourcingChat("我需要 316 不锈钢立柱 200 根，发到洛�
 console.log("manualQuote:", (r as any).manualQuote);
 console.log("factories:", r.factories.length, "家");
 if (r.factories[0]) console.log("top1:", r.factories[0].name, r.factories[0].tier, r.factories[0].score);
-console.log("reply:", r.reply.slice(0, 300));
-const hasManual = /人工|48/.test(r.reply);
-const noRate = !/3\.5%|11%|费率|佣金比例/.test(r.reply);
+console.log("reply:", r.reply!.slice(0, 300));
+const hasManual = /人工|48/.test(r.reply!);
+const noRate = !/3.5%|11%|费率|佣金比例/.test(r.reply!);
 console.log(`话术含人工核价口径: ${hasManual ? "✓" : "✗"}；未引用费率数字: ${noRate ? "✓" : "✗"}`);
 hasManual && noRate ? pass++ : fail++;
 
 console.log("\n=== 英文回归 ===");
 const r2 = await sourcingChat("I need 500pcs glass railing for a hotel project, ship to Sydney", [], undefined, undefined, "en", false, null);
 console.log("manualQuote:", (r2 as any).manualQuote, "| factories:", r2.factories.length);
-console.log("reply:", r2.reply.slice(0, 250));
-/48|manual/i.test(r2.reply) ? pass++ : fail++;
+console.log("reply:", r2.reply!.slice(0, 250));
+/48|manual/i.test(r2.reply!) ? pass++ : fail++;
 
 console.log(`\n═══ 建材桶验证：${pass} PASS / ${fail} FAIL ═══`);
 process.exit(fail > 0 ? 1 : 0);

@@ -92,6 +92,10 @@ interface Turn {
   intentSources?: IntentSourcesData | null;
   followUp?: FollowUpCardData | null;
   followUpDone?: string | null; // 已提交/已跳过后的摘要（卡片变一行灰字）
+  confirm?: ConfirmCardData | null; // CO-005-1 路径 B：需求确认卡（缺数量时先确认再开跑）
+  confirmDone?: string | null;
+  echoChips?: EchoChipsData | null; // CO-005-1 路径 A：答卡顶「我理解的需求」可点改 chips
+  echoDone?: string | null;
   manualQuote?: boolean; // 建材工业桶：费率估算不适用，卡片换"人工核价"提示
   sourcingRequestId?: number | null; // 本轮触发的探源单（P0+P1）：挂步骤条卡
 }
@@ -105,6 +109,21 @@ interface FollowUpQuestion {
 }
 interface FollowUpCardData {
   questions: FollowUpQuestion[];
+}
+
+/* CO-005-1 需求确认卡（决策单 SB-D-2026-11-24-01，罗总拍板 v2 路径分治）：
+   路径 B=缺数量先出卡确认再开跑；路径 A=信息齐全直接开跑、答卡顶挂 echoChips 可点改 */
+interface ConfirmCardData {
+  product: string | null;
+  destination: string | null;
+  budgetNote: string | null;
+  region: string | null;
+  custom: boolean | null;
+}
+interface EchoChipsData {
+  product: string | null;
+  quantity: number | null;
+  destination: string | null;
 }
 
 /* 字段级来源标注（四态）：AI 推断的必须亮明身份，缺的不猜 */
@@ -247,6 +266,166 @@ function FollowUpCard({
           {t("chat.followSkip")}
         </button>
       </div>
+    </div>
+  );
+}
+
+/* CO-005-1 路径 B 需求确认卡：听懂的部分摆 chips（只读），缺的只问数量一个，点「没错，开跑」才搜。
+   不选数量直接点开跑也行（按出厂价先答）——确认不是拦路，是老采购接单前的复述习惯 */
+function ConfirmCard({
+  card,
+  doneSummary,
+  originalText,
+  onGo,
+}: {
+  card: ConfirmCardData;
+  doneSummary?: string | null;
+  originalText: string;
+  onGo: (msg: string, doneSummary: string) => void;
+}) {
+  const [sel, setSel] = useState<string | null>(null);
+  const { t } = useT();
+  if (doneSummary) {
+    return <div className="max-w-[94%] text-[11px] text-[var(--sb-ink-40)]">{doneSummary}</div>;
+  }
+  const qtyOpts = [t("chat.confirmQtyOpt1"), t("chat.confirmQtyOpt2"), t("chat.confirmQtyOpt3"), t("chat.confirmQtyOpt4")];
+  const heard: { icon: string; label: string; value: string }[] = [];
+  if (card.product) heard.push({ icon: "🏷", label: t("chat.chipProduct"), value: card.product });
+  if (card.destination) heard.push({ icon: "🌍", label: t("chat.chipDest"), value: card.destination });
+  if (card.budgetNote) heard.push({ icon: "💰", label: t("chat.chipBudget"), value: card.budgetNote });
+  if (card.region) heard.push({ icon: "🏭", label: t("chat.chipRegion"), value: card.region });
+  if (card.custom) heard.push({ icon: "✎", label: t("chat.chipCustom"), value: t("chat.customYes") });
+  const orig = originalText.slice(0, 120);
+  const go = () => {
+    if (sel) {
+      onGo(t("chat.confirmMsgQty", { qty: sel, orig }), `${t("chat.confirmDonePrefix")}${card.product ?? ""} · ${sel}`);
+    } else {
+      onGo(t("chat.confirmMsgSkip", { orig }), t("chat.confirmDoneSkip"));
+    }
+  };
+  return (
+    <div className="max-w-[94%] rounded-xl border border-[var(--sb-line)] bg-[var(--sb-paper)] p-4">
+      <div className="text-[13px] leading-relaxed text-[var(--sb-ink)]">{t("chat.confirmIntro")}</div>
+      {heard.length > 0 && (
+        <div className="mt-2.5">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--sb-ink-40)]">{t("chat.confirmHeard")}</div>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {heard.map((h, i) => (
+              <span key={i} className="inline-flex items-center gap-1 rounded-full border border-[var(--sb-line)] bg-white px-2.5 py-1 text-[12px] text-[var(--sb-ink)]">
+                <span aria-hidden>{h.icon}</span>
+                <span className="text-[var(--sb-ink-40)]">{h.label}</span>
+                <span className="font-medium">{h.value}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="mt-3">
+        <div className="text-[13px] font-medium text-[var(--sb-ink)]">{t("chat.confirmQtyLabel")}</div>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {qtyOpts.map((o) => {
+            const on = sel === o;
+            return (
+              <button
+                key={o}
+                type="button"
+                onClick={() => setSel(on ? null : o)}
+                className={`rounded-full border px-3 py-1.5 text-[12.5px] transition-colors ${
+                  on
+                    ? "border-[var(--sb-brand)] bg-[var(--sb-brand)] text-white"
+                    : "border-[var(--sb-line)] bg-white text-[var(--sb-ink)] hover:border-[var(--sb-brand)]/50"
+                }`}
+              >
+                {o}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-1 text-[11px] leading-relaxed text-[var(--sb-ink-40)]">{t("chat.confirmQtyWhy")}</div>
+      </div>
+      <div className="mt-3.5 flex flex-wrap items-center gap-2.5 border-t border-[var(--sb-line)] pt-3">
+        <button
+          type="button"
+          onClick={go}
+          className="rounded-lg bg-[var(--sb-brand)] px-4 py-1.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-90"
+        >
+          {t("chat.confirmGo")}
+        </button>
+        <span className="text-[11px] text-[var(--sb-ink-40)]">{t("chat.confirmHint")}</span>
+      </div>
+    </div>
+  );
+}
+
+/* CO-005-1 路径 A 答卡顶 chips：信息齐全直接开跑，顶部挂「按这个找的」——
+   数量/目的地点一下就能改，改即重跑；复述确认的价值保留、零阻塞 */
+function EchoChipsBar({
+  chips,
+  doneSummary,
+  originalText,
+  onEdit,
+}: {
+  chips: EchoChipsData;
+  doneSummary?: string | null;
+  originalText: string;
+  onEdit: (msg: string, doneSummary: string) => void;
+}) {
+  const [mode, setMode] = useState<"qty" | "dest" | null>(null);
+  const { t } = useT();
+  if (doneSummary) {
+    return <div className="max-w-[94%] text-[11px] text-[var(--sb-ink-40)]">{doneSummary}</div>;
+  }
+  const orig = originalText.slice(0, 120);
+  const qtyOpts = [t("chat.confirmQtyOpt1"), t("chat.confirmQtyOpt2"), t("chat.confirmQtyOpt3"), t("chat.confirmQtyOpt4")];
+  const destOpts = [t("chat.chipsDestOpt1"), t("chat.chipsDestOpt2"), t("chat.chipsDestOpt3"), t("chat.chipsDestOpt4"), t("chat.chipsDestOpt5"), t("chat.chipsDestOpt6")];
+  const chipCls =
+    "inline-flex items-center gap-1 rounded-full border border-[var(--sb-line)] bg-white px-2.5 py-1 text-[12px] text-[var(--sb-ink)] transition-colors hover:border-[var(--sb-brand)]/60";
+  return (
+    <div className="max-w-[94%]">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--sb-ink-40)]">{t("chat.chipsTitle")}</span>
+        {chips.product && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sb-line)] bg-[var(--sb-paper)] px-2.5 py-1 text-[12px] text-[var(--sb-ink)]">
+            🏷 <span className="font-medium">{chips.product}</span>
+          </span>
+        )}
+        {chips.quantity != null && (
+          <button type="button" onClick={() => setMode(mode === "qty" ? null : "qty")} className={chipCls}>
+            🔢 <span className="font-medium">{chips.quantity}</span>
+          </button>
+        )}
+        <button type="button" onClick={() => setMode(mode === "dest" ? null : "dest")} className={chipCls}>
+          🌍 {chips.destination ? <span className="font-medium">{chips.destination}</span> : <span className="text-[var(--sb-brand)]">{t("chat.chipsDestEmpty")}</span>}
+        </button>
+      </div>
+      {mode === "qty" && (
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {qtyOpts.map((o) => (
+            <button
+              key={o}
+              type="button"
+              onClick={() => onEdit(t("chat.chipsMsgQty", { qty: o, orig }), `${t("chat.chipsDone")}${o}`)}
+              className="rounded-full border border-[var(--sb-line)] bg-white px-3 py-1.5 text-[12.5px] text-[var(--sb-ink)] transition-colors hover:border-[var(--sb-brand)]/60"
+            >
+              {o}
+            </button>
+          ))}
+        </div>
+      )}
+      {mode === "dest" && (
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {destOpts.map((o) => (
+            <button
+              key={o}
+              type="button"
+              onClick={() => onEdit(t("chat.chipsMsgDest", { dest: o, orig }), `${t("chat.chipsDone")}${o}`)}
+              className="rounded-full border border-[var(--sb-line)] bg-white px-3 py-1.5 text-[12.5px] text-[var(--sb-ink)] transition-colors hover:border-[var(--sb-brand)]/60"
+            >
+              {o}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -1074,7 +1253,8 @@ export default function BuyerChat() {
             ...ts,
             {
               role: "assistant",
-              content: res.reply,
+              // CO-005-1：确认卡轮 reply=null——content 用后端占位文本（空消息进 history 会被 LLM 网关 400 拒）；气泡靠 turn.confirm 判定不渲染
+              content: res.reply ?? (res as any).replyStored ?? "",
               factories: res.factories,
               topPick: (res as any).topPick ?? null,
               product: (res as any).product ?? null,
@@ -1084,6 +1264,8 @@ export default function BuyerChat() {
               echoIntent: (res as any).intent ?? null,
               intentSources: (res as any).intentSources ?? null,
               followUp: (res as any).followUp ?? null,
+              confirm: (res as any).confirm ?? null, // CO-005-1 路径 B 需求确认卡
+              echoChips: (res as any).echoChips ?? null, // CO-005-1 路径 A 答卡顶 chips
               manualQuote: !!(res as any).manualQuote,
               sourcingRequestId: (res as any).sourcingRequestId ?? null,
             },
@@ -1123,7 +1305,7 @@ export default function BuyerChat() {
             ? { role: "user" as const, content: m.content }
             : {
                 role: "assistant" as const,
-                content: m.content,
+                content: p.confirm ? "" : m.content, // CO-005-1：确认卡轮次落库的是占位文本，回放还原本卡、不显示占位
                 factories: p.factories?.length ? p.factories : undefined,
                 topPick: p.topPick ?? null,
                 product: p.product ?? null,
@@ -1133,6 +1315,8 @@ export default function BuyerChat() {
                 echoIntent: p.intent ?? null,
                 intentSources: p.intentSources ?? null,
                 followUp: null,
+                confirm: p.confirm ?? null, // CO-005-1 路径 B 卡回放
+                echoChips: p.echoChips ?? null, // CO-005-1 路径 A chips 回放
                 manualQuote: !!p.manualQuote,
                 sourcingRequestId: p.sourcingRequestId ?? null, // 探源步骤条卡回放（读实时 events，非快照）
               };
@@ -1275,9 +1459,37 @@ export default function BuyerChat() {
               {/* 外链识别卡：贴链接进来的，先摆读到的真实信息 */}
               {turn.linkRef && <LinkRefCard link={turn.linkRef} />}
 
-              <div className="max-w-[94%] border-l-2 border-[var(--sb-brand)]/60 pl-4 text-sm leading-[1.75] whitespace-pre-wrap text-[var(--sb-ink)]">
-                {turn.content}
-              </div>
+              {/* CO-005-1 路径 A：答卡顶「按这个找的」chips（数量/目的地点改即重跑） */}
+              {turn.echoChips && (
+                <EchoChipsBar
+                  chips={turn.echoChips}
+                  doneSummary={turn.echoDone}
+                  originalText={i > 0 && turns[i - 1].role === "user" ? turns[i - 1].content.replace(/^\[(?:补充|跳过补充)\]\s*/, "") : ""}
+                  onEdit={(msg, doneSummary) => {
+                    setTurns((ts) => ts.map((x, xi) => (xi === i ? { ...x, echoDone: doneSummary } : x)));
+                    send(msg);
+                  }}
+                />
+              )}
+
+              {/* CO-005-1 路径 B：需求确认卡（reply 为空时卡片即回复，不渲染空气泡） */}
+              {turn.confirm && (
+                <ConfirmCard
+                  card={turn.confirm}
+                  doneSummary={turn.confirmDone}
+                  originalText={i > 0 && turns[i - 1].role === "user" ? turns[i - 1].content : ""}
+                  onGo={(msg, doneSummary) => {
+                    setTurns((ts) => ts.map((x, xi) => (xi === i ? { ...x, confirmDone: doneSummary } : x)));
+                    send(msg);
+                  }}
+                />
+              )}
+
+              {turn.content && !turn.confirm ? (
+                <div className="max-w-[94%] border-l-2 border-[var(--sb-brand)]/60 pl-4 text-sm leading-[1.75] whitespace-pre-wrap text-[var(--sb-ink)]">
+                  {turn.content}
+                </div>
+              ) : null}
 
               {/* 「我理解的需求」来源行：AI 推断的字段亮明身份（不编数据铁律的界面化） */}
               {turn.intentSources && <IntentEcho sources={turn.intentSources} intent={turn.echoIntent} />}
