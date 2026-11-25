@@ -1,10 +1,19 @@
 import { Link, Outlet, useLocation } from "react-router";
+import { useState } from "react";
 import logoHorizontal from "@/assets/logo-horizontal.png";
 import logoMark from "@/assets/logo-mark.png";
+import logoFooter from "@/assets/home/logo-footer.png";
+import globeIcon from "@/assets/home/globe.png";
+import HomeSidebar from "@/components/HomeSidebar";
 import { useT, LANGS, LANG_LABEL, type Lang } from "@/i18n";
 import { APP_VERSION } from "@/version";
 import { useAuth } from "@/auth";
 import { trpc } from "@/providers/trpc";
+
+// 语言 pill 显示名（首页桌面端设计稿样式：「🌐 中文简体」）；语言名按国际惯例保留原名，巡检跳过
+const LANG_PILL_LABEL: Record<Lang, string> = {
+  zh: "中文简体", en: "English", es: "Español", fr: "Français", pt: "Português", ka: "ქართული",
+};
 
 const NAV = [
   { to: "/buyer", key: "nav.sourcing", tag: "SOURCING" },
@@ -20,9 +29,40 @@ export default function Layout() {
   // M4a：未读消息角标（登录才查，60s 内不重复请求）
   const unreadQ = trpc.notifications.unreadCount.useQuery(undefined, { enabled: !!me, staleTime: 60_000, refetchInterval: 120_000 });
   const unread = unreadQ.data ?? 0;
+  // V115 首页壳（设计稿定稿）：桌面端侧边栏替代顶栏（收起=图标栏 / 展开=完整栏，记忆在 localStorage），
+  // 右上语言 pill；移动端与其他页面维持原顶栏不变
+  const isHome = pathname === "/";
+  const [railCollapsed, setRailCollapsed] = useState(() => localStorage.getItem("sb.sidebar") !== "expanded");
+  const toggleRail = () =>
+    setRailCollapsed((c) => {
+      localStorage.setItem("sb.sidebar", c ? "expanded" : "collapsed");
+      return !c;
+    });
   return (
     <div className="min-h-dvh bg-[var(--sb-paper)] text-[var(--sb-ink)]">
-      <header className="sticky top-0 z-40 border-b border-[var(--sb-rule)] bg-[var(--sb-paper)]">
+      {isHome && <HomeSidebar collapsed={railCollapsed} onToggle={toggleRail} />}
+      {/* 首页桌面端：语言切换 pill 钉在右上（设计稿原样）；原生 select 保留（移动端系统滚轮可靠性） */}
+      {isHome && (
+        <div className="fixed right-6 top-5 z-40 hidden lg:block">
+          <label className="flex cursor-pointer items-center gap-2 rounded-full border border-[#e3ecf7] bg-white/90 px-3.5 py-2 shadow-[0_6px_18px_-10px_rgba(21,37,49,0.3)] backdrop-blur transition-colors hover:border-[#bfd6f6]">
+            <img src={globeIcon} alt="" className="h-5 w-5" />
+            <select
+              data-i18n-skip
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              className="cursor-pointer appearance-none bg-transparent text-[13px] font-medium text-[#33475f] focus-visible:outline-none"
+              aria-label="Switch language"
+            >
+              {LANGS.map((l) => (
+                <option key={l} value={l}>
+                  {LANG_PILL_LABEL[l]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      <header className={`sticky top-0 z-40 border-b border-[var(--sb-rule)] bg-[var(--sb-paper)] ${isHome ? "lg:hidden" : ""}`}>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="group flex shrink-0 items-center gap-2.5">
             <img
@@ -122,22 +162,23 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <Outlet />
-      </main>
-      <footer className="border-t border-[var(--sb-rule)] py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-2.5 px-4 text-center">
-          <img src={logoMark} alt="" className="h-7 w-auto opacity-80" />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--sb-ink-40)]">
-            Buyer-side Only
-          </span>
-          <p className="text-xs text-[var(--sb-ink-60)]">
-            {t("footer.tagline")}
-          </p>
-          {/* 版本号页脚锚点（罗总 11-24 要求）：发版必升 src/version.ts，手机上直接核对新旧，平台流水号(v106等)不作数 */}
-          <p className="text-[10px] tracking-[0.08em] text-[var(--sb-ink-40)]">{APP_VERSION}</p>
-        </div>
-      </footer>
+      {/* 首页桌面端为侧边栏让位（收起 16 / 展开 60）；首页版面通栏（hero/规模带满宽出血），容器在 Home 内自控 */}
+      <div className={isHome ? `${railCollapsed ? "lg:pl-16" : "lg:pl-60"} transition-[padding] duration-200` : ""}>
+        <main className={isHome ? "py-0" : "mx-auto max-w-6xl px-4 py-8"}>
+          <Outlet />
+        </main>
+        <footer className="border-t border-[var(--sb-rule)] py-10">
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 text-center">
+            {/* V115 页脚（设计稿切图）：底部 logo + 铁律一句话；版本号锚点保留（罗总 11-24 要求） */}
+            <img src={logoFooter} alt="SourcBuy" className="h-9 w-auto opacity-90" />
+            <p className="text-xs text-[var(--sb-ink-60)]">
+              {t("footer.tagline")}
+            </p>
+            {/* 版本号页脚锚点：发版必升 src/version.ts，手机上直接核对新旧，平台流水号不作数 */}
+            <p className="text-[10px] tracking-[0.08em] text-[var(--sb-ink-40)]">{APP_VERSION}</p>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }

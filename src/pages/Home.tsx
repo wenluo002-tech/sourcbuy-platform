@@ -4,24 +4,34 @@ import { trpc } from "@/providers/trpc";
 import { useReveal } from "@/hooks/useReveal";
 import { useT } from "@/i18n";
 import { SCALE_CLAIM } from "@contracts/copy";
-import { catLabel } from "@/i18n/categories";
-import { RadarCard } from "@/pages/Radar";
 import { AttachButton, PickerBlockedHint } from "@/components/AttachButton";
 import { compressImageToDataURL } from "@/lib/imageCompress";
-import logoMark from "@/assets/logo-mark.png";
+import heroBg from "@/assets/home/hero-bg.webp";
+import logoHero from "@/assets/home/logo-hero.png";
+import checkIcon from "@/assets/home/check.png";
+import goldIcon from "@/assets/home/gold.png";
+import chipRadar from "@/assets/home/chip-radar.png";
+import chipFactories from "@/assets/home/chip-factories.png";
+import chipHot from "@/assets/home/chip-hot.png";
+import chipCalc from "@/assets/home/chip-calc.png";
+import chipVerify from "@/assets/home/chip-verify.png";
+import inUpload from "@/assets/home/in-upload.png";
+import inImage from "@/assets/home/in-image.png";
+import inCamera from "@/assets/home/in-camera.png";
 
 const TIER_ORDER = ["金标", "银标", "铜标", "优选", "培育"];
 
-// V114 五功能胶囊（设计稿落地）：首枚为推荐主入口；「AI优选」= 新采购需求入口（跳新会话，罗总拍板设计师方案）
+// V115 五功能胶囊（设计稿定稿 1.2.x）：五枚全为白底蓝字+专属 icon。
+// 「全球热销」现网无独立页，暂同跳雷达页（交账显性说明，待后续拆 tab）。
 const HERO_CHIPS = [
-  { key: "chipRadar", to: "/radar" },
-  { key: "chipFactories", to: "/factories" },
-  { key: "chipAiPick", to: "/buyer" },
-  { key: "chipCalc", to: "/calculator" },
-  { key: "chipVerify", to: "/verify" },
+  { key: "chipRadar", to: "/radar", icon: chipRadar },
+  { key: "chipFactories", to: "/factories", icon: chipFactories },
+  { key: "chipHot", to: "/radar", icon: chipHot },
+  { key: "chipCalc", to: "/calculator", icon: chipCalc },
+  { key: "chipVerify", to: "/verify", icon: chipVerify },
 ] as const;
 
-// 量级词：向下取整到百位（≥100）或十位（≥10）加「+」——与「7,000+」同一套口径手法，
+// 量级词：向下取整到百位（≥100）或十位（≥10）加「+」——与「9,000+」同一套口径手法，
 // 真实（必超所标）但反推不出精确台账；太少（<10）不显示数字回落纯档位名
 const magnitude = (n: number): string | null => {
   if (n >= 100) return `${(Math.floor(n / 100) * 100).toLocaleString("en-US")}+`;
@@ -29,10 +39,26 @@ const magnitude = (n: number): string | null => {
   return null;
 };
 
+// 设计稿章节标题：大字深色粗体 + 灰色副标同行
+function SectionHead({ title, sub, moreTo, moreText }: { title: string; sub?: string; moreTo?: string; moreText?: string }) {
+  return (
+    <div className="sb-reveal flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h2 className="text-[22px] font-bold tracking-tight text-[#101f30] sm:text-[26px]">
+        {title}
+        {sub && <span className="ml-3 text-sm font-normal text-[#7b93b8]">{sub}</span>}
+      </h2>
+      {moreTo && (
+        <Link to={moreTo} className="text-sm font-medium text-[#1f6dff] transition-colors hover:text-[#1d4ed8]">
+          {moreText}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export default function Home() {
   const { t, lang } = useT();
   const stats = trpc.factories.stats.useQuery(undefined, { staleTime: 60_000 });
-  const catStats = trpc.factories.categoryStats.useQuery({ locale: lang }, { staleTime: 60_000 });
   const featured = trpc.factories.match.useQuery({ minScore: 90, limit: 6, locale: lang });
   const radar = trpc.radar.list.useQuery({ locale: lang }, { staleTime: 60_000 });
   const [kw, setKw] = useState("");
@@ -72,8 +98,11 @@ export default function Home() {
       });
   }
 
+  const attachBtnCls =
+    "flex h-9 w-9 items-center justify-center rounded-lg text-[#5b7191] transition-colors hover:bg-[#eef4fb] hover:text-[#1f6dff]";
+
   return (
-    <div ref={pageRef} className="space-y-14 md:space-y-20">
+    <div ref={pageRef}>
       {/* 大图压缩处理中遮罩：选中照片即刻亮出，绝不静默（演示场合静默=「点了没反应」事故） */}
       {attachBusy && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/85 backdrop-blur-sm">
@@ -83,386 +112,292 @@ export default function Home() {
           </div>
         </div>
       )}
-      {/* ===== Hero（V114 设计稿落地，2026-11-25 罗总拍板）：AI 视觉股东会演示期保留，会后收敛回编辑风 =====
-          结构：品牌徽标 → 大标题 → 大圆角输入框（附件/拍照/提交功能不变）→ 副行 → 五功能胶囊 → 三信任点 → 示例/pledge
-          「AI优选」= 新采购需求入口（罗总拍板设计师方案）；左图标栏不做——现有顶栏已承担全部导航，双导航并存是设计事故 */}
-      <section className="sb-reveal relative overflow-hidden border-y border-[var(--sb-rule)]">
-        {/* 浅蓝 AI 渐变背景：径向光斑+纵向柔光，100vw 满屏平铺 */}
-        <div
-          aria-hidden
-          className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2"
-          style={{
-            background:
-              "radial-gradient(52% 60% at 72% 16%, rgba(147,197,253,0.55) 0%, rgba(147,197,253,0) 70%), radial-gradient(46% 55% at 16% 80%, rgba(191,219,254,0.5) 0%, rgba(191,219,254,0) 70%), linear-gradient(180deg, #e9f3ff 0%, #f3f8ff 55%, #f8fbff 100%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-3xl px-4 py-12 text-center sm:py-16 md:py-20">
-          {/* 品牌徽标区 */}
-          <div className="flex items-center justify-center gap-2.5">
-            <img src={logoMark} alt="SourcBuy" className="h-9 w-auto sm:h-11" />
-            <span className="text-[26px] font-bold tracking-tight text-[#1d4ed8] sm:text-[30px]">
-              SourcBuy <span className="text-[#f59300]">AI</span>
-            </span>
-          </div>
-          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#3b82f6]">
-            {t("home.heroBrandSub")}
-          </p>
 
-          <h1 className={`sb-display mt-6 text-[clamp(28px,6.6vw,52px)] font-bold leading-[1.18] tracking-tight text-[#0f1c2e] ${lang === "zh" ? "sm:whitespace-nowrap md:text-[44px]" : ""}`}>
+      {/* ===== Hero（V115 设计稿定稿落地 2026-11-25）：背景切图 + logo 切图 + 两行式输入卡（副标在卡内）
+          + 五胶囊（各带 icon）+ 三信任点。AI 视觉股东会演示期保留，会后收敛 ===== */}
+      <section className="sb-reveal relative w-full overflow-hidden">
+        {/* 设计稿背景切图：满内容栏出血（栏宽=视口-侧边栏），顶部对齐 */}
+        <img
+          src={heroBg}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top"
+        />
+        <div className="relative mx-auto max-w-[1240px] px-4 pb-14 pt-16 text-center sm:pt-20">
+          {/* 品牌徽标（设计稿切图原样） */}
+          <img src={logoHero} alt="SourcBuy AI — Your AI Sourcing Agent" className="mx-auto h-[72px] w-auto sm:h-[88px]" />
+
+          <h1
+            className={`mt-7 text-[clamp(30px,4vw,54px)] font-bold leading-[1.2] tracking-tight text-[#101f30] ${
+              lang === "zh" ? "lg:whitespace-nowrap" : ""
+            }`}
+          >
             {t("home.heroTitle")}
           </h1>
 
-          {/* 大圆角输入框：附件/拍照/提交全部保留（WebView 兼容形态不动，仅换皮肤） */}
+          {/* 两行式输入卡：上行输入区 / 下行附件图标+提示+提交钮；副标在卡内底部居中 */}
           <form
-            className="mx-auto mt-8 max-w-2xl"
+            className="mx-auto mt-9 max-w-[960px] rounded-[24px] border border-[#cfe3fb] bg-white text-left shadow-[0_0_0_6px_rgba(147,197,253,0.16),0_24px_60px_-20px_rgba(59,130,246,0.35)]"
             onSubmit={(e) => {
               e.preventDefault();
               goChat(kw);
             }}
           >
-            <div className="flex items-stretch rounded-2xl border border-[#bfdbfe] bg-white shadow-[0_0_0_4px_rgba(147,197,253,0.18),0_18px_45px_-18px_rgba(59,130,246,0.35)]">
-              <input
-                value={kw}
-                onChange={(e) => setKw(e.target.value)}
-                placeholder={t("home.placeholder")}
-                className="min-w-0 flex-1 bg-transparent px-4 py-4 text-[15px] placeholder:text-[var(--sb-ink-40)] focus-visible:outline-none"
-              />
-              <AttachButton
-                title={t("home.attachBtn")}
-                accept="image/*,application/pdf"
-                className="flex shrink-0 items-center gap-1.5 border-l border-[#dbeafe] px-3.5 text-xs font-medium text-[var(--sb-ink-60)] transition-colors hover:text-[#2563eb] sm:px-4"
-                onFile={onPickAttach}
-                onChooserBlocked={() => setPickerBlocked(true)}
-              >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="m10.5 4.5-4.95 4.95a2 2 0 1 0 2.83 2.83l5.3-5.3a3.5 3.5 0 1 0-4.95-4.95L4.4 6.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1 2) scale(0.92)" />
-                </svg>
-                <span className="hidden sm:inline">{t("home.attachBtn")}</span>
-              </AttachButton>
-              <AttachButton
-                title={t("home.cameraBtn")}
-                accept="image/*"
-                capture="environment"
-                className="flex shrink-0 items-center gap-1.5 border-l border-[#dbeafe] px-3.5 text-xs font-medium text-[var(--sb-ink-60)] transition-colors hover:text-[#2563eb] sm:px-4"
-                onFile={onPickAttach}
-                onChooserBlocked={() => setPickerBlocked(true)}
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2L9 4.8A1 1 0 0 1 9.9 4.3h4.2a1 1 0 0 1 .9.5l1.5 2.2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                  <circle cx="12" cy="13" r="3.2" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-                <span className="hidden sm:inline">{t("home.cameraBtn")}</span>
-              </AttachButton>
+            <input
+              value={kw}
+              onChange={(e) => setKw(e.target.value)}
+              placeholder={t("home.placeholder")}
+              className="w-full bg-transparent px-6 pt-5 text-[15px] placeholder:text-[#9aa9bd] focus-visible:outline-none sm:px-7"
+            />
+            <div className="mt-3 flex items-center justify-between gap-3 px-4 pb-4 sm:px-5">
+              <div className="flex min-w-0 items-center gap-1">
+                {/* 三枚附件图标（设计稿切图）：上传文件 / 上传图片 / 拍照——WebView 兼容形态（AttachButton）不动 */}
+                <AttachButton
+                  title={t("home.attachBtn")}
+                  accept="image/*,application/pdf"
+                  className={attachBtnCls}
+                  onFile={onPickAttach}
+                  onChooserBlocked={() => setPickerBlocked(true)}
+                >
+                  <img src={inUpload} alt="" className="h-6 w-6" />
+                </AttachButton>
+                <AttachButton
+                  title={t("home.uploadHint")}
+                  accept="image/*"
+                  className={attachBtnCls}
+                  onFile={onPickAttach}
+                  onChooserBlocked={() => setPickerBlocked(true)}
+                >
+                  <img src={inImage} alt="" className="h-6 w-6" />
+                </AttachButton>
+                <AttachButton
+                  title={t("home.cameraBtn")}
+                  accept="image/*"
+                  capture="environment"
+                  className={attachBtnCls}
+                  onFile={onPickAttach}
+                  onChooserBlocked={() => setPickerBlocked(true)}
+                >
+                  <img src={inCamera} alt="" className="h-6 w-6" />
+                </AttachButton>
+                <span className="ml-1.5 hidden truncate text-[13px] text-[#9aa9bd] sm:inline">{t("home.uploadHint")}</span>
+              </div>
               <button
                 type="submit"
-                className="flex shrink-0 items-center gap-2 rounded-r-2xl bg-[#2563eb] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb] sm:px-7"
+                className="flex shrink-0 items-center gap-2 rounded-xl bg-[#2b6fff] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1d5be0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6fff] sm:px-6"
               >
                 {t("home.cta")}
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M2 8h11M9 3.5 14 8l-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M2 8h11M9 3.5 14 8l-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
             </div>
-            {attachError && (
-              <p className="mt-2 text-xs text-[#92610a]">{attachError}</p>
-            )}
-            {pickerBlocked && (
-              <div className="mt-2 text-left">
-                <PickerBlockedHint />
-              </div>
-            )}
+            {/* 副标：卡内底部居中、宽字距（设计稿原样） */}
+            <p className={`px-4 pb-5 pt-1 text-center text-[13px] font-medium text-[#33475f] ${lang === "zh" ? "tracking-[0.32em]" : "tracking-[0.1em]"}`}>
+              {t("home.heroSubline")}
+            </p>
           </form>
+          {attachError && <p className="mt-2 text-xs text-[#92610a]">{attachError}</p>}
+          {pickerBlocked && (
+            <div className="mx-auto mt-2 max-w-[960px] text-left">
+              <PickerBlockedHint />
+            </div>
+          )}
 
-          <p className="mt-4 text-[13px] tracking-[0.08em] text-[#46618a]">
-            {t("home.heroSubline")}
-          </p>
-
-          {/* 五功能胶囊：首枚实心=推荐主入口；「AI优选」跳新会话（新采购需求入口，罗总拍板） */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-            {HERO_CHIPS.map((chip, i) => (
+          {/* 五功能胶囊：白底蓝字+专属 icon（设计稿切图） */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            {HERO_CHIPS.map((chip) => (
               <Link
                 key={chip.key}
                 to={chip.to}
-                className={
-                  i === 0
-                    ? "flex items-center gap-1.5 rounded-full bg-[#2563eb] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(37,99,235,0.55)] transition hover:bg-[#1d4ed8]"
-                    : "flex items-center gap-1.5 rounded-full border border-[#bfdbfe] bg-white/85 px-4 py-2 text-[13px] font-semibold text-[#2563eb] shadow-[0_4px_14px_-6px_rgba(59,130,246,0.3)] backdrop-blur transition hover:border-[#93c5fd] hover:bg-white"
-                }
+                className="flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-4 py-2 text-[13px] font-semibold text-[#1f6dff] shadow-[0_6px_18px_-8px_rgba(59,130,246,0.35)] backdrop-blur transition hover:border-[#bfd6f6] hover:bg-white sm:px-5 sm:text-sm"
               >
-                <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <path d="M8 0l1.8 6.2L16 8l-6.2 1.8L8 16l-1.8-6.2L0 8l6.2-1.8z" />
-                </svg>
+                <img src={chip.icon} alt="" className="h-5 w-5" />
                 {t(`home.${chip.key}`)}
               </Link>
             ))}
           </div>
 
-          {/* 三信任点（现网终审口径原样保留） */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
+          {/* 三信任点（设计稿定稿口径） */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
             {(t("home.trustPoints") as string[]).map((pt) => (
-              <span key={pt} className="flex items-center gap-2 text-[13px] text-[#46618a]">
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0 text-[#2563eb]">
-                  <circle cx="8" cy="8" r="7.25" stroke="currentColor" strokeWidth="1.5" />
-                  <path d="M5 8.2 7.2 10.4 11 5.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+              <span key={pt} className="flex items-center gap-2 text-[13px] text-[#5b7191]">
+                <img src={checkIcon} alt="" className="h-4 w-4 shrink-0" />
                 {pt}
               </span>
             ))}
           </div>
-
-          {/* 示例问题（现网资产保留，改居中版式） */}
-          <div className="mt-8 flex flex-wrap items-baseline justify-center gap-x-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7b93b8]">
-              {t("home.tryAsking")}
-            </p>
-            <p className="text-[11px] text-[#7b93b8]">
-              {t("home.linkHint")}
-            </p>
-          </div>
-          <div className="mx-auto mt-1 grid max-w-2xl grid-cols-1 sm:grid-cols-2 sm:gap-x-8">
-            {(t("home.examples") as string[]).map((s, i) => (
-              <button
-                key={s}
-                onClick={() => goChat(s)}
-                className="group flex items-baseline gap-2.5 border-b border-[#dbeafe] py-2.5 text-left transition-colors duration-150"
-              >
-                <span className="sb-index shrink-0 text-[10px] text-[#7b93b8] transition-colors duration-150 group-hover:text-[#2563eb]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="text-[13px] text-[#46618a] transition-colors duration-150 group-hover:text-[#2563eb]">
-                  {s}
-                </span>
-                <span className="ml-auto shrink-0 text-[11px] text-[#7b93b8] opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-[#2563eb] group-hover:opacity-100">
-                  →
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <p className="mx-auto mt-9 max-w-2xl border-t border-[#dbeafe] pt-4 text-[11px] text-[#46618a] sm:text-xs">
-            {t("home.pledge")}
-          </p>
         </div>
       </section>
 
-      {/* ===== 供应商核查入口（v96 罗总拍板：获客钩子上首页显眼位）——与 /factories 初核、正式报告同一套定位层 ===== */}
-      <section className="sb-reveal">
-        <Link
-          to="/verify"
-          className="group block rounded-2xl border border-[var(--sb-brand)]/25 bg-[var(--sb-brand-soft)] p-6 transition hover:border-[var(--sb-brand)]/50 sm:p-8"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="min-w-0 max-w-2xl">
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--sb-brand)]">
-                {t("home.verifyKicker")}
-              </span>
-              <h2 className="sb-display mt-2 text-[22px] font-semibold leading-snug text-[var(--sb-ink)] sm:text-[26px]">
-                {t("home.verifyTitle")}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-black/55">
-                {t("home.verifyLead")}
-              </p>
-            </div>
-            <span className="sb-pill shrink-0 bg-[var(--sb-brand)] px-5 py-2.5 text-sm font-semibold text-white group-hover:opacity-90">
-              {t("home.verifyCta")}
-            </span>
-          </div>
-        </Link>
-      </section>
-
-      {/* ===== 海外爆款雷达：需求信号 → 产能 → 出厂价带，每周更新 ===== */}
-      {/* 区域框架常驻：接口失败/加载中只换内容行，不让整个区块消失 */}
-      <section>
-        <div className="sb-reveal sb-rule flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-3">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--sb-brand)]">
-            {t("home.radarKicker")} · {t("home.radarTitle")}
-          </h2>
-          <Link
-            to="/radar"
-            className="text-sm font-medium text-[var(--sb-brand)] underline-offset-4 hover:underline"
-          >
-            {t("home.radarMore")}
-          </Link>
-        </div>
-        <p className="sb-reveal mt-2 text-xs text-[var(--sb-ink-40)]">
-          {t("home.radarDesc")}
-        </p>
+      {/* ===== 全球爆款雷达（设计稿 4 列白卡：图/品名/榜单标签/双统计盒/老采购说/问老采购这款） ===== */}
+      <div className="mx-auto max-w-[1240px] px-4">
+      <section className="mt-14 md:mt-20">
+        <SectionHead title={t("home.radarTitle")} sub={t("home.radarSub")} moreTo="/radar" moreText={t("home.radarMore")} />
         {radar.isError ? (
-          <p className="mt-6 border-t border-[var(--sb-line)] pt-5 text-sm text-[var(--sb-ink-60)]">
-            {t("home.radarError")}
-          </p>
+          <p className="mt-6 text-sm text-[var(--sb-ink-60)]">{t("home.radarError")}</p>
         ) : (radar.data?.items?.length ?? 0) > 0 ? (
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {radar.data!.items.slice(0, 6).map((it, i) => (
-              <RadarCard key={it.id} it={it} i={i} />
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {radar.data!.items.slice(0, 4).map((it, i) => (
+              <article
+                key={it.id}
+                className="sb-reveal flex flex-col rounded-2xl border border-[#e3ecf7] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_38px_-18px_rgba(21,37,49,0.3)]"
+                style={{ ["--sb-delay" as string]: `${Math.min(i, 8) * 60}ms` }}
+              >
+                {/* 产品代表图：加载失败整块隐藏（宁可没图，不摆破图） */}
+                {it.imageUrl && (
+                  <div className="-mx-5 -mt-5 mb-4 h-44 overflow-hidden rounded-t-2xl border-b border-[#eef2f7] bg-white">
+                    <img
+                      src={it.imageUrl}
+                      alt={it.title}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover"
+                      onError={(e) => {
+                        const wrap = e.currentTarget.parentElement;
+                        if (wrap) wrap.style.display = "none";
+                      }}
+                    />
+                  </div>
+                )}
+                <h3 className="text-[16px] font-bold leading-snug text-[#101f30]">{it.title}</h3>
+                <p className="mt-1 line-clamp-1 text-xs text-[#7b93b8]">{it.signalText}</p>
+
+                {/* 双统计盒：源头出厂价带 / 严选相关工厂 */}
+                <div className="mt-3.5 grid grid-cols-2 gap-2">
+                  <div className="rounded-lg bg-[#f5f7fa] px-3 py-2.5">
+                    <div className="text-[11px] text-[#7b93b8]">{t("radar.exwBand")}</div>
+                    <div className="sb-num mt-1 text-[15px] font-bold leading-none text-[#101f30]">
+                      {it.factoryPriceMin != null && it.factoryPriceMax != null
+                        ? `¥${it.factoryPriceMin}–${it.factoryPriceMax}`
+                        : t("radar.askMe")}
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-[#f5f7fa] px-3 py-2.5">
+                    <div className="text-[11px] text-[#7b93b8]">{t("radar.vettedRef")}</div>
+                    <div className="sb-num mt-1 text-[15px] font-bold leading-none text-[#101f30]">
+                      {t("radar.vettedCount", { n: it.vettedCount ?? 0 })}
+                    </div>
+                  </div>
+                </div>
+
+                {it.note && (
+                  <p className="mt-3.5 line-clamp-3 min-h-[3.9em] text-xs leading-relaxed text-[#5b7191]">
+                    <span className="font-semibold text-[#101f30]">{t("radar.buyerNote")}</span>
+                    {it.note}
+                  </p>
+                )}
+
+                <div className="mt-auto pt-4">
+                  <Link
+                    to={`/buyer?radar=${it.id}&prefill=${encodeURIComponent(t("radar.ctaPrefill", { title: lang !== "zh" && it.titleEn ? it.titleEn : it.title }))}`}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#bfd6f6] py-2.5 text-sm font-medium text-[#1f6dff] transition-colors hover:bg-[#eef4fb]"
+                  >
+                    {t("radar.cta")}
+                  </Link>
+                </div>
+              </article>
             ))}
           </div>
         ) : (
-          <p className="mt-6 border-t border-[var(--sb-line)] pt-5 text-sm text-[var(--sb-ink-40)]">
-            {t("home.radarLoading")}
-          </p>
+          <p className="mt-6 text-sm text-[var(--sb-ink-40)]">{t("home.radarLoading")}</p>
         )}
       </section>
+      </div>
 
-      {/* ===== 规模与分级：总数锁 7,000+（SCALE_CLAIM 单一事实源），五档亮量级词（magnitude 向下取整+「+」）不露精确计数 ===== */}
-      <section>
-        <div className="sb-reveal sb-rule flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-3">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--sb-brand)]">
-            {t("home.statsKicker")}
-          </h2>
-          <span className="whitespace-nowrap text-xs text-[var(--sb-ink-40)]">{t("home.statsNote")}</span>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-y-7 border-t border-[var(--sb-line)] sm:grid-cols-3 lg:grid-cols-6">
-          <div className="sb-reveal pt-6 sm:pt-7">
-            <div className="sb-display text-[34px] leading-none tracking-tight sm:text-[40px]">
-              {SCALE_CLAIM.scale}
+      {/* ===== 严选在册规模（设计稿：浅蓝灰通栏带 + 蓝色大数字六列）——总数锁 SCALE_CLAIM，五档亮量级词 ===== */}
+      <section className="mt-14 bg-[#f3f6fb] md:mt-20">
+        <div className="mx-auto max-w-[1240px] px-4 py-10 md:py-12">
+          <SectionHead title={t("home.statsTitle")} sub={t("home.statsSub")} />
+          <div className="mt-7 grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="sb-reveal">
+              <div className="text-[32px] font-bold leading-none tracking-tight text-[#1f6dff] sm:text-[36px]">
+                {SCALE_CLAIM.scale}
+              </div>
+              <div className="mt-2.5 text-sm font-semibold text-[#101f30]">{t("home.statFactories")}</div>
+              <div className="mt-1 text-xs leading-snug text-[#7b93b8]">{t("home.statFactoriesSub")}</div>
             </div>
-            <div className="mt-2.5 text-xs font-medium text-[var(--sb-ink)]">{t("home.statFactories")}</div>
-            <div className="mt-1 text-[11px] leading-snug text-[var(--sb-ink-40)]">
-              {t("home.statFactoriesSub")}
-            </div>
+            {TIER_ORDER.map((t2, i) => {
+              const mag = stats.data ? magnitude(stats.data.byTier.find((x) => x.tier === t2)?.c ?? 0) : null;
+              return (
+                <div key={t2} className="sb-reveal" style={{ ["--sb-delay" as string]: `${(i + 1) * 90}ms` }}>
+                  {mag && (
+                    <div className="text-[32px] font-bold leading-none tracking-tight text-[#1f6dff] sm:text-[36px]">{mag}</div>
+                  )}
+                  <div className={`text-sm font-semibold text-[#101f30] ${mag ? "mt-2.5" : "text-[20px] font-bold leading-tight"}`}>
+                    {t(`home.tierName.${t2}`)}{t("home.tierSuffix") && `${t("home.tierSuffix")}`}
+                  </div>
+                  <div className="mt-1 text-xs leading-snug text-[#7b93b8]">{t(`home.tierDesc.${t2}`)}</div>
+                </div>
+              );
+            })}
           </div>
-          {TIER_ORDER.map((t2, i) => {
-            const mag = stats.data ? magnitude(stats.data.byTier.find((x) => x.tier === t2)?.c ?? 0) : null;
-            return (
-            <div key={t2} className="sb-reveal border-l border-[var(--sb-line)] pl-4 pt-6 sm:pl-5 sm:pt-7" style={{ ["--sb-delay" as string]: `${(i + 1) * 90}ms` }}>
-              {mag && (
-                <div className="sb-display text-[30px] leading-none tracking-tight sm:text-[34px]">{mag}</div>
-              )}
-              <div className={`text-xs font-medium text-[var(--sb-ink)] ${mag ? "mt-2" : "sb-display text-[22px] leading-tight tracking-tight sm:text-[24px]"}`}>
-                {t(`home.tierName.${t2}`)}{t("home.tierSuffix") && ` ${t("home.tierSuffix")}`}
-              </div>
-              <div className="mt-1 text-[11px] leading-snug text-[var(--sb-ink-40)]">
-                {t(`home.tierDesc.${t2}`)}
-              </div>
-            </div>
-            );
-          })}
         </div>
       </section>
 
-      {/* ===== 品类覆盖：类目×独立工厂数（真实打标统计），点击直接发起 AI 寻源 ===== */}
-      {!catStats.isError && (catStats.data?.byCategory?.length ?? 0) > 0 && (
+      {/* ===== 服务如何进行（设计稿：三白卡，编号徽章+标题+描述） ===== */}
+      <div className="mx-auto max-w-[1240px] space-y-14 px-4 pb-16 pt-14 md:space-y-20 md:pt-20">
       <section>
-        <div className="sb-reveal sb-rule flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-3">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--sb-brand)]">
-            {t("home.catKicker")} · {t("home.catTitle")}
-          </h2>
-          <span className="whitespace-nowrap text-xs text-[var(--sb-ink-40)]">
-            {t("home.catNote")}
-          </span>
-        </div>
-        <div className="mt-4 grid border-t border-[var(--sb-line)] sm:grid-cols-2 lg:grid-cols-3">
-          {catStats.data!.byCategory.map((row, i) => {
-            const max = Number(catStats.data!.byCategory[0]?.c ?? 1);
-            const pct = Math.max(2, Math.round((Number(row.c) / max) * 100));
-            const label = catLabel(row.category, lang);
-            return (
-              <button
-                key={row.category}
-                type="button"
-                onClick={() => goChat(lang !== "zh" ? `I'm looking for factories making ${label}` : `我想找做${label}的工厂`)}
-                className="sb-reveal group border-b border-[var(--sb-line)] px-1 py-4 text-left transition-colors duration-300 hover:bg-white/60 sm:px-4"
-                style={{ ["--sb-delay" as string]: `${Math.min(i, 8) * 60}ms` }}
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm font-medium text-[var(--sb-ink)] transition-colors duration-300 group-hover:text-[var(--sb-brand)]">{label}</span>
-                  <span className="sb-display text-lg leading-none tracking-tight">{Number(row.c).toLocaleString()}</span>
-                </div>
-                <div className="mt-2 h-[3px] w-full bg-black/[0.07]">
-                  <div className="h-full bg-[var(--sb-brand)] opacity-60 transition-all duration-500 group-hover:opacity-100" style={{ width: `${pct}%` }} />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-      )}
-
-      {/* ===== 服务方式（叙事三步） ===== */}
-      <section>
-        <h2 className="sb-reveal sb-rule pt-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--sb-brand)]">
-          {t("home.howKicker")} · {t("home.howTitle")}
-        </h2>
-        <div className="mt-4 border-t border-[var(--sb-line)]">
+        <SectionHead title={t("home.howTitle")} />
+        <div className="mt-6 grid gap-5 md:grid-cols-3">
           {(t("home.steps") as [string, string][]).map(([title, desc], i) => (
             <div
               key={title}
-              className="sb-reveal group grid gap-1.5 border-b border-[var(--sb-line)] py-5 transition-colors duration-300 hover:bg-white/60 md:grid-cols-[120px_200px_1fr] md:gap-6 md:py-7"
+              className="sb-reveal rounded-2xl border border-[#e3ecf7] bg-white p-6"
               style={{ ["--sb-delay" as string]: `${i * 90}ms` }}
             >
-              <div className="flex items-baseline gap-3 md:contents">
-                <span className="sb-index text-xs font-semibold uppercase text-[var(--sb-ink-40)] transition-colors duration-300 group-hover:text-[var(--sb-brand)]">
-                  Step {i + 1}
-                </span>
-                <h3 className="sb-display text-[17px]">{title}</h3>
-              </div>
-              <p className="text-sm leading-relaxed text-[var(--sb-ink-60)]">{desc}</p>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#bfd6f6] text-sm font-semibold text-[#1f6dff]">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="mt-4 text-[17px] font-bold text-[#101f30]">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#5b7191]">{desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ===== 三不承诺 ===== */}
+      {/* ===== 三条铁律（设计稿：三白卡同款） ===== */}
       <section>
-        <h2 className="sb-reveal sb-rule pt-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--sb-brand)]">
-          {t("home.promiseKicker")} · {t("home.promiseTitle")}
-        </h2>
-        <div className="mt-4 border-t border-[var(--sb-line)]">
+        <SectionHead title={t("home.promiseTitle")} />
+        <div className="mt-6 grid gap-5 md:grid-cols-3">
           {(t("home.promises") as [string, string][]).map(([title, desc], i) => (
             <div
               key={title}
-              className="sb-reveal grid gap-1.5 border-b border-[var(--sb-line)] py-5 transition-colors duration-300 hover:bg-white/60 md:grid-cols-[120px_200px_1fr] md:gap-6 md:py-7"
+              className="sb-reveal rounded-2xl border border-[#e3ecf7] bg-white p-6"
               style={{ ["--sb-delay" as string]: `${i * 90}ms` }}
             >
-              <div className="flex items-baseline gap-3 md:contents">
-                <span className="sb-index text-xs font-semibold uppercase text-[var(--sb-ink-40)]">
-                  0{i + 1}
-                </span>
-                <h3 className="sb-display text-[17px]">{title}</h3>
-              </div>
-              <p className="text-sm leading-relaxed text-[var(--sb-ink-60)]">{desc}</p>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#bfd6f6] text-sm font-semibold text-[#1f6dff]">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="mt-4 text-[17px] font-bold text-[#101f30]">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#5b7191]">{desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ===== 头部工厂：台账卡——细线顶规 + 衬线厂名 + 索引号 ===== */}
+      {/* ===== 头部严选工厂（设计稿：六白卡，金标徽章+代号名+meta 行） ===== */}
       <section>
-        <div className="sb-reveal sb-rule flex items-baseline justify-between pt-3">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--sb-brand)]">
-            {t("home.topKicker")} · {t("home.topTitle")}
-          </h2>
-          <Link
-            to="/factories"
-            className="text-sm font-medium text-[var(--sb-brand)] underline-offset-4 hover:underline"
-          >
-            {t("home.topMore")}
-          </Link>
-        </div>
-        <div className="mt-4 grid gap-x-6 gap-y-0 border-t border-[var(--sb-line)] sm:grid-cols-2 lg:grid-cols-3">
+        <SectionHead title={t("home.topTitle")} moreTo="/factories" moreText={t("home.topMore")} />
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {(featured.data ?? []).map((f, i) => (
             <Link
               key={f.id}
               to={`/factories/${f.id}`}
-              className="sb-reveal group border-b border-[var(--sb-line)] py-4 transition-colors duration-200 hover:bg-white/60"
+              className="sb-reveal group rounded-2xl border border-[#e3ecf7] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_38px_-18px_rgba(21,37,49,0.3)]"
               style={{ ["--sb-delay" as string]: `${i * 70}ms` }}
             >
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="sb-index text-[11px] text-[var(--sb-ink-40)]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="sb-num shrink-0 text-xs font-semibold text-[var(--sb-brand)]">
+              <div className="flex items-center gap-2.5">
+                <span className="flex shrink-0 items-center gap-1 rounded bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">
+                  <img src={goldIcon} alt="" className="h-4 w-4" />
                   {t(`home.tierName.${f.tier}`)}
                 </span>
+                <h3 className="line-clamp-1 text-[16px] font-bold text-[#101f30] transition-colors group-hover:text-[#1f6dff]">
+                  {(f as any).masked ? t("chat.maskedName", { n: String(f.id).padStart(4, "0") }) : f.name}
+                </h3>
               </div>
-              <h3 className="sb-display mt-1.5 line-clamp-1 text-[16px] leading-snug text-[var(--sb-ink)] [@media(hover:hover)]:group-hover:text-[var(--sb-brand)]">
-                {(f as any).masked ? t("chat.maskedName", { n: String(f.id).padStart(4, "0") }) : f.name}
-              </h3>
-              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--sb-ink-60)]">
-                {f.reason}
-              </p>
-              <p className="sb-num mt-2 text-[11px] text-[var(--sb-ink-40)]">
+              <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-[#5b7191]">{f.reason}</p>
+              <p className="sb-num mt-2.5 text-[11px] text-[#7b93b8]">
                 {f.location}
                 {f.years ? ` · ${f.years}${t("home.yearSuffix")}` : ""}
               </p>
@@ -470,6 +405,7 @@ export default function Home() {
           ))}
         </div>
       </section>
+      </div>
     </div>
   );
 }
