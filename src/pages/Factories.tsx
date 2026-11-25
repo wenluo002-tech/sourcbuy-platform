@@ -115,6 +115,21 @@ export default function Factories() {
             to={`/factories/${f.id}`}
             className="group flex flex-col rounded-xl border border-black/10 bg-white p-5 transition-all duration-150 hover:border-black/20 hover:shadow-[0_8px_24px_-12px_rgba(31,74,148,0.18)]"
           >
+            {/* 一厂一张代表图（2026-11-25 罗总拍板）：懒加载+失败整区隐藏，无图工厂不掉布局；走代理 token 不露上游身份 */}
+            {f.mainImage && (
+              <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-xl">
+                <img
+                  src={f.mainImage}
+                  alt={(f as any).masked ? t("chat.maskedName", { n: String(f.id).padStart(4, "0") }) : f.name}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    (e.currentTarget.parentElement as HTMLDivElement | null)?.style.setProperty("display", "none");
+                  }}
+                  className="h-36 w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                />
+              </div>
+            )}
             <div className="flex items-start justify-between gap-3">
               <h3 className="line-clamp-1 font-semibold tracking-tight group-hover:text-[var(--sb-brand)]">
                 {(f as any).masked ? t("chat.maskedName", { n: String(f.id).padStart(4, "0") }) : f.name}

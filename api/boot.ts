@@ -157,26 +157,53 @@ app.get("/api/img/local/:name", (c) => {
   return c.body(fs.readFileSync(abs));
 });
 
-// 大图压缩：>400KB 的 jpeg/png 缩到最长边 1280、jpeg q82；一次压缩永久受益（jimp 纯 JS 静态导入进 bundle，不破坏部署形态）
-import Jimp from "jimp";
-// 压缩并发闸：jimp 纯 JS 大图解码+压缩是内存尖峰（单张 4MB 图解码后位图近百 MB），
-// 扫描/首访多图并发曾把服务打崩（OOM 无日志整进程死亡）——最多 2 路，多余排队
-let shrinkRunning = 0;
-const shrinkQueue: Array<() => void> = [];
-async function shrinkImage(buf: Buffer, mime: string): Promise<{ buf: Buffer; mime: string }> {
-  if (buf.length < 400_000 || !/image\/(jpeg|jpg|png)/.test(mime)) return { buf, mime };
-  if (shrinkRunning >= 1) await new Promise<void>((r) => shrinkQueue.push(r));
-  shrinkRunning++;
+// 图片压缩策略（2026-11-25 白屏压测定案）：**运行时零压缩**——jimp 纯 JS 解码+缩放是同步 CPU 工作，
+// 单张冻结事件循环几百 ms 到数秒，读穿/回源路径现场压缩曾把 healthz 拖到 9s（白屏微观根因）。
+// 压缩全部由后台批处理完成（db/shrink-all.mts 全量 + 增量扫描），运行时只做两件事：
+//   ① 读穿：.c.jpg（后台已压）存在直接出；否则出原图（大就大，绝不现场压）
+//   ② 回源写-behind：原样存原图，留给后台批处理压缩
+// Jimp import 一并移除——运行时进程再无 jimp，从根上免疫 CPU 冻结（后台脚本自带依赖）。
+
+// ─── 上游回源（2026-11-24 加固 / 11-25 限速实测修正+并发闸）───
+// 11-25 实测修正：Referer 伪装 1688 触发 alicdn 防盗链限速（169KB/s，慢 3-10 倍）——负优化已去除；
+//       浏览器 UA 不带 Referer 最快（547KB/s）。超时 25s→10s：健康回源亚秒级，慢=风控/死链，快死快埋。
+//       失败重试 1 次（偶发抖动不自弃）。
+// 并发闸（11-25 白屏事故）：缓存未命中时浏览器一屏并发几十张图，无闸并发回源+压缩曾把单线程事件循环
+//       与内存打爆（首页 API 全排队=白屏）。最多 3 路，多余排队；.c.jpg 全量沉淀后回源是长尾。
+async function fetchUpstreamOnce(url: string): Promise<{ buf: Buffer; mime: string } | null> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 10_000);
   try {
-    const img = await Jimp.read(buf);
-    if (img.bitmap.width > 1280) img.resize(1280, Jimp.AUTO);
-    const out: Buffer = await img.quality(82).getBufferAsync("image/jpeg");
-    if (out.length > 0 && out.length < buf.length) return { buf: out, mime: "image/jpeg" };
-  } catch { /* 压缩失败用原图 */ } finally {
-    shrinkRunning--;
-    shrinkQueue.shift()?.();
+    const r = await fetch(url, {
+      signal: ctl.signal,
+      redirect: "follow",
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        Accept: "image/avif,image/webp,image/*,*/*;q=0.8",
+      },
+    });
+    const mime = (r.headers.get("content-type") ?? "").toLowerCase();
+    if (!r.ok || !mime.startsWith("image/")) return null;
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length === 0 || buf.length > 15 * 1024 * 1024) return null;
+    return { buf, mime };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
-  return { buf, mime };
+}
+let imgFetchRunning = 0;
+const imgFetchQueue: Array<() => void> = [];
+async function fetchThrottled(url: string): Promise<{ buf: Buffer; mime: string } | null> {
+  if (imgFetchRunning >= 3) await new Promise<void>((r) => imgFetchQueue.push(r));
+  imgFetchRunning++;
+  try {
+    return (await fetchUpstreamOnce(url)) ?? (await fetchUpstreamOnce(url));
+  } finally {
+    imgFetchRunning--;
+    imgFetchQueue.shift()?.();
+  }
 }
 
 app.get("/api/img/:token", async (c) => {
@@ -191,57 +218,26 @@ app.get("/api/img/:token", async (c) => {
   try {
     for (const p of [absC, abs]) {
       if (fs.existsSync(p) && fs.statSync(p).size > 100) {
+        // 运行时零压缩（11-25 定案）：读穿直接出图，压缩归后台批处理
         const raw = fs.readFileSync(p);
-        // 读穿路径上的大图也顺手压缩并沉淀（一次性成本），之后都走 {sha1}.c.jpg 快路径
         const isJpg = p.endsWith(".jpg");
-        const s = await shrinkImage(raw, isJpg ? "image/jpeg" : "image/" + ext);
-        if (s.buf !== raw) { try { const part = absC + ".part"; fs.writeFileSync(part, s.buf); fs.renameSync(part, absC); } catch {} }
-        c.header("Content-Type", s.mime);
+        c.header("Content-Type", isJpg ? "image/jpeg" : "image/" + ext);
         c.header("Cache-Control", "public, max-age=31536000, immutable");
         c.header("X-Content-Type-Options", "nosniff");
-        return c.body(new Uint8Array(s.buf)); // 拷贝为独立 ArrayBuffer 视图满足 Hono 类型
+        return c.body(new Uint8Array(raw)); // 拷贝为独立 ArrayBuffer 视图满足 Hono 类型
       }
     }
   } catch { /* 缓存读失败回落代理 */ }
-  // 回源加固（2026-11-24，线上容器无缓存全量回源 alicdn 大面积失败事故）：
-  // ① 超时 12s→25s（海外/跨境链路 12s 不够，abort 直接 502）
-  // ② 带 Referer 伪装为 1688 站内请求（防盗链标准做法；仅服务端请求头，买家不可见，不违前台不露上游名纪律）
-  // ③ 失败重试 1 次（偶发抖动不自弃）
-  const fetchOnce = async (): Promise<{ buf: Buffer; mime: string } | null> => {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 25_000);
-    try {
-      const r = await fetch(url, {
-        signal: ctl.signal,
-        redirect: "follow",
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-          Accept: "image/avif,image/webp,image/*,*/*;q=0.8",
-          Referer: "https://www.1688.com/",
-        },
-      });
-      const mime = (r.headers.get("content-type") ?? "").toLowerCase();
-      if (!r.ok || !mime.startsWith("image/")) return null;
-      const buf = Buffer.from(await r.arrayBuffer());
-      if (buf.length === 0 || buf.length > 15 * 1024 * 1024) return null;
-      return { buf, mime };
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-  const got = (await fetchOnce()) ?? (await fetchOnce());
+  // 回源加固+并发闸（2026-11-25 线上图片全灭+白屏事故，详见 fetchThrottled 注释）
+  const got = await fetchThrottled(url);
   if (!got) return c.json({ error: "Bad Gateway" }, 502);
   try {
-    // 写-behind：压缩后回写本地库（.part+rename 防半截；任何失败静默，不影响出图）——浏览过的图自动沉淀为压缩本地资产
-    const s = await shrinkImage(got.buf, got.mime);
-    const savePath = s.buf !== got.buf ? absC : abs;
-    try { fs.mkdirSync(IMG_LOCAL_ROOT, { recursive: true }); const part = savePath + ".part"; fs.writeFileSync(part, s.buf); fs.renameSync(part, savePath); } catch { /* 只读环境跳过 */ }
-    c.header("Content-Type", s.mime);
+    // 写-behind：原样存原图（运行时零压缩，.c.jpg 由后台批处理补齐）——浏览过的图自动沉淀为本地资产
+    try { fs.mkdirSync(IMG_LOCAL_ROOT, { recursive: true }); const part = abs + ".part"; fs.writeFileSync(part, got.buf); fs.renameSync(part, abs); } catch { /* 只读环境跳过 */ }
+    c.header("Content-Type", got.mime);
     c.header("Cache-Control", "public, max-age=604800, immutable"); // token 确定性，可长缓存
     c.header("X-Content-Type-Options", "nosniff");
-    return c.body(new Uint8Array(s.buf));
+    return c.body(new Uint8Array(got.buf));
   } catch {
     return c.json({ error: "Bad Gateway" }, 502);
   }
