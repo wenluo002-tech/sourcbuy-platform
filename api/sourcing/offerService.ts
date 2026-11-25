@@ -319,15 +319,23 @@ async function ingestPool(items: OfferSearchItem[]) {
 // 层1=查询本体（相关性最高，永远先取足）；层2=词库命中的产品词；层3=整机同义词扩词
 // （"液晶电视"→"电视机/智能电视…"补召回）。教训：同义词必须单独成层限量补位——
 // 与原词一锅 OR + 无序 LIMIT 会让"电视机柜/电视机窝"这类子串洪水把真整机挤出候选集。
+// V116 头词规则（罗总 11-25 实测「抱枕芯」商品墙全是毛绒玩具的事故）：
+// 中文产品词头词在尾部（植绒衣架→衣架、抱枕芯→枕芯）。词库词若只是 query 的前缀片段
+// （抱枕⊂抱枕芯），那是另一款产品（装饰抱枕/毛绒公仔），扩出去就是类目污染——
+// 层2 只保"剥掉数量/包装尾缀后以它结尾"的词（头词）或包含整个 query 的词。
+const PACK_TAIL_RE = /[0-9一二两三四五六七八九十百千万]+\s*(?:个|只|条|件|套|双|支|张|片|包|箱|把|台|对|pcs?)\s*装?$/i;
 function extractTermTiers(query: string): string[][] {
   const q = query.trim();
+  const qCore = q.replace(PACK_TAIL_RE, "").trim() || q; // "植绒衣架50个装"→"植绒衣架"，头词测试用它
   const base: string[] = [];
   if (q.length >= 2 && q.length <= 30 && !/\s/.test(q)) base.push(q);
+  if (qCore !== q && qCore.length >= 2 && !/\s/.test(qCore)) base.push(qCore);
   const lex: string[] = [];
-  const { category } = expandQuery(q);
+  const { category } = expandQuery(qCore);
   if (category && LEXICON[category]) {
     for (const p of LEXICON[category].products) {
-      if (p.length >= 2 && q.includes(p) && !base.includes(p)) lex.push(p);
+      if (p.length < 2 || base.includes(p)) continue;
+      if (qCore.endsWith(p) || p.includes(qCore)) lex.push(p); // 头词（抱枕芯→枕芯✓ 衣架✓）；前缀片段（抱枕）出局
     }
   }
   const syns = synonymTerms(q).filter((s) => !base.includes(s) && !lex.includes(s));
@@ -388,15 +396,17 @@ async function poolSearchInner(query: string, limit: number, scopeCats?: string[
   const hits = await joinFactoriesBatch(
     rows.map((r) => ({ offerId: r.offerId, memberId: r.memberId, sellerLoginId: r.sellerLoginId, sellerUserId: r.sellerUserId })),
   );
-  // 排序：搜整机词时配件沉底（降级不删除）→ 原词命中优先于同义词命中 → 同组内严选厂货排前
+  // 排序：原词命中优先于扩词命中（V116：词层必须最先——「抱枕芯」唯一的真货标题带"珍珠棉"
+  // 被误判配件，旧序配件沉底优先级最高，真货被毛绒玩具挤出墙；同层内配件仍沉底，v79 整机纪律不变）
+  // → 同层内搜整机词时配件沉底（降级不删除）→ 同组内严选厂货排前
   const wantAcc = queryWantsAccessory(query);
   const sorted = [...rows].sort((a, b) => {
+    const t = a._tier - b._tier;
+    if (t) return t;
     if (!wantAcc) {
       const d = Number(looksLikeAccessory(a.title)) - Number(looksLikeAccessory(b.title));
       if (d) return d;
     }
-    const t = a._tier - b._tier;
-    if (t) return t;
     return Number(hits.has(b.offerId)) - Number(hits.has(a.offerId));
   });
   return sorted.slice(0, limit).map((r) => ({
@@ -475,15 +485,15 @@ async function queryLegacy(query: string, limit: number, scopeCats?: string[]): 
   const hits = await joinFactoriesBatch(
     rows.map((r) => ({ offerId: r.productId, memberId: r.memberId, sellerLoginId: null, sellerUserId: null })),
   );
-  // 排序：搜整机词时配件沉底 → 原词命中优先于同义词命中 → 严选厂在册的货排最前 → 其次工厂快照分
+  // 排序：原词命中优先于扩词命中（V116 同 poolSearch：词层最先，配件沉底只在同层内生效）→ 严选厂在册的货排最前 → 其次工厂快照分
   const wantAccLegacy = queryWantsAccessory(query);
   const sorted = [...rows].sort((a, b) => {
+    const t = a._tier - b._tier;
+    if (t) return t;
     if (!wantAccLegacy) {
       const da = Number(looksLikeAccessory(a.title)) - Number(looksLikeAccessory(b.title));
       if (da) return da;
     }
-    const t = a._tier - b._tier;
-    if (t) return t;
     const d = Number(hits.has(b.productId)) - Number(hits.has(a.productId));
     if (d) return d;
     return Number(b.factoryScore ?? 0) - Number(a.factoryScore ?? 0);
@@ -698,12 +708,17 @@ export async function searchOffers(query: string, page = 1): Promise<OfferSearch
   } catch (e: any) {
     await logApi({ provider: "wanbang", endpoint: "item_search", query: q, costCny: 0, billed: false, ok: false, durationMs: Date.now() - t0, error: e?.message ?? "unknown" });
     // 万邦挂了：先给产品池+legacy（不足 6 条也比白屏强），再给旧缓存，不给买家看白屏
+    // V116：兜底也要过对题闸——标题不含原词/头词的货宁可不上墙（罗总 11-25 抱枕芯出毛绒玩具事故），
+    // 全不对题就空着，话术层走"库里暂时没有"诚实口径，绝不错类目充数
     try {
       const pooled = await poolSearch(q, 8);
       const legacy = pooled.length >= 8 ? [] : await legacySearchItems(q, 8 - pooled.length).catch(() => [] as OfferSearchItem[]);
       const seen = new Set(pooled.map((i) => i.offerId));
       const merged = [...pooled, ...legacy.filter((i) => !seen.has(i.offerId))];
-      if (merged.length) return { items: prioritizeWholeMachines(q, merged).slice(0, 8), total: null, page, source: "cache" };
+      const headTerms = extractTermTiers(q).slice(0, 2).flat();
+      const relevant = headTerms.length ? merged.filter((i) => headTerms.some((t) => i.title.includes(t))) : merged;
+      if (relevant.length) return { items: prioritizeWholeMachines(q, relevant).slice(0, 8), total: null, page, source: "cache" };
+      return { items: [], total: null, page, source: "cache" };
     } catch {
       /* ignore */
     }

@@ -832,6 +832,8 @@ export const CATEGORY_MAP: Record<string, string[]> = {
 };
 
 // 查词：精确命中优先；否则取 query 包含的最长映射键（"316不锈钢立柱批发"→"316不锈钢立柱"）
+// V116：同长键冲突时优先"query 以它结尾"的键——中文产品词头词在尾部，尾词才是本体
+// （抱枕芯 同含"抱枕/枕芯"：抱枕=装饰枕另一款产品，枕芯=本体 → 选"其他枕芯"不选"靠垫/抱枕被"）
 // 返回空数组 = 不干预（该词不在图上或人工判定拿不准）
 export function lookupCategories(query: string): string[] {
   const q = query.trim();
@@ -840,7 +842,8 @@ export function lookupCategories(query: string): string[] {
   if (exact?.length) return exact;
   let best = "";
   for (const k in CATEGORY_MAP) {
-    if (k.length > best.length && q.includes(k)) best = k;
+    if (!q.includes(k)) continue;
+    if (k.length > best.length || (k.length === best.length && q.endsWith(k) && !q.endsWith(best))) best = k;
   }
   return best ? CATEGORY_MAP[best] : [];
 }

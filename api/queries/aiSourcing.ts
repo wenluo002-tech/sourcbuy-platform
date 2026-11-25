@@ -517,7 +517,11 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
   const extUrl = extractExternalUrl(message);
 
   // 选品意图（"什么好卖/爆款/趋势"）走真实雷达榜，零 LLM 延迟，绝不编数据
-  if (!radarCtx && !extUrl && SELECTION_RE.test(message) && !extractOfferId(message)) {
+  // V116：补充卡回答（"[补充]"/"[跳过补充]"开头）豁免——雷达 CTA 预填文案自带"爆款雷达"四字，
+  // 买家确认数量后消息为"[补充] 数量：…。原需求：我在爆款雷达上看到…"，误判选品意图会把
+  // 确认轮劫持成榜单导购（搜索不跑、商品墙不出）。补充回答是答题卡不是选品。
+  const isSupplement = message.startsWith("[补充]") || message.startsWith("[跳过补充]");
+  if (!radarCtx && !extUrl && !isSupplement && SELECTION_RE.test(message) && !extractOfferId(message)) {
     const radar = await radarSelectionReply(locale);
     if (radar) return radar;
   }
