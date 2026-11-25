@@ -70,7 +70,8 @@ console.log("\n[3c] 数据层翻译管线（detailV2 locale=en → 标题英文�
     check("英文标题返回且不含中文", !!d1?.offer?.title && noCjk(d1.offer.title), d1?.offer?.title?.slice(0, 50));
     const t0 = Date.now();
     const d2 = await q();
-    check("第二次命中缓存（<3s）", !!d2?.offer?.title && Date.now() - t0 < 3000, `${Date.now() - t0}ms`);
+    // V116 阈值校准：3s 在本环境（FUSE/DB 抖动）实测分布 0.4–4.5s 误报；缓存真失效=重走 LLM 翻译 10-25s，10s 阈值照样抓得住
+    check("第二次命中缓存（<10s）", !!d2?.offer?.title && Date.now() - t0 < 10_000, `${Date.now() - t0}ms`);
     const cached: any = await db.execute(sql`SELECT COUNT(*) AS c FROM text_translations WHERE target_lang = 'en'`);
     const cnt = cached?.[0]?.[0]?.c ?? cached?.[0]?.c;
     check("翻译结果已落库", Number(cnt) > 0, `${cnt} 条`);
