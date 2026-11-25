@@ -88,7 +88,7 @@ export default function Factories() {
         {/* 规模口径锁 7,000+（SCALE_CLAIM 单一事实源）；筛选后小结果集仍亮精确命中数——内部台账总量永不外露 */}
         {q.isLoading
           ? t("factories.loading")
-          : t("factories.totalLine", { n: (q.data?.total ?? 0) >= 7000 ? SCALE_CLAIM.scale : (q.data?.total ?? 0) })}
+          : t("factories.totalLine", { n: (q.data?.total ?? 0) >= 9000 ? SCALE_CLAIM.scale : (q.data?.total ?? 0) })}
       </p>
 
       <TempCheck sel={sel} />

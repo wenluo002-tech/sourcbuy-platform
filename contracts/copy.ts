@@ -34,10 +34,12 @@ export const TIER_CTA = {
 } as const;
 
 // ─── B. 规模口径（唯一说法）───
+// 2026-11-25 V114 升档 7,000+→9,000+：采集入库后 NOT_DUP 可见 9,576 家，向下取整保守喊 9,000+（罗总提 10,000+，
+// 负责人顶回：过万需把贸易商+重复店计入"工厂"，对账风险撞"算法公开接受对账"铁律；突破真实线后第一时间升 10,000+）
 export const SCALE_CLAIM = {
-  vettedCount: { zh: "7,000+ 家严选工厂", en: "7,000+ vetted factories" },
+  vettedCount: { zh: "9,000+ 家严选工厂", en: "9,000+ vetted factories" },
   // 短口径：数据墙/计数位等大数字展示位用（语言中立，内部精确数字永不进前台）
-  scale: "7,000+",
+  scale: "9,000+",
   coverage: { zh: "覆盖中国主要产业带在产工厂", en: "covering active factories across China's major industrial belts" },
   // 「可探源档案」仅允许出现在 gap 场景（用户查不到时的引导），禁止用于 hero/常规介绍
   gapOnly: { zh: "可探源档案", en: "traceable profiles" },
@@ -47,6 +49,8 @@ export const SCALE_CLAIM = {
 export const INTERNAL_NUMBER_PATTERNS: RegExp[] = [
   /8[,，]?682/,
   /7[,，]?760/,
+  /9[,，]?576/, // 2026-11-25 采集入库后 NOT_DUP 可见口径
+  /10[,，]?501/, // 2026-11-25 采集入库后全库总量
   /480\s*万/,
   /4\.8\s*million/i,
 ];

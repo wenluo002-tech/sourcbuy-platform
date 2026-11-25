@@ -8,8 +8,18 @@ import { catLabel } from "@/i18n/categories";
 import { RadarCard } from "@/pages/Radar";
 import { AttachButton, PickerBlockedHint } from "@/components/AttachButton";
 import { compressImageToDataURL } from "@/lib/imageCompress";
+import logoMark from "@/assets/logo-mark.png";
 
 const TIER_ORDER = ["金标", "银标", "铜标", "优选", "培育"];
+
+// V114 五功能胶囊（设计稿落地）：首枚为推荐主入口；「AI优选」= 新采购需求入口（跳新会话，罗总拍板设计师方案）
+const HERO_CHIPS = [
+  { key: "chipRadar", to: "/radar" },
+  { key: "chipFactories", to: "/factories" },
+  { key: "chipAiPick", to: "/buyer" },
+  { key: "chipCalc", to: "/calculator" },
+  { key: "chipVerify", to: "/verify" },
+] as const;
 
 // 量级词：向下取整到百位（≥100）或十位（≥10）加「+」——与「7,000+」同一套口径手法，
 // 真实（必超所标）但反推不出精确台账；太少（<10）不显示数字回落纯档位名
@@ -73,178 +83,166 @@ export default function Home() {
           </div>
         </div>
       )}
-      {/* ===== Hero：事务所版式——细线框架 + 右侧挺括图栏 + 衬线大标题 ===== */}
-      <section className="sb-reveal relative border-y border-[var(--sb-rule)]">
-        {/* 背景：太空科技图 100vw 满屏平铺（突破内容容器），左实右虚蒙版保文字可读 */}
+      {/* ===== Hero（V114 设计稿落地，2026-11-25 罗总拍板）：AI 视觉股东会演示期保留，会后收敛回编辑风 =====
+          结构：品牌徽标 → 大标题 → 大圆角输入框（附件/拍照/提交功能不变）→ 副行 → 五功能胶囊 → 三信任点 → 示例/pledge
+          「AI优选」= 新采购需求入口（罗总拍板设计师方案）；左图标栏不做——现有顶栏已承担全部导航，双导航并存是设计事故 */}
+      <section className="sb-reveal relative overflow-hidden border-y border-[var(--sb-rule)]">
+        {/* 浅蓝 AI 渐变背景：径向光斑+纵向柔光，100vw 满屏平铺 */}
         <div
-          className="absolute inset-y-0 left-1/2 hidden w-screen -translate-x-1/2 md:block"
-          style={{
-            backgroundImage: "url('/hero-bg.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "right center",
-          }}
-        />
-        {/* 桌面端蒙版：只保左侧文字区可读，右侧让图铺满透出 */}
-        <div
-          className="absolute inset-y-0 left-1/2 hidden w-screen -translate-x-1/2 md:block"
+          aria-hidden
+          className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2"
           style={{
             background:
-              "linear-gradient(90deg, rgba(243,248,252,0.97) 0%, rgba(243,248,252,0.92) 28%, rgba(243,248,252,0.62) 48%, rgba(243,248,252,0.18) 68%, rgba(243,248,252,0.02) 100%)",
+              "radial-gradient(52% 60% at 72% 16%, rgba(147,197,253,0.55) 0%, rgba(147,197,253,0) 70%), radial-gradient(46% 55% at 16% 80%, rgba(191,219,254,0.5) 0%, rgba(191,219,254,0) 70%), linear-gradient(180deg, #e9f3ff 0%, #f3f8ff 55%, #f8fbff 100%)",
           }}
         />
-        {/* 移动端：图同样 100vw 满屏平铺，均匀浅蒙版保整区可读 */}
-        <div
-          className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 md:hidden"
-          style={{
-            backgroundImage: "url('/hero-bg.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-        <div
-          className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 md:hidden"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(243,248,252,0.95) 0%, rgba(243,248,252,0.88) 42%, rgba(243,248,252,0.68) 72%, rgba(243,248,252,0.45) 100%)",
-          }}
-        />
-        {/* 文字与行动区 */}
-        <div className="relative px-1 py-10 sm:py-14 md:py-20 lg:max-w-[62%]">
-          <span className="sb-eyebrow flex items-center gap-2">
-            <span className="sb-dot-live inline-block h-1.5 w-1.5 rounded-full bg-[var(--sb-brand)]" />
-            {t("home.eyebrow")}
-          </span>
+        <div className="relative mx-auto max-w-3xl px-4 py-12 text-center sm:py-16 md:py-20">
+          {/* 品牌徽标区 */}
+          <div className="flex items-center justify-center gap-2.5">
+            <img src={logoMark} alt="SourcBuy" className="h-9 w-auto sm:h-11" />
+            <span className="text-[26px] font-bold tracking-tight text-[#1d4ed8] sm:text-[30px]">
+              SourcBuy <span className="text-[#f59300]">AI</span>
+            </span>
+          </div>
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#3b82f6]">
+            {t("home.heroBrandSub")}
+          </p>
 
-            <h1 className={`sb-display mt-6 text-[clamp(30px,7vw,44px)] leading-[1.14] tracking-tight ${lang !== "zh" ? "md:text-[clamp(36px,4.5vw,56px)] md:leading-[1.1]" : "md:text-[64px] md:leading-[1.08]"}`}>
-              <span className="sb-line-mask"><span className={lang !== "zh" ? undefined : "whitespace-nowrap"}>{t("home.h1Line1")}</span></span>
-              <span className="sb-line-mask"><span className={lang !== "zh" ? undefined : "whitespace-nowrap"} style={{ ["--sb-delay" as string]: "100ms" }}>{t("home.h1Line2Pre")}<span className="text-[var(--sb-brand)]">{t("home.h1Line2Accent")}</span>{t("home.h1Line2Post")}</span></span>
-            </h1>
+          <h1 className={`sb-display mt-6 text-[clamp(28px,6.6vw,52px)] font-bold leading-[1.18] tracking-tight text-[#0f1c2e] ${lang === "zh" ? "sm:whitespace-nowrap md:text-[44px]" : ""}`}>
+            {t("home.heroTitle")}
+          </h1>
 
-            {/* 副标：定稿 2026-11-16 罗总拍板（AI 采购，从寻源到交付全程代办）；三条信任点同日定稿，赔付口径=先行赔付（政策原话） */}
-            <p className="sb-display mt-5 text-[17px] italic leading-snug tracking-wide text-[var(--sb-brand)] sm:text-[19px]">
-              {t("home.slogan")}
-            </p>
-
-            {/* 信任信号：主线一句 + 三条优势（对勾精致版） */}
-            <div className="mt-7 flex items-center gap-3.5">
-              <span className="h-px w-10 shrink-0 bg-[var(--sb-brand)]" />
-              <span className="text-[14px] font-medium tracking-[0.08em] text-[var(--sb-ink)] sm:text-[15px]">
-                {t("home.trustMain")}
-              </span>
+          {/* 大圆角输入框：附件/拍照/提交全部保留（WebView 兼容形态不动，仅换皮肤） */}
+          <form
+            className="mx-auto mt-8 max-w-2xl"
+            onSubmit={(e) => {
+              e.preventDefault();
+              goChat(kw);
+            }}
+          >
+            <div className="flex items-stretch rounded-2xl border border-[#bfdbfe] bg-white shadow-[0_0_0_4px_rgba(147,197,253,0.18),0_18px_45px_-18px_rgba(59,130,246,0.35)]">
+              <input
+                value={kw}
+                onChange={(e) => setKw(e.target.value)}
+                placeholder={t("home.placeholder")}
+                className="min-w-0 flex-1 bg-transparent px-4 py-4 text-[15px] placeholder:text-[var(--sb-ink-40)] focus-visible:outline-none"
+              />
+              <AttachButton
+                title={t("home.attachBtn")}
+                accept="image/*,application/pdf"
+                className="flex shrink-0 items-center gap-1.5 border-l border-[#dbeafe] px-3.5 text-xs font-medium text-[var(--sb-ink-60)] transition-colors hover:text-[#2563eb] sm:px-4"
+                onFile={onPickAttach}
+                onChooserBlocked={() => setPickerBlocked(true)}
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="m10.5 4.5-4.95 4.95a2 2 0 1 0 2.83 2.83l5.3-5.3a3.5 3.5 0 1 0-4.95-4.95L4.4 6.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1 2) scale(0.92)" />
+                </svg>
+                <span className="hidden sm:inline">{t("home.attachBtn")}</span>
+              </AttachButton>
+              <AttachButton
+                title={t("home.cameraBtn")}
+                accept="image/*"
+                capture="environment"
+                className="flex shrink-0 items-center gap-1.5 border-l border-[#dbeafe] px-3.5 text-xs font-medium text-[var(--sb-ink-60)] transition-colors hover:text-[#2563eb] sm:px-4"
+                onFile={onPickAttach}
+                onChooserBlocked={() => setPickerBlocked(true)}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2L9 4.8A1 1 0 0 1 9.9 4.3h4.2a1 1 0 0 1 .9.5l1.5 2.2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                  <circle cx="12" cy="13" r="3.2" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+                <span className="hidden sm:inline">{t("home.cameraBtn")}</span>
+              </AttachButton>
+              <button
+                type="submit"
+                className="flex shrink-0 items-center gap-2 rounded-r-2xl bg-[#2563eb] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb] sm:px-7"
+              >
+                {t("home.cta")}
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2 8h11M9 3.5 14 8l-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </button>
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-2">
-              {(t("home.trustPoints") as string[]).map((pt) => (
-                <span key={pt} className="flex items-center gap-2 text-[13px] text-[var(--sb-ink-60)]">
-                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0 text-[var(--sb-brand)]">
-                    <circle cx="8" cy="8" r="7.25" stroke="currentColor" strokeWidth="1.5" />
-                    <path d="M5 8.2 7.2 10.4 11 5.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  {pt}
-                </span>
-              ))}
-            </div>
-
-            <form
-              className="mt-9 max-w-2xl"
-              onSubmit={(e) => {
-                e.preventDefault();
-                goChat(kw);
-              }}
-            >
-              {/* 真实 input 全尺寸覆盖在按钮上（opacity-0），指尖直接点在文件控件本体——
-                  htmlFor 转发和 JS click 在部分 WebView 都会被吞（v81 罗总手机实测复现后的根治形态）。
-                  accept 只放通用 MIME（image/*、PDF），DWG 等冷门扩展名会让某些 WebView 打不开选择器，改由 JS 校验 */}
-              <div className="flex items-stretch border border-[var(--sb-rule)] bg-white">
-                <input
-                  value={kw}
-                  onChange={(e) => setKw(e.target.value)}
-                  placeholder={t("home.placeholder")}
-                  className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-[15px] placeholder:text-[var(--sb-ink-40)] focus-visible:outline-none"
-                />
-                <AttachButton
-                  title={t("home.attachBtn")}
-                  accept="image/*,application/pdf"
-                  className="flex shrink-0 items-center gap-1.5 border-l border-[var(--sb-rule)] px-3.5 text-xs font-medium text-[var(--sb-ink-60)] transition-colors hover:text-[var(--sb-brand)] sm:px-4"
-                  onFile={onPickAttach}
-                  onChooserBlocked={() => setPickerBlocked(true)}
-                >
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="m10.5 4.5-4.95 4.95a2 2 0 1 0 2.83 2.83l5.3-5.3a3.5 3.5 0 1 0-4.95-4.95L4.4 6.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1 2) scale(0.92)" />
-                  </svg>
-                  <span className="hidden sm:inline">{t("home.attachBtn")}</span>
-                </AttachButton>
-                {/* 拍照寻源：手机直唤后置相机，拍完经 sb.attach 接力进对话页走图片识别寻源 */}
-                <AttachButton
-                  title={t("home.cameraBtn")}
-                  accept="image/*"
-                  capture="environment"
-                  className="flex shrink-0 items-center gap-1.5 border-l border-[var(--sb-rule)] px-3.5 text-xs font-medium text-[var(--sb-ink-60)] transition-colors hover:text-[var(--sb-brand)] sm:px-4"
-                  onFile={onPickAttach}
-                  onChooserBlocked={() => setPickerBlocked(true)}
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2L9 4.8A1 1 0 0 1 9.9 4.3h4.2a1 1 0 0 1 .9.5l1.5 2.2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                    <circle cx="12" cy="13" r="3.2" stroke="currentColor" strokeWidth="1.5" />
-                  </svg>
-                  <span className="hidden sm:inline">{t("home.cameraBtn")}</span>
-                </AttachButton>
-                <button
-                  type="submit"
-                  className="flex shrink-0 items-center gap-2 bg-[var(--sb-brand)] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[var(--sb-brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-brand)] sm:px-7"
-                >
-                  {t("home.cta")}
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M2 8h11M9 3.5 14 8l-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </button>
+            {attachError && (
+              <p className="mt-2 text-xs text-[#92610a]">{attachError}</p>
+            )}
+            {pickerBlocked && (
+              <div className="mt-2 text-left">
+                <PickerBlockedHint />
               </div>
-              {attachError && (
-                <p className="mt-2 text-xs text-[#92610a]">{attachError}</p>
-              )}
-              {pickerBlocked && (
-                <div className="mt-2">
-                  <PickerBlockedHint />
-                </div>
-              )}
-            </form>
+            )}
+          </form>
 
-            <div className="mt-6 flex flex-wrap items-baseline gap-x-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--sb-ink-40)]">
-                {t("home.tryAsking")}
-              </p>
-              <p className="text-[11px] text-[var(--sb-ink-40)]">
-                {t("home.linkHint")}
-              </p>
-            </div>
-            <div className="mt-1 grid max-w-2xl grid-cols-1 sm:grid-cols-2 sm:gap-x-8">
-              {(t("home.examples") as string[]).map((s, i) => (
-                <button
-                  key={s}
-                  onClick={() => goChat(s)}
-                  className="group flex items-baseline gap-2.5 border-b border-[var(--sb-line)] py-2.5 text-left transition-colors duration-150"
-                >
-                  <span className="sb-index shrink-0 text-[10px] text-[var(--sb-ink-40)] transition-colors duration-150 group-hover:text-[var(--sb-brand)]">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-[13px] text-[var(--sb-ink-60)] transition-colors duration-150 group-hover:text-[var(--sb-brand)]">
-                    {s}
-                  </span>
-                  <span className="ml-auto shrink-0 text-[11px] text-[var(--sb-ink-40)] opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--sb-brand)] group-hover:opacity-100">
-                    →
-                  </span>
-                </button>
-              ))}
-            </div>
+          <p className="mt-4 text-[13px] tracking-[0.08em] text-[#46618a]">
+            {t("home.heroSubline")}
+          </p>
 
-            <p className="mt-10 border-t border-[var(--sb-line)] pt-4 text-[11px] text-[var(--sb-ink-60)] sm:text-xs">
-              {t("home.pledge")}
+          {/* 五功能胶囊：首枚实心=推荐主入口；「AI优选」跳新会话（新采购需求入口，罗总拍板） */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            {HERO_CHIPS.map((chip, i) => (
+              <Link
+                key={chip.key}
+                to={chip.to}
+                className={
+                  i === 0
+                    ? "flex items-center gap-1.5 rounded-full bg-[#2563eb] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(37,99,235,0.55)] transition hover:bg-[#1d4ed8]"
+                    : "flex items-center gap-1.5 rounded-full border border-[#bfdbfe] bg-white/85 px-4 py-2 text-[13px] font-semibold text-[#2563eb] shadow-[0_4px_14px_-6px_rgba(59,130,246,0.3)] backdrop-blur transition hover:border-[#93c5fd] hover:bg-white"
+                }
+              >
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 0l1.8 6.2L16 8l-6.2 1.8L8 16l-1.8-6.2L0 8l6.2-1.8z" />
+                </svg>
+                {t(`home.${chip.key}`)}
+              </Link>
+            ))}
+          </div>
+
+          {/* 三信任点（现网终审口径原样保留） */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
+            {(t("home.trustPoints") as string[]).map((pt) => (
+              <span key={pt} className="flex items-center gap-2 text-[13px] text-[#46618a]">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0 text-[#2563eb]">
+                  <circle cx="8" cy="8" r="7.25" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M5 8.2 7.2 10.4 11 5.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {pt}
+              </span>
+            ))}
+          </div>
+
+          {/* 示例问题（现网资产保留，改居中版式） */}
+          <div className="mt-8 flex flex-wrap items-baseline justify-center gap-x-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7b93b8]">
+              {t("home.tryAsking")}
+            </p>
+            <p className="text-[11px] text-[#7b93b8]">
+              {t("home.linkHint")}
             </p>
           </div>
-
-          <div className="absolute bottom-3 left-4 hidden items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[rgba(21,37,49,0.75)] md:flex">
-            <span className="sb-dot-live inline-block h-1.5 w-1.5 rounded-full bg-[var(--sb-brand)]" />
-            China Supply Network · Live
+          <div className="mx-auto mt-1 grid max-w-2xl grid-cols-1 sm:grid-cols-2 sm:gap-x-8">
+            {(t("home.examples") as string[]).map((s, i) => (
+              <button
+                key={s}
+                onClick={() => goChat(s)}
+                className="group flex items-baseline gap-2.5 border-b border-[#dbeafe] py-2.5 text-left transition-colors duration-150"
+              >
+                <span className="sb-index shrink-0 text-[10px] text-[#7b93b8] transition-colors duration-150 group-hover:text-[#2563eb]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="text-[13px] text-[#46618a] transition-colors duration-150 group-hover:text-[#2563eb]">
+                  {s}
+                </span>
+                <span className="ml-auto shrink-0 text-[11px] text-[#7b93b8] opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-[#2563eb] group-hover:opacity-100">
+                  →
+                </span>
+              </button>
+            ))}
           </div>
+
+          <p className="mx-auto mt-9 max-w-2xl border-t border-[#dbeafe] pt-4 text-[11px] text-[#46618a] sm:text-xs">
+            {t("home.pledge")}
+          </p>
+        </div>
       </section>
 
       {/* ===== 供应商核查入口（v96 罗总拍板：获客钩子上首页显眼位）——与 /factories 初核、正式报告同一套定位层 ===== */}
