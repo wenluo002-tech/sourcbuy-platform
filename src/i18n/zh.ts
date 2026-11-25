@@ -887,7 +887,7 @@ export const zh = {
     verifyCta: "免费核查一家工厂 →",
     radarKicker: "Hot signals",
     radarTitle: "全球爆款雷达",
-    radarSub: "全球畅销产品，溯源原工厂",
+    radarSub: "全球畅销产品，溯源工厂",
     radarMore: "查看完整榜单 →",
     radarDesc: "海外在爆什么（真实榜单出处）→ 国内工厂能不能造（出厂价带 + 严选产能）——每周更新",
     radarError: "榜单数据刚才没拉回来——刷新试试；数据没回来我们不拿旧数据糊弄你。",

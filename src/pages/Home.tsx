@@ -261,7 +261,26 @@ export default function Home() {
                   </div>
                 )}
                 <h3 className="text-[16px] font-bold leading-snug text-[#101f30]">{it.title}</h3>
-                <p className="mt-1 line-clamp-1 text-xs text-[#7b93b8]">{it.signalText}</p>
+                {/* 榜单出处行：有链必可点（新窗打开）——真实可验证信号是卖点；海外零售价独占一行，与出厂价带形成对比 */}
+                <p className="mt-1 line-clamp-1 text-xs text-[#7b93b8]">
+                  {it.signalUrl ? (
+                    <a
+                      href={it.signalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-dotted underline-offset-2 transition-colors hover:text-[#1f6dff]"
+                    >
+                      {it.signalText} ↗
+                    </a>
+                  ) : (
+                    it.signalText
+                  )}
+                </p>
+                {it.retailPriceUsd != null && (
+                  <p className="mt-1 text-xs text-[#7b93b8]">
+                    {t("radar.retailRef")} <span className="sb-num font-semibold text-[#101f30]">${it.retailPriceUsd}</span>
+                  </p>
+                )}
 
                 {/* 双统计盒：源头出厂价带 / 严选相关工厂 */}
                 <div className="mt-3.5 grid grid-cols-2 gap-2">
