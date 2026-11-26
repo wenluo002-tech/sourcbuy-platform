@@ -36,24 +36,35 @@ export default function HomeSidebar({ collapsed, onToggle }: { collapsed: boolea
         collapsed ? "w-16 items-center" : "w-60"
       }`}
     >
-      {/* 顶部：logo + 展开/收起 */}
-      <div className={`flex items-center ${collapsed ? "flex-col gap-3 px-0 pt-4" : "justify-between px-4 pt-5"}`}>
-        <Link to="/" aria-label="SourcBuy" className="shrink-0">
-          {collapsed ? (
-            <img src={logoIcon} alt="SourcBuy" className="h-9 w-9" />
-          ) : (
+      {/* 顶部：logo + 展开/收起（V116.2 交互定稿——收起态不摆独立展开钮：
+          logo 位兼任，悬停 logo 变展开图标、点击展开；展开态恢复独立收起钮） */}
+      {collapsed ? (
+        <div className="flex items-center justify-center px-0 pt-4">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label="展开侧边栏"
+            className="group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[#eef4fb]"
+          >
+            <img src={logoIcon} alt="SourcBuy" className="h-9 w-9 transition-opacity duration-150 group-hover:opacity-0" />
+            <img src={sbCollapse} alt="" className="absolute h-5 w-5 opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between px-4 pt-5">
+          <Link to="/" aria-label="SourcBuy" className="shrink-0">
             <img src={logoHero} alt="SourcBuy AI" className="h-9 w-auto" />
-          )}
-        </Link>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={collapsed ? "展开侧边栏" : "收起侧边栏"}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#5b7191] transition-colors hover:bg-[#eef4fb] hover:text-[#1f6dff]"
-        >
-          <img src={sbCollapse} alt="" className={`h-5 w-5 transition-transform duration-200 ${collapsed ? "" : "rotate-180"}`} />
-        </button>
-      </div>
+          </Link>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label="收起侧边栏"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#5b7191] transition-colors hover:bg-[#eef4fb] hover:text-[#1f6dff]"
+          >
+            <img src={sbCollapse} alt="" className="h-5 w-5 rotate-180 transition-transform duration-200" />
+          </button>
+        </div>
+      )}
 
       {/* 主导航 */}
       <nav className={`mt-6 flex flex-col gap-1 ${collapsed ? "items-center px-0" : "px-3"}`}>

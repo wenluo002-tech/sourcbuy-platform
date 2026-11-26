@@ -204,15 +204,30 @@ export default function Home() {
             </div>
           )}
 
-          {/* 五功能胶囊：白底蓝字+专属 icon（设计稿切图） */}
+          {/* 五功能胶囊三态（V116.2 罗总规格）：默认=白底#FFFFFF/描边#C1D8FA/图文#2F7DED；
+              悬停=底#2F7DED/图文白/scale1.05；按下=底#2664BE/scale0.95 松手回弹。
+              图标用 PNG alpha 作 mask+背景着色，颜色随态精确切换，无需另切白图。 */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
             {HERO_CHIPS.map((chip) => (
               <Link
                 key={chip.key}
                 to={chip.to}
-                className="flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-4 py-2 text-[13px] font-semibold text-[#1f6dff] shadow-[0_6px_18px_-8px_rgba(59,130,246,0.35)] backdrop-blur transition hover:border-[#bfd6f6] hover:bg-white sm:px-5 sm:text-sm"
+                className="group flex items-center gap-2 rounded-full border border-[#C1D8FA] bg-white px-4 py-2 text-[13px] font-semibold text-[#2F7DED] backdrop-blur transition-all duration-150 hover:scale-105 hover:bg-[#2F7DED] hover:text-white active:scale-95 active:bg-[#2664BE] active:text-white sm:px-5 sm:text-sm"
               >
-                <img src={chip.icon} alt="" className="h-5 w-5" />
+                <span
+                  aria-hidden="true"
+                  className="h-5 w-5 shrink-0 bg-[#2F7DED] transition-colors duration-150 group-hover:bg-white group-active:bg-white"
+                  style={{
+                    WebkitMaskImage: `url(${chip.icon})`,
+                    maskImage: `url(${chip.icon})`,
+                    WebkitMaskSize: "contain",
+                    maskSize: "contain",
+                    WebkitMaskRepeat: "no-repeat",
+                    maskRepeat: "no-repeat",
+                    WebkitMaskPosition: "center",
+                    maskPosition: "center",
+                  }}
+                />
                 {t(`home.${chip.key}`)}
               </Link>
             ))}
