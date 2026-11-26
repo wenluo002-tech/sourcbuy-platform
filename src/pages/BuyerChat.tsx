@@ -7,6 +7,7 @@ import { useT } from "@/i18n";
 import { unitLabel } from "@/lib/unit";
 import { getAnonId, useAuth } from "@/auth";
 import { AttachButton, PickerBlockedHint } from "@/components/AttachButton";
+import ProductDrawer from "@/components/ProductDrawer";
 import { SourcingProgressCard } from "@/components/SourcingProgressCard";
 import { compressImageToDataURL } from "@/lib/imageCompress";
 
@@ -220,7 +221,7 @@ function FollowUpCard({
     onSubmit(`[补充] ${parts.join("；")}`, `${t("chat.followAddedPrefix")}${summary}`);
   };
   return (
-    <div className="max-w-[94%] rounded-xl border border-[var(--sb-line)] bg-[var(--sb-paper)] p-4">
+    <div data-testid="followup-card" className="max-w-[94%] rounded-xl border border-[var(--sb-line)] bg-[var(--sb-paper)] p-4">
       <div className="text-[13px] font-semibold text-[var(--sb-ink)]">
         {t("chat.followTitle")}<span className="ml-1.5 font-normal text-[var(--sb-ink-40)]">{t("chat.followHint")}</span>
       </div>
@@ -304,7 +305,7 @@ function ConfirmCard({
     }
   };
   return (
-    <div className="max-w-[94%] rounded-xl border border-[var(--sb-line)] bg-[var(--sb-paper)] p-4">
+    <div data-testid="confirm-card" className="max-w-[94%] rounded-xl border border-[var(--sb-line)] bg-[var(--sb-paper)] p-4">
       <div className="text-[13px] leading-relaxed text-[var(--sb-ink)]">{t("chat.confirmIntro")}</div>
       {heard.length > 0 && (
         <div className="mt-2.5">
@@ -544,18 +545,21 @@ function fmtSales(n: number, lang: string = "zh"): string {
 /* 搜索结果商品墙（V106 图3，罗总拍板方案 A）：种草位只摆图+标题+在售信号——价格、服务费、
    到手价试算全部收进详情页（详情页有完整报价拆解与「发起询价」入口）。
    列表不抛价格：买家被图和介绍打动才点进去看价，回归买手推荐而非货架比价。
-   边界：本瘦身只动搜索商品墙；对话内单产品大卡（ProductCard）本就是报价承接形态，不动。 */
+   边界：本瘦身只动搜索商品墙；对话内单产品大卡（ProductCard）本就是报价承接形态，不动。
+   V117：点击开右侧抽屉详情（不离开会话），onOpen 由 BuyerChat 注入。 */
 function ProductStrip({
   products,
   manualQuote,
+  onOpen,
 }: {
   products: SearchProduct[];
   quantity?: string | null;
   manualQuote?: boolean;
+  onOpen: (offerId: string) => void;
 }) {
   const { t, lang } = useT();
   return (
-    <div>
+    <div data-testid="product-strip">
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--sb-ink-40)]">
           {t("chat.stripTitle")}
@@ -569,7 +573,7 @@ function ProductStrip({
               key={p.offerId}
               className="group overflow-hidden rounded-xl border border-[var(--sb-line)] bg-white transition-shadow hover:shadow-[0_2px_8px_rgba(11,11,11,0.06)]"
             >
-              <Link to={`/products/${p.offerId}`} className="block">
+              <button type="button" onClick={() => onOpen(p.offerId)} className="block w-full text-left">
                 {p.image ? (
                   <img
                     src={p.image}
@@ -584,23 +588,24 @@ function ProductStrip({
                 ) : (
                   <div className="aspect-square w-full bg-[var(--sb-paper)]" />
                 )}
-              </Link>
+              </button>
               <div className="p-2.5">
-                <Link to={`/products/${p.offerId}`} className="block">
+                <button type="button" onClick={() => onOpen(p.offerId)} className="block w-full text-left">
                   <p className="line-clamp-2 min-h-[2.6em] text-xs leading-snug font-medium [@media(hover:hover)]:group-hover:text-[var(--sb-brand)]">
                     {p.title}
                   </p>
-                </Link>
+                </button>
                 <div className="mt-1.5 flex items-center justify-between gap-1">
                   <span className="text-[10px] text-[var(--sb-ink-40)]">
                     {p.sales > 0 ? t("chat.sold", { n: fmtSales(p.sales, lang) }) : t("chat.onSale")}
                   </span>
-                  <Link
-                    to={`/products/${p.offerId}`}
+                  <button
+                    type="button"
+                    onClick={() => onOpen(p.offerId)}
                     className="text-[10px] font-semibold text-[var(--sb-brand)] underline-offset-2 hover:underline"
                   >
                     {t("chat.details")}
-                  </Link>
+                  </button>
                 </div>
                 {manualQuote && (
                   // 建材工业桶：不抛价格≠不留核价方式说明——人工核价 48h 是服务承诺不是价格
@@ -613,6 +618,32 @@ function ProductStrip({
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/* V117 结果区 tab 容器（设计稿三 tab 蓝本，先落两个活 tab）：
+   AI优选=商品墙 / 严选工厂库=工厂卡组。每个回合各自独立 tab 状态。 */
+function ResultTabs({ offers, factories }: { offers: React.ReactNode; factories: React.ReactNode }) {
+  const { t } = useT();
+  const [tab, setTab] = useState<"offers" | "factories">("offers");
+  const btn = (active: boolean) =>
+    `rounded-full border px-4 py-1.5 text-[13px] font-semibold transition-all duration-150 ${
+      active
+        ? "border-[#2F7DED] bg-[#2F7DED] text-white"
+        : "border-[#C1D8FA] bg-white text-[#2F7DED] hover:bg-[#eef4fb] active:scale-95"
+    }`;
+  return (
+    <div data-testid="result-tabs">
+      <div className="mb-3 flex gap-2" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === "offers"} onClick={() => setTab("offers")} className={btn(tab === "offers")}>
+          {t("chat.tabOffers")}
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "factories"} onClick={() => setTab("factories")} className={btn(tab === "factories")}>
+          {t("home.chipFactories")}
+        </button>
+      </div>
+      <div role="tabpanel">{tab === "offers" ? offers : factories}</div>
     </div>
   );
 }
@@ -813,10 +844,12 @@ function ProductCard({
   product,
   quantity,
   manualQuote,
+  onOpen,
 }: {
   product: LinkedProduct;
   quantity?: string | null;
   manualQuote?: boolean;
+  onOpen: (offerId: string) => void;
 }) {
   const offer = product.offer;
   const qty = Math.max(0, parseInt(quantity ?? "", 10) || 0);
@@ -841,7 +874,7 @@ function ProductCard({
   const calcUrl = `/calculator?price=${main?.price ?? ""}${qty ? `&qty=${qty}` : ""}`;
 
   return (
-    <div className="rounded-xl border border-[var(--sb-line)] bg-[var(--sb-paper)] p-4">
+    <div data-testid="product-card" className="rounded-xl border border-[var(--sb-line)] bg-[var(--sb-paper)] p-4">
       <div className="flex gap-3.5">
         {offer.images[0] && (
           <img
@@ -977,12 +1010,13 @@ function ProductCard({
             {t("chat.shopNotVetted")}
           </span>
         )}
-        <Link
-          to={`/products/${offer.offerId}`}
+        <button
+          type="button"
+          onClick={() => onOpen(String(offer.offerId))}
           className="shrink-0 text-xs font-medium text-[var(--sb-ink-60)] underline-offset-4 hover:text-[var(--sb-brand)] hover:underline"
         >
           {t("chat.viewDetails")}
-        </Link>
+        </button>
         <button
           type="button"
           disabled={inquireMut.isPending}
@@ -1045,6 +1079,8 @@ export default function BuyerChat() {
   if (anonIdRef.current === undefined) anonIdRef.current = getAnonId();
   const [threadId, setThreadId] = useState<number | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  // V117：产品抽屉——点商品墙/大卡详情不离开会话，右侧滑出
+  const [drawerOfferId, setDrawerOfferId] = useState<string | null>(null);
   const threadsQ = trpc.threads.list.useQuery(undefined, { enabled: !!me && showHistory, staleTime: 10_000 });
   const utils = trpc.useUtils();
   const chat = trpc.ai.chat.useMutation();
@@ -1518,53 +1554,59 @@ export default function BuyerChat() {
 
               {/* 商品卡：产品优先，到手价入口 */}
               {turn.product && (
-                <ProductCard product={turn.product} quantity={turn.quantity} manualQuote={turn.manualQuote} />
+                <ProductCard product={turn.product} quantity={turn.quantity} manualQuote={turn.manualQuote} onOpen={setDrawerOfferId} />
               )}
 
-              {/* 搜索商品墙：真实在售货源，出厂价 */}
-              {turn.products && turn.products.length > 0 && (
-                <ProductStrip products={turn.products} quantity={turn.quantity} manualQuote={turn.manualQuote} />
-              )}
+              {/* V117 结果区 tab 化（设计稿蓝本吸收）：商品墙（AI优选）与工厂卡（严选工厂库）收并列 tab，
+                  买家按关注点切换，答卡主线不被长列表稀释。「全球热销」tab 等独立页上线再挂（不摆死 tab）。
+                  只有一类结果时直出不套 tab。 */}
+              {(() => {
+                const hasProducts = !!(turn.products && turn.products.length > 0);
+                const hasFactories = !!(turn.factories && turn.factories.length > 0);
 
-              {/* 工厂卡（V111 收敛：1 主推+2 备选+「全库再筛」逃生口；有商品墙时整区默认折叠为证据模块） */}
-              {turn.factories && turn.factories.length > 0 && (() => {
-                const [primary, ...restAll] = turn.factories;
-                const alternates = restAll.slice(0, 2);
-                const escaped = restAll.slice(2);
-                const body = (
-                  <div className="space-y-3">
-                    <FactoryCardItem f={primary} primary topPick={turn.topPick} />
-                    {alternates.length > 0 && (
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {alternates.map((f) => (
-                          <FactoryCardItem key={f.id} f={f} />
-                        ))}
-                      </div>
-                    )}
-                    {escaped.length > 0 && (
-                      <details className="rounded-xl border border-[var(--sb-line)] bg-white px-4 py-3">
-                        <summary className="cursor-pointer select-none text-xs font-semibold text-[var(--sb-brand)] underline-offset-4 hover:underline">
-                          {t("chat.reshowAll", { n: escaped.length })}
-                        </summary>
-                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                          {escaped.map((f) => (
+                const factoryBody = hasFactories ? (() => {
+                  const [primary, ...restAll] = turn.factories!;
+                  const alternates = restAll.slice(0, 2);
+                  const escaped = restAll.slice(2);
+                  return (
+                    <div className="space-y-3">
+                      <FactoryCardItem f={primary} primary topPick={turn.topPick} />
+                      {alternates.length > 0 && (
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          {alternates.map((f) => (
                             <FactoryCardItem key={f.id} f={f} />
                           ))}
                         </div>
-                      </details>
-                    )}
-                  </div>
-                );
-                // 产品为锚（CO-001-1）：商品墙在场时工厂证据默认折叠；无货时工厂是主角直接展开
-                return turn.products && turn.products.length > 0 ? (
-                  <details className="rounded-xl border border-dashed border-[var(--sb-line)] bg-white/60 px-4 py-3">
-                    <summary className="cursor-pointer select-none text-xs font-semibold text-[var(--sb-ink-60)] underline-offset-4 hover:text-[var(--sb-brand)] hover:underline">
-                      {t("chat.factoryEvidence", { n: turn.factories.length })}
-                    </summary>
-                    <div className="mt-3">{body}</div>
-                  </details>
-                ) : (
-                  body
+                      )}
+                      {escaped.length > 0 && (
+                        <details className="rounded-xl border border-[var(--sb-line)] bg-white px-4 py-3">
+                          <summary className="cursor-pointer select-none text-xs font-semibold text-[var(--sb-brand)] underline-offset-4 hover:underline">
+                            {t("chat.reshowAll", { n: escaped.length })}
+                          </summary>
+                          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                            {escaped.map((f) => (
+                              <FactoryCardItem key={f.id} f={f} />
+                            ))}
+                          </div>
+                        </details>
+                      )}
+                    </div>
+                  );
+                })() : null;
+
+                if (hasProducts && hasFactories) {
+                  return (
+                    <ResultTabs
+                      offers={<ProductStrip products={turn.products!} quantity={turn.quantity} manualQuote={turn.manualQuote} onOpen={setDrawerOfferId} />}
+                      factories={factoryBody!}
+                    />
+                  );
+                }
+                return (
+                  <>
+                    {hasProducts && <ProductStrip products={turn.products!} quantity={turn.quantity} manualQuote={turn.manualQuote} onOpen={setDrawerOfferId} />}
+                    {factoryBody}
+                  </>
                 );
               })()}
             </div>
@@ -1739,6 +1781,11 @@ export default function BuyerChat() {
         </div>
 
       </form>
+
+      {/* V117 产品抽屉：商品墙/大卡点详情右侧滑出，不离开会话 */}
+      {drawerOfferId && (
+        <ProductDrawer offerId={drawerOfferId} quantity={null} onClose={() => setDrawerOfferId(null)} />
+      )}
     </div>
   );
 }

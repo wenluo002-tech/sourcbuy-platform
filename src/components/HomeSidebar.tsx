@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router";
 import { useT } from "@/i18n";
 import { useAuth } from "@/auth";
+import { trpc } from "@/providers/trpc";
 import logoIcon from "@/assets/home/logo-icon.png";
 import logoHero from "@/assets/home/logo-hero.png";
 import sbNew from "@/assets/home/sb-new.png";
@@ -24,6 +25,47 @@ const ITEMS = [
   { key: "sideCalc", icon: sbCalc, to: "/calculator" },
   { key: "sideMsg", icon: sbMsg, to: "/notifications" },
 ] as const;
+
+/* V117 侧边栏「最近」会话列表：登录买家显示最近 6 条会话（跳 /buyer?thread= 走既有回放机制），
+   未登录或零会话回落设计稿空态。收起态只摆图标不展开（title 提示）。 */
+function SidebarRecent() {
+  const { t, lang } = useT();
+  const { me } = useAuth();
+  const threadsQ = trpc.threads.list.useQuery(undefined, { enabled: !!me, staleTime: 10_000 });
+  const threads = (threadsQ.data ?? []).slice(0, 6);
+  return (
+    <>
+      <p className="px-1 text-xs font-semibold text-[#7b93b8]">{t("home.sideRecent")}</p>
+      {me && threads.length > 0 ? (
+        <div className="mt-2 flex flex-col gap-0.5">
+          {threads.map((th) => (
+            <Link
+              key={th.id}
+              to={`/buyer?thread=${th.id}`}
+              className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-xs text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
+            >
+              <span className="truncate">{th.title || `#${th.id}`}</span>
+              <span className="shrink-0 text-[10px] text-[#9aa9bd]">
+                {new Date(th.updatedAt).toLocaleDateString(lang !== "zh" ? "en-US" : "zh-CN")}
+              </span>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-col items-center gap-2 py-4">
+          {/* 空态盒子（设计稿插图以简洁 SVG 复刻） */}
+          <svg width="72" height="60" viewBox="0 0 72 60" fill="none" aria-hidden="true">
+            <path d="M14 22 36 12l22 10v22L36 54 14 44V22Z" fill="#eef2f7" />
+            <path d="M14 22l22 10 22-10M36 32v22" stroke="#d7e0ea" strokeWidth="1.6" strokeLinejoin="round" />
+            <path d="M14 22 36 12l22 10v22L36 54 14 44V22Z" stroke="#d7e0ea" strokeWidth="1.6" strokeLinejoin="round" />
+            <path d="m52 8 1.2 3.2L56.5 12.4l-3.3 1.2L52 17l-1.2-3.4-3.3-1.2 3.3-1.2L52 8Z" fill="#dde6ef" />
+          </svg>
+          <span className="text-xs text-[#9aa9bd]">{t("home.sideEmpty")}</span>
+        </div>
+      )}
+    </>
+  );
+}
 
 export default function HomeSidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const { t } = useT();
@@ -92,24 +134,13 @@ export default function HomeSidebar({ collapsed, onToggle }: { collapsed: boolea
         })}
       </nav>
 
-      {/* 最近：未登录空态（设计稿原样） */}
+      {/* 最近：V117 会话历史落地——登录买家列最近会话（点击跳对话页回放）；
+          未登录/无会话保持空态（设计稿原样） */}
       <div className={`mt-7 ${collapsed ? "flex justify-center" : "px-4"}`}>
         {collapsed ? (
           <img src={sbRecent} alt={t("home.sideRecent")} title={t("home.sideRecent")} className="h-6 w-6 opacity-70" />
         ) : (
-          <>
-            <p className="px-1 text-xs font-semibold text-[#7b93b8]">{t("home.sideRecent")}</p>
-            <div className="mt-4 flex flex-col items-center gap-2 py-4">
-              {/* 空态盒子（设计稿插图以简洁 SVG 复刻） */}
-              <svg width="72" height="60" viewBox="0 0 72 60" fill="none" aria-hidden="true">
-                <path d="M14 22 36 12l22 10v22L36 54 14 44V22Z" fill="#eef2f7" />
-                <path d="M14 22l22 10 22-10M36 32v22" stroke="#d7e0ea" strokeWidth="1.6" strokeLinejoin="round" />
-                <path d="M14 22 36 12l22 10v22L36 54 14 44V22Z" stroke="#d7e0ea" strokeWidth="1.6" strokeLinejoin="round" />
-                <path d="m52 8 1.2 3.2L56.5 12.4l-3.3 1.2L52 17l-1.2-3.4-3.3-1.2 3.3-1.2L52 8Z" fill="#dde6ef" />
-              </svg>
-              <span className="text-xs text-[#9aa9bd]">{t("home.sideEmpty")}</span>
-            </div>
-          </>
+          <SidebarRecent />
         )}
       </div>
 

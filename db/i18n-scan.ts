@@ -27,7 +27,8 @@ const PAGES: PageSpec[] = [
   { name: "工厂列表", path: "/factories", waitSelector: 'a[href^="/factories/"]' },
   { name: "商品详情", path: "/products/840699102922", waitSelector: "h1", skuSettle: true },
   { name: "工厂档案", path: "/factories/208", waitSelector: "h1" },
-  { name: "对话页雷达CTA", path: `/buyer?radar=2&prefill=${PREFILL}`, waitSelector: 'a[href^="/products/"]', timeoutMs: 150_000 },
+  // V117：商品卡/墙已抽屉化（button 非链接），等结果区容器钩子；CO-005-1 起 AI 可能先回确认卡/补充问题卡（合法终态，同样要扫 i18n）——任一出现即 settle
+  { name: "对话页雷达CTA", path: `/buyer?radar=2&prefill=${PREFILL}`, waitSelector: '[data-testid="product-strip"], [data-testid="result-tabs"], [data-testid="product-card"], [data-testid="confirm-card"], [data-testid="followup-card"], a[href^="/products/"]', timeoutMs: 150_000 },
 ];
 
 // 只取元素直接文本节点（避免父子重复上报）+ input/textarea 的 placeholder；跳过 [data-i18n-skip] 子树

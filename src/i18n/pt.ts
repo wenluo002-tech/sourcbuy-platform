@@ -94,7 +94,6 @@ export const pt = {
       "Proteção total da entrega — se algo der errado, indenizamos você primeiro"
     ],
     placeholder: "Ex.: 500 rolos de fita LED, branco quente, plugue padrão europeu, envio para a Alemanha…",
-    cta: "Iniciar compra",
     cta: "Comprar com IA",
     heroTitle: "Compra com IA: da origem à entrega, tudo gerenciado",
     heroSubline: "Diga o que precisa — bons produtos e preço de fábrica, de uma vez",
@@ -305,6 +304,10 @@ export const pt = {
     linkRecognized: "Identificado",
     linkFromSlug: "(pelo caminho do link)",
     linkNoTitle: "A plataforma bloqueou a captura — diga o nome do produto que eu consulto já",
+    tabOffers: "Seleção IA",
+    drawerTitle: "Detalhes do produto",
+    drawerClose: "Fechar",
+    drawerChainTitle: "Cadeia de cumprimento",
     stripTitle: "Fontes reais à venda",
     stripCount: "{n} modelos",
     sold: "Vendidos {n}",

@@ -94,7 +94,6 @@ export const fr = {
       "Protection totale de la livraison — en cas de problème, on vous indemnise d'abord"
     ],
     placeholder: "Ex : 500 rouleaux de ruban LED, blanc chaud, prise EU, livraison Allemagne…",
-    cta: "Lancer l'achat",
     cta: "Acheter avec l'IA",
     heroTitle: "Achat IA : de la recherche à la livraison, tout est géré",
     heroSubline: "Dites ce qu'il vous faut — les bons produits au prix plancher, en une fois",
@@ -305,6 +304,10 @@ export const fr = {
     linkRecognized: "Identifié",
     linkFromSlug: "(d’après le chemin du lien)",
     linkNoTitle: "La plateforme bloque le scraping — donnez le nom du produit, je cherche tout de suite",
+    tabOffers: "Sélection IA",
+    drawerTitle: "Détails du produit",
+    drawerClose: "Fermer",
+    drawerChainTitle: "Chaîne d'exécution",
     stripTitle: "Sources réellement en vente",
     stripCount: "{n} modèles",
     sold: "{n} vendus",

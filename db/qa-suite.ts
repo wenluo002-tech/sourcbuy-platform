@@ -27,8 +27,13 @@ async function chat(message: string, history: any[] = [], locale?: "zh" | "en") 
 
 console.log("\n[1] API 健康");
 {
-  const d = await chat("你好");
-  check("ai.chat 返回 200 且有话术", typeof d.reply === "string" && d.reply.length > 10);
+  // 单点超时不可拖垮整套件（一次 LLM 慢=全部 112 项白跑的教训）——记 FAIL 继续跑
+  try {
+    const d = await chat("你好");
+    check("ai.chat 返回 200 且有话术", typeof d.reply === "string" && d.reply.length > 10);
+  } catch (e: any) {
+    check("ai.chat 返回 200 且有话术", false, String(e?.message ?? e).slice(0, 80));
+  }
 }
 
 console.log("\n[2] 以货带厂金标回归（四品类必须全命中）");

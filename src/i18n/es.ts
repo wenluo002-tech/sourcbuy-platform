@@ -94,7 +94,6 @@ export const es = {
       "Protección total de la entrega: si algo sale mal, te compensamos primero"
     ],
     placeholder: "Ej.: 500 rollos de tira LED, blanco cálido, enchufe europeo, envío a Alemania…",
-    cta: "Comenzar a comprar",
     cta: "Comprar con IA",
     heroTitle: "Compra con IA: del origen a la entrega, todo gestionado",
     heroSubline: "Dinos qué necesitas: buenos productos y precio de fábrica, de una vez",
@@ -305,6 +304,10 @@ export const es = {
     linkRecognized: "Identificado",
     linkFromSlug: "(desde la URL del enlace)",
     linkNoTitle: "La plataforma bloqueó el rastreo — dime el nombre del producto y lo busco ahora",
+    tabOffers: "Selección AI",
+    drawerTitle: "Detalles del producto",
+    drawerClose: "Cerrar",
+    drawerChainTitle: "Cadena de cumplimiento",
     stripTitle: "Productos reales en venta",
     stripCount: "{n} modelos",
     sold: "Vendidos {n}",

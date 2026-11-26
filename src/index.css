@@ -145,6 +145,15 @@ body {
   animation-delay: var(--sb-delay, 0ms);
 }
 
+/* V117 产品抽屉：右侧滑入 */
+@keyframes sb-drawer-in {
+  from { transform: translateX(32px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="sb-drawer-in"] { animation: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sb-rise { animation: none; }
   * { scroll-behavior: auto !important; }
