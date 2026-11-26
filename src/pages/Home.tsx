@@ -134,10 +134,14 @@ export default function Home() {
           >
             {t("home.heroTitle")}
           </h1>
+          {/* 副标：主标题正下方（V116.1 重设计——原卡内底部悬空位罗总批不美观，回归经典 hero 层级：标题→副标→输入卡） */}
+          <p className="mx-auto mt-4 max-w-[720px] px-2 text-center text-[15px] leading-relaxed text-[#4a6280] sm:text-base">
+            {t("home.heroSubline")}
+          </p>
 
-          {/* 两行式输入卡：上行输入区 / 下行附件图标+提示+提交钮；副标在卡内底部居中 */}
+          {/* 两行式输入卡：上行输入区 / 下行附件图标+提示+提交钮 */}
           <form
-            className="mx-auto mt-9 max-w-[960px] rounded-[24px] border border-[#cfe3fb] bg-white text-left shadow-[0_0_0_6px_rgba(147,197,253,0.16),0_24px_60px_-20px_rgba(59,130,246,0.35)]"
+            className="mx-auto mt-7 max-w-[960px] rounded-[24px] border border-[#cfe3fb] bg-white text-left shadow-[0_0_0_6px_rgba(147,197,253,0.16),0_24px_60px_-20px_rgba(59,130,246,0.35)]"
             onSubmit={(e) => {
               e.preventDefault();
               goChat(kw);
@@ -192,10 +196,6 @@ export default function Home() {
                 </svg>
               </button>
             </div>
-            {/* 副标：卡内底部居中、宽字距（设计稿原样） */}
-            <p className={`px-4 pb-5 pt-1 text-center text-[13px] font-medium text-[#33475f] ${lang === "zh" ? "tracking-[0.32em]" : "tracking-[0.1em]"}`}>
-              {t("home.heroSubline")}
-            </p>
           </form>
           {attachError && <p className="mt-2 text-xs text-[#92610a]">{attachError}</p>}
           {pickerBlocked && (
