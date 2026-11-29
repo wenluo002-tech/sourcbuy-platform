@@ -383,7 +383,7 @@ function assembleTycSnapshot(x: {
 
   const matrix: ReportMatrixItem[] = [
     { item: "工商登记状态", status: "verified", detail: `${t.regStatus}（经企业信息平台查询工商公示数据）`, source: "官方公示" },
-    { item: "企业名称与信用代码", status: t.creditCode ? "verified" : "pending", detail: t.creditCode ? `「${t.name}」与统一社会信用代码 ${t.creditCode} 一致${t.legalPerson ? `，法定代表人 ${t.legalPerson}` : ""}` : "信用代码未取得——待人工核实。", source: "官方公示" },
+    { item: "企业名称与信用代码", status: t.creditCode ? "verified" : "pending", detail: t.creditCode ? `「${t.name}」与统一社会信用代码 ${t.creditCode} 一致${t.legalPerson ? `，法定代表人 ${t.legalPerson}` : ""}${t.queriedAs ? `（委托方提供名称未精确命中，已按注册全名「${t.queriedAs}」自动核对）` : ""}` : "信用代码未取得——待人工核实。", source: "官方公示" },
     { item: "成立年限", status: t.establishDate ? "verified" : "pending", detail: t.establishDate ? `成立于 ${t.establishDate}${years != null ? `，经营 ${years} 年以上` : ""}` : "成立日期未取得——待人工核实。", source: "官方公示" },
     { item: "注册资本", status: t.regCapital ? "verified" : "pending", detail: t.regCapital ? `注册资本 ${t.regCapital}（工商登记口径）` : "注册资本未取得——待人工核实。", source: "官方公示" },
     ...(t.socialStaffNum != null ? [{

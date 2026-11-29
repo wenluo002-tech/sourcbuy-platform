@@ -12,6 +12,7 @@ import { sql as dsql } from "drizzle-orm";
 
 export interface TycBaseInfo {
   name: string;
+  queriedAs?: string;          // 实际用于命中的注册全名（与调用输入不一致时填——报告须显式标注，不编数据铁律）
   regStatus: string;            // 存续/在业/注销…
   creditCode: string | null;    // 统一社会信用代码
   regCapital: string | null;    // "500万人民币"
@@ -73,7 +74,8 @@ async function logCall(name: string, ok: boolean, err?: string) {
 }
 
 /** 查企业基本信息；未收录返回 null；通道故障/熔断抛错（调用方 catch 后按未收录降级，绝不阻塞报告） */
-export async function tycBaseInfo(companyName: string): Promise<TycBaseInfo | null> {
+/** 单次直查：工商信息-企业基本信息（keyword 对行政区划前缀敏感，少个"中山市"就可能查不到） */
+async function basicInfoOnce(companyName: string): Promise<TycBaseInfo | null> {
   const base = (process.env.KIMI_AGENTGW_BASE_URL ?? "").replace(/\/$/, "");
   const key = process.env.KIMI_AGENTGW_API_KEY;
   if (!base || !key) return null; // 通道未配置=降级，不炸报告
@@ -131,4 +133,94 @@ export async function tycBaseInfo(companyName: string): Promise<TycBaseInfo | nu
     industry: (val("industryAll.categoryMiddle") || val("industry")).trim() || null,
     tags: val("tags").split(";").map((s) => s.trim()).filter(Boolean),
   };
+}
+
+/** 企业模糊搜索（tianyancha_company_search）：返回候选注册名列表（存续优先、公司主体优先） */
+async function companySearchCandidates(keyword: string): Promise<string[]> {
+  const base = (process.env.KIMI_AGENTGW_BASE_URL ?? "").replace(/\/$/, "");
+  const key = process.env.KIMI_AGENTGW_API_KEY;
+  if (!base || !key) return [];
+  const db = getDb();
+  const cntRes = (await db.execute(dsql`SELECT COUNT(*) AS n FROM tyc_calls WHERE created_at >= CURDATE()`).catch(() => null)) as unknown as [Array<{ n: number | string }>] | null;
+  if (Number(cntRes?.[0]?.[0]?.n ?? 0) >= TYC_DAILY_MAX) return [];
+  try {
+    const res = await fetch(`${base}/tools`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        method: "call_data_source_tool",
+        params: {
+          data_source_name: "tianyancha",
+          api_name: "tianyancha_company_search",
+          params: { search_keyword: keyword, file_path: "/tmp/tyc_search.csv" },
+        },
+      }),
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!res.ok) { await logCall(keyword, false, `search_http_${res.status}`); return []; }
+    const raw = (await res.json()) as Record<string, unknown>;
+    if (raw.is_success !== true) { await logCall(keyword, false, "search_not_success"); return []; }
+    const csv = extractCsv(raw);
+    if (!csv) { await logCall(keyword, false, "search_no_csv"); return []; }
+    const lines = csv.split(/\r?\n/).filter((l) => l.trim());
+    if (lines.length < 2) { await logCall(keyword, false, "search_empty"); return []; }
+    const head = parseCsvRow(lines[0]);
+    const idx = { name: head.indexOf("name"), status: head.indexOf("regStatus") };
+    if (idx.name < 0) return [];
+    const rows = lines.slice(1).map(parseCsvRow);
+    await logCall(keyword, true);
+    const alive = (s: string) => /存续|在业|开业|在营|正常/.test(s);
+    const sorted = rows
+      .map((r) => ({ name: (r[idx.name] ?? "").trim(), alive: idx.status >= 0 && alive(r[idx.status] ?? "") }))
+      .filter((r) => r.name);
+    // 存续优先，保持原相关度顺序
+    return [...sorted.filter((r) => r.alive), ...sorted.filter((r) => !r.alive)].map((r) => r.name).slice(0, 3);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * 相似度闸（不编数据铁律）：模糊搜索的候选必须与用户输入指向同一家主体才接受，
+ * 否则「查不到」会被张冠李戴成无关公司——核查报告里这比未命中更糟。
+ * 规则：输入与候选分别剥掉行政区划前缀与组织形式后缀得到「商号核」，候选（剥区划后）必须包含输入商号核。
+ * 「利华干果食品」⊂「利华干果食品」✓；「…甲乙丙丁测试」⊄「甲乙丙丁装饰工程」✗
+ */
+function companyCore(s: string): string {
+  let s2 = s.replace(/[\s()（）]/g, "");
+  // 迭代表层剥行政区划（至多两段：省+市/区）
+  for (let i = 0; i < 2; i++) {
+    const m = s2.match(/^[一-龥]{2,6}?(省|市|区|县|盟|州|旗)/);
+    if (m) s2 = s2.slice(m[0].length); else break;
+  }
+  // 剥组织形式后缀
+  s2 = s2.replace(/(有限责任公司|股份有限公司|有限公司|集团公司|集团|公司|工厂|制造厂|制品厂|加工厂|商行|经营部|门市部|种植基地|摊床|专卖店|店|行|部)+$/i, "");
+  // 英文组织形式
+  s2 = s2.replace(/(co\.,?\s*ltd\.?|ltd\.?|limited|inc\.?|llc|corp\.?|corporation|company)$/i, "");
+  return s2;
+}
+
+function acceptCandidate(input: string, candidate: string): boolean {
+  const coreIn = companyCore(input);
+  if (coreIn.length < 3) return false; // 商号核太短（提取失败或纯区划输入）——宁拒不错配
+  const candBody = companyCore(candidate);
+  // 单向：候选商号必须盖住输入商号核。反向包含（长输入含短候选）会把「…甲乙丙丁测试」配给真叫「甲乙丙丁」的无关公司，禁止
+  return candBody.includes(coreIn);
+}
+
+/**
+ * 工商基本信息（带模糊纠错 fallback）：直查未命中时，走企业搜索拿候选注册全名重查。
+ * 罗总 2026-11-26 实测痛点：「利华干果食品有限公司」查不到，实际注册名「中山市利华干果食品有限公司」——
+ * 买家很少记得精确行政区划前缀，直查接口又吃全名，必须兜这一层；候选过相似度闸，宁缺毋滥。
+ */
+export async function tycBaseInfo(companyName: string): Promise<TycBaseInfo | null> {
+  const direct = await basicInfoOnce(companyName);
+  if (direct) return direct;
+  const candidates = await companySearchCandidates(companyName);
+  for (const cand of candidates) {
+    if (cand === companyName || !acceptCandidate(companyName, cand)) continue;
+    const r = await basicInfoOnce(cand);
+    if (r) { r.queriedAs = cand; return r; }
+  }
+  return null;
 }
