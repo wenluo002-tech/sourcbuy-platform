@@ -91,6 +91,66 @@ export const factoryScores = mysqlTable(
   (t) => [index("ix_scores_factory").on(t.factoryId)]
 );
 
+// 1688 店铺深度采集快照（档案页+fortp雷达，一对一挂 factories；批次 deep_1658_20261130 起）
+// 口径铁律沿用采集端：null=页面未展示，绝不推断补齐；annual_tx=0 是真实值非缺失
+export const factoryDeepProfiles = mysqlTable(
+  "factory_deep_profiles",
+  {
+    id: serial("id").primaryKey(),
+    factoryId: bigint("factory_id", { mode: "number", unsigned: true })
+      .notNull()
+      .references(() => factories.id),
+    batch: varchar("batch", { length: 32 }).notNull(), // 采集批次号
+    // 交易六指标（档案页交易区块）
+    orders30d: int("orders30d"), // 最近30天支付订单数
+    pick48hRate: decimal("pick48h_rate", { precision: 6, scale: 2 }),
+    fulfill48hRate: decimal("fulfill48h_rate", { precision: 6, scale: 2 }),
+    resp3minRate: decimal("resp3min_rate", { precision: 6, scale: 2 }),
+    qualityReturnRate: decimal("quality_return_rate", { precision: 6, scale: 2 }),
+    disputeRate: decimal("dispute_rate", { precision: 6, scale: 2 }),
+    // 产能与经营规模
+    annualTx: bigint("annual_tx", { mode: "number" }), // 年交易额(元)
+    areaSqm: int("area_sqm"),
+    employees: int("employees"),
+    devices: int("devices"),
+    productionLines: int("production_lines"),
+    rdStaff: int("rd_staff"),
+    newModelsPerYear: int("new_models_per_year"),
+    bizMode: varchar("biz_mode", { length: 128 }),
+    oemMode: varchar("oem_mode", { length: 255 }),
+    selfSample: varchar("self_sample", { length: 32 }),
+    // 资质
+    authOrg: varchar("auth_org", { length: 255 }),
+    certNames: json("cert_names").$type<string[]>(),
+    certCountDeclared: int("cert_count_declared"),
+    // 店铺经营特征
+    fans: int("fans"),
+    serviceScore: decimal("service_score", { precision: 3, scale: 1 }),
+    yearsOn1688: int("years_on1688"),
+    repurchaseRate: decimal("repurchase_rate", { precision: 5, scale: 1 }),
+    mainCategory: varchar("main_category", { length: 128 }),
+    foundYear: int("found_year"),
+    // fortp 企业雷达五维（0-5）
+    radarCredit: decimal("radar_credit", { precision: 3, scale: 1 }), // 企业信用
+    radarProduction: decimal("radar_production", { precision: 3, scale: 1 }), // 生产水平
+    radarRd: decimal("radar_rd", { precision: 3, scale: 1 }), // 研发能力
+    radarQualification: decimal("radar_qualification", { precision: 3, scale: 1 }), // 经营资质
+    radarOperation: decimal("radar_operation", { precision: 3, scale: 1 }), // 经营状况
+    radarSummary: text("radar_summary"),
+    // 图片（仅直链，未本地化）
+    certImageCount: int("cert_image_count"),
+    certImages: json("cert_images").$type<string[]>(),
+    productImageCount: int("product_image_count"),
+    collectedAt: timestamp("collected_at"),
+    raw: json("raw"), // 原始 JSON 全量留痕
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("uq_deep_profile_factory").on(t.factoryId, t.batch),
+    index("ix_deep_profile_batch").on(t.batch),
+  ]
+);
+
 // 品类风险档（佣金引擎输入，蓝图 v2 §1.3）
 export const factoryCategories = mysqlTable(
   "factory_categories",
