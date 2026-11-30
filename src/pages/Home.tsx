@@ -245,9 +245,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===== 全球爆款雷达（设计稿 4 列白卡：图/品名/榜单标签/双统计盒/老采购说/问老采购这款） ===== */}
+      {/* ===== 全球爆款雷达（设计稿 4 列白卡：图/品名/榜单标签/双统计盒/老采购说/问老采购这款；
+          V117.2 设计包第④条：区间间距统一 48px，4px 阶梯） ===== */}
       <div className="mx-auto max-w-[1240px] px-4">
-      <section className="mt-14 md:mt-20">
+      <section className="mt-12">
         <SectionHead title={t("home.radarTitle")} sub={t("home.radarSub")} moreTo="/radar" moreText={t("home.radarMore")} />
         {radar.isError ? (
           <p className="mt-6 text-sm text-[var(--sb-ink-60)]">{t("home.radarError")}</p>
@@ -340,7 +341,7 @@ export default function Home() {
       </div>
 
       {/* ===== 严选在册规模（设计稿：浅蓝灰通栏带 + 蓝色大数字六列）——总数锁 SCALE_CLAIM，五档亮量级词 ===== */}
-      <section className="mt-14 bg-[#f3f6fb] md:mt-20">
+      <section className="mt-12 bg-[#f3f6fb]">
         <div className="mx-auto max-w-[1240px] px-4 py-10 md:py-12">
           <SectionHead title={t("home.statsTitle")} sub={t("home.statsSub")} />
           <div className="mt-7 grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
@@ -370,7 +371,7 @@ export default function Home() {
       </section>
 
       {/* ===== 服务如何进行（设计稿：三白卡，编号徽章+标题+描述） ===== */}
-      <div className="mx-auto max-w-[1240px] space-y-14 px-4 pb-16 pt-14 md:space-y-20 md:pt-20">
+      <div className="mx-auto max-w-[1240px] space-y-12 px-4 pb-12 pt-12">
       <section>
         <SectionHead title={t("home.howTitle")} />
         <div className="mt-6 grid gap-5 md:grid-cols-3">

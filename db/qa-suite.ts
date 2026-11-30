@@ -288,6 +288,24 @@ console.log("\n[7] M3a 账号与会话记忆");
   const reg2 = await call("auth.register", { email: `qa2-${Date.now()}@sourcbuy.test`, password: pw, locale: "zh" });
   const detail2 = await call("threads.detail", { threadId: tid }, reg2.cookie ?? "", "GET");
   check("他人读会话被拒（返回 null）", detail2.json?.result?.data?.json === null);
+  // V117.2 会话软删：他人删除被拒；本人删除成功→列表消失+详情读不到；重复删除幂等拒绝；归档留痕不物理删除
+  const delOther = await call("threads.delete", { threadId: tid }, reg2.cookie ?? "");
+  check("V117.2 他人删除会话被拒（ok=false）", delOther.json?.result?.data?.json?.ok === false);
+  const listAfterOther = await call("threads.list", undefined, cookie, "GET");
+  check("V117.2 他人删除后本人列表仍在", (listAfterOther.json?.result?.data?.json ?? []).some((x: any) => x.id === tid));
+  const delSelf = await call("threads.delete", { threadId: tid }, cookie);
+  check("V117.2 本人删除成功（ok=true）", delSelf.json?.result?.data?.json?.ok === true);
+  const listAfterDel = await call("threads.list", undefined, cookie, "GET");
+  check("V117.2 删除后列表不再出现", !(listAfterDel.json?.result?.data?.json ?? []).some((x: any) => x.id === tid));
+  const detailAfterDel = await call("threads.detail", { threadId: tid }, cookie, "GET");
+  check("V117.2 删除后详情读不到（用户视角永久删除）", detailAfterDel.json?.result?.data?.json === null);
+  const delAgain = await call("threads.delete", { threadId: tid }, cookie);
+  check("V117.2 重复删除幂等拒绝（ok=false）", delAgain.json?.result?.data?.json?.ok === false);
+  {
+    const db = getDb();
+    const [rows]: any = await db.execute(sql`SELECT archived_at FROM chat_threads WHERE id = ${tid}`);
+    check("V117.2 归档留痕（行仍在库且 archived_at 已写）", rows.length === 1 && rows[0].archived_at != null);
+  }
   const out = await call("auth.logout", {}, cookie);
   const me2 = await call("auth.me", undefined, cookie, "GET");
   check("退出后 me 为空", out.status === 200 && (me2.json?.result?.data?.json === null));

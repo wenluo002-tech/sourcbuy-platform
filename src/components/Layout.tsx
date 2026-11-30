@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logoHorizontal from "@/assets/logo-horizontal.png";
 import logoMark from "@/assets/logo-mark.png";
 import logoFooter from "@/assets/home/logo-footer.png";
@@ -38,28 +38,71 @@ export default function Layout() {
       localStorage.setItem("sb.sidebar", c ? "expanded" : "collapsed");
       return !c;
     });
+  // V117.2 语言下拉：开合状态 + 点击外部关闭
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!langOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) setLangOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [langOpen]);
   return (
     <div className="min-h-dvh bg-[var(--sb-paper)] text-[var(--sb-ink)]">
       {isHome && <HomeSidebar collapsed={railCollapsed} onToggle={toggleRail} />}
-      {/* 首页桌面端：语言切换 pill 钉在右上（设计稿原样）；原生 select 保留（移动端系统滚轮可靠性） */}
+      {/* 首页桌面端：语言切换 pill 钉在右上（V117.2 设计包第⑤条：自绘下拉卡片——
+          卡片内边距 24px、选项间距 12px、当前语言右侧 ✓、点击外部关闭；原生 select 做不到定制边距）。
+          移动端仍走头部原生 select（系统滚轮可靠性），不在此改动 */}
       {isHome && (
-        <div className="fixed right-6 top-5 z-40 hidden lg:block">
-          <label className="flex cursor-pointer items-center gap-2 rounded-full border border-[#e3ecf7] bg-white/90 px-3.5 py-2 shadow-[0_6px_18px_-10px_rgba(21,37,49,0.3)] backdrop-blur transition-colors hover:border-[#bfd6f6]">
+        <div ref={langRef} className="fixed right-6 top-5 z-40 hidden lg:block">
+          <button
+            type="button"
+            onClick={() => setLangOpen((v) => !v)}
+            aria-haspopup="listbox"
+            aria-expanded={langOpen}
+            aria-label="Switch language"
+            className="flex cursor-pointer items-center gap-2 rounded-full border border-[#e3ecf7] bg-white/90 px-3.5 py-2 shadow-[0_6px_18px_-10px_rgba(21,37,49,0.3)] backdrop-blur transition-colors hover:border-[#bfd6f6]"
+          >
             <img src={globeIcon} alt="" className="h-5 w-5" />
-            <select
-              data-i18n-skip
-              value={lang}
-              onChange={(e) => setLang(e.target.value as Lang)}
-              className="cursor-pointer appearance-none bg-transparent text-[13px] font-medium text-[#33475f] focus-visible:outline-none"
-              aria-label="Switch language"
+            <span data-i18n-skip className="text-[13px] font-medium text-[#33475f]">{LANG_PILL_LABEL[lang]}</span>
+            <svg
+              width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"
+              className={`transition-transform duration-150 ${langOpen ? "rotate-180" : ""}`}
             >
-              {LANGS.map((l) => (
-                <option key={l} value={l}>
-                  {LANG_PILL_LABEL[l]}
-                </option>
-              ))}
-            </select>
-          </label>
+              <path d="m1 1 4 4 4-4" stroke="#7b93b8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          {langOpen && (
+            <div
+              role="listbox"
+              className="absolute right-0 top-full mt-2 min-w-44 rounded-xl border border-[#e3ecf7] bg-white p-6 shadow-[0_16px_40px_-16px_rgba(21,37,49,0.35)]"
+            >
+              <div className="flex flex-col gap-3">
+                {LANGS.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    role="option"
+                    aria-selected={l === lang}
+                    data-i18n-skip
+                    onClick={() => { setLang(l); setLangOpen(false); }}
+                    className={`flex items-center justify-between gap-6 text-left text-[13px] transition-colors ${
+                      l === lang ? "font-semibold text-[#1f6dff]" : "font-medium text-[#33475f] hover:text-[#1f6dff]"
+                    }`}
+                  >
+                    {LANG_PILL_LABEL[l]}
+                    {l === lang && (
+                      <svg width="12" height="10" viewBox="0 0 12 10" fill="none" aria-hidden="true">
+                        <path d="m1 5 3.5 3.5L11 1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
       <header className={`sticky top-0 z-40 border-b border-[var(--sb-rule)] bg-[var(--sb-paper)] ${isHome ? "lg:hidden" : ""}`}>

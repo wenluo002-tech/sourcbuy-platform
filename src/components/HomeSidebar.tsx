@@ -1,7 +1,10 @@
 import { Link, useLocation } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useT } from "@/i18n";
 import { useAuth } from "@/auth";
 import { trpc } from "@/providers/trpc";
+import AuthModal from "@/components/AuthModal";
 import logoIcon from "@/assets/home/logo-icon.png";
 import logoHero from "@/assets/home/logo-hero.png";
 import sbNew from "@/assets/home/sb-new.png";
@@ -13,11 +16,13 @@ import sbSettings from "@/assets/home/sb-settings.png";
 import sbInbox from "@/assets/home/sb-inbox.png";
 import sbUser from "@/assets/home/sb-user.png";
 import sbCollapse from "@/assets/home/sb-collapse.png";
+import sbMore from "@/assets/home/svg/sb-more.svg";
 
 // V115 首页侧边栏（设计稿 1.1.1 收起态 / 1.1.2 展开态落地）：仅桌面端（lg+）首页渲染，
 // 移动端保留顶栏。默认收起态（设计稿首屏基态），展开/收起记忆在 localStorage["sb.sidebar"]。
 // 「新采购需求」= 首页本身的定位，常驻高亮；「最近」未登录按稿做空态。
-// 设计稿右下角「···」无功能承载——死按钮违反交互完整性铁律，不落地（交账已说明）。
+// V117.2（设计包 1、首页页面优化）：①最近每条 ×删除+确认弹窗 ②账号行 hover 灰底+点击弹登录/注册弹窗
+// ③账号行右侧 ···浮窗（设置/留言箱，默认隐藏，原常驻卡片收进浮窗）。
 
 const ITEMS = [
   { key: "sideNew", icon: sbNew, to: "/buyer" },
@@ -26,13 +31,95 @@ const ITEMS = [
   { key: "sideMsg", icon: sbMsg, to: "/notifications" },
 ] as const;
 
+/* V117.2 设计包第①条：永久删除确认弹窗（遮罩+警示 icon+标题/正文+取消/确定）。
+   软删铁律：用户视角永久删除，后台归档留痕（archived_at），不做物理删除。 */
+function ThreadDeleteModal({
+  open,
+  pending,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean;
+  pending: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const { t } = useT();
+  if (!open) return null;
+  // 门户到 body：侧边栏 backdrop-blur 会把 fixed 后代收进包含块，弹窗必须脱出侧边栏
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-[#152531]/45 p-4"
+      onClick={onCancel}
+      role="alertdialog"
+      aria-modal="true"
+      aria-label={t("home.threadDelTitle")}
+    >
+      <div
+        className="relative w-full max-w-sm rounded-2xl bg-white px-6 pb-6 pt-6 shadow-[0_24px_64px_-16px_rgba(21,37,49,0.45)]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onCancel}
+          aria-label={t("home.threadDelCancel")}
+          className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-md text-[#7b93b8] transition-colors hover:bg-[#f3f7fc] hover:text-[#33475f]"
+        >
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M1 1l12 12M13 1 1 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </button>
+        <div className="flex items-center gap-2.5">
+          {/* 警示 icon（设计稿：橙色圆底感叹号） */}
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f59e0b]/15">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="6" stroke="#f59e0b" strokeWidth="1.6" />
+              <path d="M7 4v3.4" stroke="#f59e0b" strokeWidth="1.8" strokeLinecap="round" />
+              <circle cx="7" cy="9.8" r="0.9" fill="#f59e0b" />
+            </svg>
+          </span>
+          <h2 className="text-[15px] font-semibold text-[#101f30]">{t("home.threadDelTitle")}</h2>
+        </div>
+        <p className="mt-3 text-[13px] leading-relaxed text-[#5b7191]">{t("home.threadDelBody")}</p>
+        <div className="mt-5 flex gap-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 rounded-lg border border-[#d7e3f2] bg-white py-2.5 text-sm font-medium text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
+          >
+            {t("home.threadDelCancel")}
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={pending}
+            className="flex-1 rounded-lg bg-[#2b6fff] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1d5be0] disabled:opacity-40"
+          >
+            {t("home.threadDelConfirm")}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 /* V117 侧边栏「最近」会话列表：登录买家显示最近 6 条会话（跳 /buyer?thread= 走既有回放机制），
-   未登录或零会话回落设计稿空态。收起态只摆图标不展开（title 提示）。 */
+   未登录或零会话回落设计稿空态。收起态只摆图标不展开（title 提示）。
+   V117.2：每条右侧 ×删除（阻止跳页，弹确认窗；成功后刷新列表）。 */
 function SidebarRecent() {
   const { t, lang } = useT();
   const { me } = useAuth();
+  const utils = trpc.useUtils();
   const threadsQ = trpc.threads.list.useQuery(undefined, { enabled: !!me, staleTime: 10_000 });
   const threads = (threadsQ.data ?? []).slice(0, 6);
+  const [delId, setDelId] = useState<number | null>(null);
+  const delM = trpc.threads.delete.useMutation({
+    onSuccess: () => {
+      setDelId(null);
+      utils.threads.list.invalidate();
+    },
+  });
   return (
     <>
       <p className="px-1 text-xs font-semibold text-[#7b93b8]">{t("home.sideRecent")}</p>
@@ -42,11 +129,28 @@ function SidebarRecent() {
             <Link
               key={th.id}
               to={`/buyer?thread=${th.id}`}
-              className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-xs text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
+              className="group flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-xs text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
             >
               <span className="truncate">{th.title || `#${th.id}`}</span>
-              <span className="shrink-0 text-[10px] text-[#9aa9bd]">
-                {new Date(th.updatedAt).toLocaleDateString(lang !== "zh" ? "en-US" : "zh-CN")}
+              <span className="flex shrink-0 items-center gap-1">
+                <span className="text-[10px] text-[#9aa9bd] group-hover:hidden">
+                  {new Date(th.updatedAt).toLocaleDateString(lang !== "zh" ? "en-US" : "zh-CN")}
+                </span>
+                {/* 删除钮：默认让位给日期，hover 该行时显现（设计稿交互） */}
+                <button
+                  type="button"
+                  aria-label={t("home.threadDelTitle")}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setDelId(th.id);
+                  }}
+                  className="hidden h-4 w-4 items-center justify-center rounded text-[#9aa9bd] transition-colors hover:text-[#33475f] group-hover:flex"
+                >
+                  <svg width="10" height="10" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M1 1l12 12M13 1 1 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
+                </button>
               </span>
             </Link>
           ))}
@@ -63,7 +167,95 @@ function SidebarRecent() {
           <span className="text-xs text-[#9aa9bd]">{t("home.sideEmpty")}</span>
         </div>
       )}
+      <ThreadDeleteModal
+        open={delId !== null}
+        pending={delM.isPending}
+        onCancel={() => setDelId(null)}
+        onConfirm={() => delId !== null && delM.mutate({ threadId: delId })}
+      />
     </>
+  );
+}
+
+/* V117.2 设计包第②③条：账号区改造——
+   账号行（icon+昵称+右侧 ···）：整行 hover 灰底 #F3F7FC；点账号区：已登录进工作台，未登录弹登录/注册弹窗；
+   ···：悬停或点击浮出「设置/留言箱」浮窗（默认隐藏，原常驻卡片收进浮窗），点击外部/移出关闭。 */
+function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
+  const { t } = useT();
+  const { me } = useAuth();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  // 点击浮窗外部关闭
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setMoreOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [moreOpen]);
+
+  return (
+    <div
+      ref={wrapRef}
+      className="relative"
+      onMouseEnter={() => setMoreOpen(true)}
+      onMouseLeave={() => setMoreOpen(false)}
+    >
+      {/* ···浮窗（默认隐藏；悬停/点击出现）：设置 / 留言箱 */}
+      {moreOpen && (
+        <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-[#e3ecf7] bg-white p-1.5 shadow-[0_8px_24px_-14px_rgba(21,37,49,0.25)]">
+          <Link
+            to="/dashboard"
+            onClick={() => setMoreOpen(false)}
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
+          >
+            <img src={sbSettings} alt="" className="h-5 w-5" />
+            {t("home.sideSettings")}
+          </Link>
+          <Link
+            to="/notifications"
+            onClick={() => setMoreOpen(false)}
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
+          >
+            <img src={sbInbox} alt="" className="h-5 w-5" />
+            {t("home.sideInbox")}
+          </Link>
+        </div>
+      )}
+      <div className="flex items-center rounded-lg transition-colors hover:bg-[#f3f7fc]">
+        {me ? (
+          <Link
+            to="/dashboard"
+            className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-sm font-medium text-[#33475f]"
+          >
+            <img src={sbUser} alt="" className="h-6 w-6 shrink-0" />
+            <span className="max-w-36 truncate">{me.displayName || me.email.split("@")[0]}</span>
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={onLoginClick}
+            className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left text-sm font-medium text-[#33475f]"
+          >
+            <img src={sbUser} alt="" className="h-6 w-6 shrink-0" />
+            <span className="max-w-36 truncate">{t("home.sideLogin")}</span>
+          </button>
+        )}
+        {/* ···更多（点击切换浮窗；悬停由外层 onMouseEnter 承担） */}
+        <button
+          type="button"
+          aria-label={t("home.sideMore")}
+          onClick={() => setMoreOpen((v) => !v)}
+          className={`mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
+            moreOpen ? "bg-[#eef4fb]" : "hover:bg-[#eef4fb]"
+          }`}
+        >
+          <img src={sbMore} alt="" className="h-5 w-5" />
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -71,6 +263,7 @@ export default function HomeSidebar({ collapsed, onToggle }: { collapsed: boolea
   const { t } = useT();
   const { pathname } = useLocation();
   const { me } = useAuth();
+  const [authOpen, setAuthOpen] = useState(false);
 
   return (
     <aside
@@ -135,7 +328,7 @@ export default function HomeSidebar({ collapsed, onToggle }: { collapsed: boolea
       </nav>
 
       {/* 最近：V117 会话历史落地——登录买家列最近会话（点击跳对话页回放）；
-          未登录/无会话保持空态（设计稿原样） */}
+          未登录/无会话保持空态（设计稿原样）；V117.2 每条 ×删除+确认弹窗 */}
       <div className={`mt-7 ${collapsed ? "flex justify-center" : "px-4"}`}>
         {collapsed ? (
           <img src={sbRecent} alt={t("home.sideRecent")} title={t("home.sideRecent")} className="h-6 w-6 opacity-70" />
@@ -144,38 +337,32 @@ export default function HomeSidebar({ collapsed, onToggle }: { collapsed: boolea
         )}
       </div>
 
-      {/* 底部：设置/留言箱卡片 + 登录注册行 */}
+      {/* 底部（V117.2）：账号行（hover 灰底/点击登录弹窗或进工作台）+ ···浮窗（设置/留言箱，默认隐藏） */}
       <div className={`mt-auto flex flex-col gap-3 pb-5 ${collapsed ? "items-center" : "px-3"}`}>
         {collapsed ? (
-          <Link
-            to={me ? "/dashboard" : "/login"}
-            title={me ? (me.displayName || me.email) : t("home.sideLogin")}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
-          >
-            <img src={sbUser} alt="" className="h-6 w-6" />
-          </Link>
-        ) : (
-          <>
-            <div className="rounded-xl border border-[#e3ecf7] bg-white p-1.5 shadow-[0_8px_24px_-14px_rgba(21,37,49,0.25)]">
-              <Link to="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#33475f] transition-colors hover:bg-[#f3f7fc]">
-                <img src={sbSettings} alt="" className="h-5 w-5" />
-                {t("home.sideSettings")}
-              </Link>
-              <Link to="/notifications" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#33475f] transition-colors hover:bg-[#f3f7fc]">
-                <img src={sbInbox} alt="" className="h-5 w-5" />
-                {t("home.sideInbox")}
-              </Link>
-            </div>
+          me ? (
             <Link
-              to={me ? "/dashboard" : "/login?next=/"}
-              className="flex items-center gap-3 px-3 py-1 text-sm font-medium text-[#33475f] transition-colors hover:text-[#1f6dff]"
+              to="/dashboard"
+              title={me.displayName || me.email}
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
             >
               <img src={sbUser} alt="" className="h-6 w-6" />
-              <span className="max-w-36 truncate">{me ? (me.displayName || me.email.split("@")[0]) : t("home.sideLogin")}</span>
             </Link>
-          </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
+              title={t("home.sideLogin")}
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
+            >
+              <img src={sbUser} alt="" className="h-6 w-6" />
+            </button>
+          )
+        ) : (
+          <AccountRow onLoginClick={() => setAuthOpen(true)} />
         )}
       </div>
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </aside>
   );
 }

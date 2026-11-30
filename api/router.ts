@@ -22,7 +22,7 @@ import { offerWithFactory } from "./queries/products";
 import { getOfferDetail, searchOffers } from "./sourcing/offerService";
 import { classifyAiError, AiUnavailable } from "./lib/ai-client";
 import { channelsForCountry, CARGO_TYPES, CA_SEA_REGIONS, SUSPENDED_CHANNELS } from "../contracts/freightRates";
-import { registerUser, loginUser, AuthError, claimAnonThreads, ensureThread, appendMessage, listThreads, getThreadMessages, updateUserSalutation } from "./queries/auth";
+import { registerUser, loginUser, AuthError, claimAnonThreads, ensureThread, appendMessage, listThreads, getThreadMessages, updateUserSalutation, deleteThread } from "./queries/auth";
 import { sanitizeSalutation } from "../contracts/salutation";
 import { createInquiry, listMyOrders, getOrderDetail, transitionOrder } from "./queries/orders";
 import * as qc from "./queries/inspection";
@@ -384,6 +384,10 @@ export const appRouter = createRouter({
     detail: publicQuery
       .input(z.object({ threadId: z.number().int().positive(), anonId: z.string().max(36).optional() }))
       .query(({ input, ctx }) => getThreadMessages(input.threadId, ctx.user?.id ?? null, input.anonId)),
+    // V117.2 软删（仅本人，归档留痕）
+    delete: authedQuery
+      .input(z.object({ threadId: z.number().int().positive() }))
+      .mutation(async ({ input, ctx }) => ({ ok: await deleteThread(input.threadId, ctx.user.id) })),
   }),
 
   // ---- M3b 订单：询价即建档，全部挂在账号下；流转走状态机，非法流转一律拒绝 ----

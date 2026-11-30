@@ -395,6 +395,7 @@ export const chatThreads = mysqlTable(
     anonId: varchar("anon_id", { length: 36 }),
     title: varchar("title", { length: 255 }),
     locale: varchar("locale", { length: 8 }),
+    archivedAt: timestamp("archived_at"), // 软删归档（用户视角永久删除，后台留痕；V117.2）
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },

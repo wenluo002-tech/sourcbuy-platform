@@ -74,8 +74,8 @@ export async function ensureThread(opts: { threadId?: number; anonId?: string; u
   if (opts.threadId) {
     const rows = await db.select().from(chatThreads).where(eq(chatThreads.id, opts.threadId)).limit(1);
     const t = rows[0];
-    // 归属校验：本人的、或自己匿名期未认领的，才允许续写
-    if (t && (t.userId === opts.userId || (!t.userId && opts.anonId && t.anonId === opts.anonId))) {
+    // 归属校验：本人的、或自己匿名期未认领的，才允许续写；V117.2 已归档会话不续写（落到新会话）
+    if (t && !t.archivedAt && (t.userId === opts.userId || (!t.userId && opts.anonId && t.anonId === opts.anonId))) {
       if (opts.userId && !t.userId) await db.update(chatThreads).set({ userId: opts.userId }).where(eq(chatThreads.id, t.id)).catch(() => {});
       return t.id;
     }
@@ -100,7 +100,7 @@ export async function listThreads(userId: number) {
   const db = getDb();
   const rows = await db.select({
     id: chatThreads.id, title: chatThreads.title, locale: chatThreads.locale, updatedAt: chatThreads.updatedAt,
-  }).from(chatThreads).where(eq(chatThreads.userId, userId)).orderBy(desc(chatThreads.updatedAt)).limit(50);
+  }).from(chatThreads).where(and(eq(chatThreads.userId, userId), isNull(chatThreads.archivedAt))).orderBy(desc(chatThreads.updatedAt)).limit(50);
   // 标题兜底：取首条用户消息前 60 字
   const out = [];
   for (const t of rows) {
@@ -119,8 +119,20 @@ export async function getThreadMessages(threadId: number, userId: number | null,
   const rows = await db.select().from(chatThreads).where(eq(chatThreads.id, threadId)).limit(1);
   const t = rows[0];
   if (!t) return null;
+  // V117.2：已软删（归档）会话对用户视角等同不存在——列表与直达链接都读不到，后台留痕仍在
+  if (t.archivedAt) return null;
   const mine = (userId && t.userId === userId) || (!t.userId && anonId && t.anonId === anonId);
   if (!mine) return null;
   const msgs = await db.select().from(chatMessages).where(eq(chatMessages.threadId, threadId)).orderBy(chatMessages.id).limit(200);
   return { thread: { id: t.id, title: t.title, locale: t.locale }, messages: msgs };
+}
+
+// V117.2 会话软删（首页侧边栏最近列表删除钮）：仅本人可删，归档留痕不物理删除
+export async function deleteThread(threadId: number, userId: number) {
+  const db = getDb();
+  const r = await db
+    .update(chatThreads)
+    .set({ archivedAt: new Date() })
+    .where(and(eq(chatThreads.id, threadId), eq(chatThreads.userId, userId), isNull(chatThreads.archivedAt)));
+  return (r[0] as any)?.affectedRows === 1;
 }
