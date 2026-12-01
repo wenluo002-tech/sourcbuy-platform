@@ -153,8 +153,8 @@ const enChat: Messages["chat"] = {
 
 const enRadar: Messages["radar"] = {
   eyebrowKicker: "Hot Signals",
-  eyebrowTitle: "Global best-seller radar",
-  h1: "What's selling overseas — and can factories here make it",
+  eyebrowTitle: "Global bestsellers, traced to source factories",
+  h1: "Global best-seller radar",
   intro:
     "Every item is pinned to three things: a real, verifiable overseas demand signal (official Amazon Best Sellers / TikTok industry reports, with source and date), a live EXW price band from source factories, and matching capacity in our vetted database. The board is a demand signal, not a guarantee — test small, then scale.",
   filterAll: "All",
@@ -165,6 +165,8 @@ const enRadar: Messages["radar"] = {
   error: "The board failed to load — please refresh. We don't pad it with stale data.",
   sourceAmazon: "AMAZON SIGNAL",
   gtLink: "Google Trends · 5-year ↗",
+  loadMore: "Load more",
+  loadedAll: "All {n} picks of this edition loaded",
   trend: {
     rising: "↑ Demand rising",
     flat: "→ Demand flat",

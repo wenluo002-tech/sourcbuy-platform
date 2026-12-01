@@ -568,8 +568,8 @@ export const es = {
   },
   radar: {
     eyebrowKicker: "Hot Signals",
-    eyebrowTitle: "Radar de tendencias globales",
-    h1: "Qué se está vendiendo en el extranjero y si las fábricas pueden fabricarlo",
+    eyebrowTitle: "Éxitos globales, trazados hasta la fábrica de origen",
+    h1: "Radar de tendencias globales",
     intro: "Cada producto ancla tres cosas: señales reales y verificables de demanda en el exterior (listas oficiales de Amazon / reportes públicos de la industria en TikTok, con fuente y fecha), rangos de precio de fábrica en origen en China (consulta en tiempo real) y capacidad de producción de fábricas seleccionadas. La lista es una señal de demanda, no una garantía: empieza con un pedido pequeño y luego escala.",
     filterAll: "Todos",
     filterAmazon: "Señales de Amazon",
@@ -579,6 +579,8 @@ export const es = {
     error: "Error al cargar los datos del ranking. Actualiza para reintentar: si los datos no llegan, no te engañamos con datos antiguos.",
     sourceAmazon: "Señales de AMAZON",
     gtLink: "Tendencia en Google Trends (5 años) ↗",
+    loadMore: "Cargar más",
+    loadedAll: "Los {n} productos de esta edición están cargados",
     trend: {
       rising: "↑ La demanda sube",
       flat: "→ La demanda estable",

@@ -568,8 +568,8 @@ export const fr = {
   },
   radar: {
     eyebrowKicker: "Hot Signals",
-    eyebrowTitle: "Radar mondial des hits",
-    h1: "Ce qui cartonne à l’étranger, et ce que les usines peuvent produire",
+    eyebrowTitle: "Best-sellers mondiaux, tracés jusqu'à l'usine d'origine",
+    h1: "Radar mondial des hits",
     intro: "Chaque produit fixe trois choses : signaux de demande outre-mer réels et vérifiables (classements officiels Amazon / couverture publique TikTok, source et date incluses), fourchette de prix usine à la source en Chine (temps réel), capacité correspondante de la banque d’usines vérifiées. Le classement est un signal de demande, pas une garantie — testez petit, puis montez en volume.",
     filterAll: "Tous",
     filterAmazon: "Signaux Amazon",
@@ -579,6 +579,8 @@ export const fr = {
     error: "Échec du chargement du classement — rechargez. Tant que les données ne reviennent pas, on ne vous sert pas d’anciennes.",
     sourceAmazon: "Signaux AMAZON",
     gtLink: "Tendance Google Trends 5 ans ↗",
+    loadMore: "Charger plus",
+    loadedAll: "Les {n} produits de cette édition sont tous chargés",
     trend: {
       rising: "↑ Demande en hausse",
       flat: "→ Demande stable",

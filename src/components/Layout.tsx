@@ -31,7 +31,9 @@ export default function Layout() {
   const unread = unreadQ.data ?? 0;
   // V115 首页壳（设计稿定稿）：桌面端侧边栏替代顶栏（收起=图标栏 / 展开=完整栏，记忆在 localStorage），
   // 右上语言 pill；移动端与其他页面维持原顶栏不变
+  // V118 雷达页优化包①②条：雷达页同享侧边栏壳（营销页默认图标态=localStorage 默认收起，已一致）
   const isHome = pathname === "/";
+  const useSidebar = isHome || pathname === "/radar";
   const [railCollapsed, setRailCollapsed] = useState(() => localStorage.getItem("sb.sidebar") !== "expanded");
   const toggleRail = () =>
     setRailCollapsed((c) => {
@@ -51,11 +53,11 @@ export default function Layout() {
   }, [langOpen]);
   return (
     <div className="min-h-dvh bg-[var(--sb-paper)] text-[var(--sb-ink)]">
-      {isHome && <HomeSidebar collapsed={railCollapsed} onToggle={toggleRail} />}
+      {useSidebar && <HomeSidebar collapsed={railCollapsed} onToggle={toggleRail} />}
       {/* 首页桌面端：语言切换 pill 钉在右上（V117.2 设计包第⑤条：自绘下拉卡片——
           卡片内边距 24px、选项间距 12px、当前语言右侧 ✓、点击外部关闭；原生 select 做不到定制边距）。
           移动端仍走头部原生 select（系统滚轮可靠性），不在此改动 */}
-      {isHome && (
+      {useSidebar && (
         <div ref={langRef} className="fixed right-6 top-5 z-40 hidden lg:block">
           <button
             type="button"
@@ -105,7 +107,7 @@ export default function Layout() {
           )}
         </div>
       )}
-      <header className={`sticky top-0 z-40 border-b border-[var(--sb-rule)] bg-[var(--sb-paper)] ${isHome ? "lg:hidden" : ""}`}>
+      <header className={`sticky top-0 z-40 border-b border-[var(--sb-rule)] bg-[var(--sb-paper)] ${useSidebar ? "lg:hidden" : ""}`}>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="group flex shrink-0 items-center gap-2.5">
             <img
@@ -206,8 +208,8 @@ export default function Layout() {
         </div>
       </header>
       {/* 首页桌面端为侧边栏让位（收起 16 / 展开 60）；首页版面通栏（hero/规模带满宽出血），容器在 Home 内自控 */}
-      <div className={isHome ? `${railCollapsed ? "lg:pl-16" : "lg:pl-60"} transition-[padding] duration-200` : ""}>
-        <main className={isHome ? "py-0" : "mx-auto max-w-6xl px-4 py-8"}>
+      <div className={useSidebar ? `${railCollapsed ? "lg:pl-16" : "lg:pl-60"} transition-[padding] duration-200` : ""}>
+        <main className={useSidebar ? "py-0" : "mx-auto max-w-6xl px-4 py-8"}>
           <Outlet />
         </main>
         <footer className="border-t border-[var(--sb-rule)] py-10">

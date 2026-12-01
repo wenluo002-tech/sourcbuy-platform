@@ -150,8 +150,10 @@ export const zhChat = {
 
 export const zhRadar = {
   eyebrowKicker: "Hot Signals",
-  eyebrowTitle: "全球爆款雷达",
-  h1: "海外在爆什么，工厂能不能造",
+  // V118 设计包第⑤条：修饰位改「全球畅销产品，溯源工厂」（复用 home.radarSub 定稿口径），
+  // 主标题改为「全球爆款雷达」——即原 eyebrowTitle 上提，表述资产零新增
+  eyebrowTitle: "全球畅销产品，溯源工厂",
+  h1: "全球爆款雷达",
   intro:
     "每个品都钉着三件事：真实可验证的海外热度信号（亚马逊官方榜单 / TikTok 行业公开报道，带来源与日期）、国内源头出厂价带（实时查询）、严选工厂库对口产能。榜单是需求信号不是保票——先小单试水，再放大。",
   filterAll: "全部",
@@ -162,6 +164,8 @@ export const zhRadar = {
   error: "榜单数据加载失败，请刷新重试——数据没回来我们不会拿旧数据糊弄你。",
   sourceAmazon: "AMAZON 信号",
   gtLink: "Google Trends 五年趋势 ↗",
+  loadMore: "智能加载更多",
+  loadedAll: "本期 {n} 个品已全部加载",
   trend: {
     rising: "↑ 需求在涨",
     flat: "→ 需求横盘",
