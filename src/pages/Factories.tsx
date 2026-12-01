@@ -85,10 +85,13 @@ export default function Factories() {
       </div>
 
       <p className="text-xs text-black/45">
-        {/* 规模口径锁 7,000+（SCALE_CLAIM 单一事实源）；筛选后小结果集仍亮精确命中数——内部台账总量永不外露 */}
+        {/* 规模口径锁 SCALE_CLAIM 单一事实源；无任何筛选时亮规模口径词，有筛选时亮精确命中数——内部台账总量永不外露。
+            V117.3 修复：原实现用「total≥阈值」判断，库总量口径（纯工厂去重 9,576）低于阈值时精确台账数直接泄漏前台 */}
         {q.isLoading
           ? t("factories.loading")
-          : t("factories.totalLine", { n: (q.data?.total ?? 0) >= 9000 ? SCALE_CLAIM.scale : (q.data?.total ?? 0) })}
+          : t("factories.totalLine", {
+              n: !keyword && !tier && !cert && !location ? SCALE_CLAIM.scale : (q.data?.total ?? 0),
+            })}
       </p>
 
       <TempCheck sel={sel} />
