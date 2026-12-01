@@ -33,9 +33,20 @@ export default function Layout() {
   // 右上语言 pill；移动端与其他页面维持原顶栏不变
   // V118 雷达页优化包①②条：雷达页同享侧边栏壳（营销页默认图标态=localStorage 默认收起，已一致）
   // V119 严选工厂库设计包①②条：工厂库页同享侧边栏壳
+  // V120 AI 对话页设计包①②条：对话页同享侧边栏壳；无显式记忆时对话页默认展开态、营销页默认图标态
   const isHome = pathname === "/";
-  const useSidebar = isHome || pathname === "/radar" || pathname === "/factories";
-  const [railCollapsed, setRailCollapsed] = useState(() => localStorage.getItem("sb.sidebar") !== "expanded");
+  const useSidebar = isHome || pathname === "/radar" || pathname === "/factories" || pathname === "/buyer";
+  const [railCollapsed, setRailCollapsed] = useState(() => {
+    const stored = localStorage.getItem("sb.sidebar");
+    if (stored) return stored !== "expanded";
+    return pathname !== "/buyer"; // 对话页默认展开态（设计稿基态）
+  });
+  // 路由切换且用户未显式选择过时，跟随路由默认态（进对话页自动展开，回营销页自动收起）；
+  // 用户一旦手动切换即写 localStorage，之后全局生效不再跟随路由
+  useEffect(() => {
+    if (localStorage.getItem("sb.sidebar")) return;
+    setRailCollapsed(pathname !== "/buyer");
+  }, [pathname]);
   const toggleRail = () =>
     setRailCollapsed((c) => {
       localStorage.setItem("sb.sidebar", c ? "expanded" : "collapsed");

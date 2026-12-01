@@ -305,11 +305,13 @@ export default function HomeSidebar({ collapsed, onToggle }: { collapsed: boolea
       <nav className={`mt-6 flex flex-col gap-1 ${collapsed ? "items-center px-0" : "px-3"}`}>
         {ITEMS.map((it) => {
           // 首页=新采购需求页（设计稿「新采购需求（未登录）」首屏），常驻高亮；其余项按路由命中
-          const active = it.key === "sideNew" ? pathname === "/" : pathname.startsWith(it.to);
+          // V120 设计包「全局导航与 AI 对话」：对话页也算新采购需求位；在对话页点击=开新会话（新商品新建会话）
+          const active = it.key === "sideNew" ? pathname === "/" || pathname === "/buyer" : pathname.startsWith(it.to);
+          const to = it.key === "sideNew" && pathname === "/buyer" ? `/buyer?new=${Date.now()}` : it.to;
           return (
             <Link
               key={it.key}
-              to={it.to}
+              to={to}
               title={collapsed ? t(`home.${it.key}`) : undefined}
               className={`relative flex items-center rounded-lg transition-colors ${
                 collapsed ? "h-11 w-11 justify-center" : "gap-3 px-3 py-2.5"

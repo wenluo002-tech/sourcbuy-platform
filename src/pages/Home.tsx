@@ -67,13 +67,22 @@ export default function Home() {
 
   const goChat = (text: string) => {
     const q = text.trim();
+    // V120 设计包③（参考图 3.1）：首页传图停留本页，提交时图+文一起接力对话页
+    if (attachedImage) {
+      try { sessionStorage.setItem("sb.attach", JSON.stringify({ kind: "image", data: attachedImage })); } catch { /* 隐私模式 */ }
+    } else if (attachedDoc) {
+      try { sessionStorage.setItem("sb.attach", JSON.stringify({ kind: "doc", name: attachedDoc })); } catch { /* 同上 */ }
+    }
     navigate(q ? `/buyer?prefill=${encodeURIComponent(q)}` : "/buyer");
   };
 
-  // 首页附件入口：图片压缩后接力给对话页；图纸/文档只带文件名（内容不入库，走 48h 人工核价通道）
+  // 首页附件入口（V120 改版）：图片压缩后【停留本页】挂输入卡缩略图，买家可继续补文案；
+  // 图纸/文档只记文件名（内容不入库，走 48h 人工核价通道）；提交时统一接力对话页（sb.attach）
   const [attachError, setAttachError] = useState<string | null>(null);
   const [attachBusy, setAttachBusy] = useState(false); // 大图压缩有耗时，必须立刻亮处理中遮罩——静默=「点了没反应」事故
   const [pickerBlocked, setPickerBlocked] = useState(false); // 选择器被 WebView 系统层拦截时亮逃生门
+  const [attachedImage, setAttachedImage] = useState<string | null>(null); // 已挂上的商品图（压缩后 dataURL）
+  const [attachedDoc, setAttachedDoc] = useState<string | null>(null); // 已挂上的图纸/文档文件名
   function onPickAttach(f: File) {
     setPickerBlocked(false); // 文件到手=选择器没死，收掉逃生门
     // 超限必须显式告诉买家——静默 return 在演示场合就是"点了没反应"事故
@@ -81,15 +90,16 @@ export default function Home() {
     setAttachError(null);
     const isImg = f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name);
     if (!isImg) {
-      sessionStorage.setItem("sb.attach", JSON.stringify({ kind: "doc", name: f.name }));
-      navigate("/buyer");
+      setAttachedImage(null); // 图/文档互斥：同时只挂一件，提交时带走的和买家看到的一致
+      setAttachedDoc(f.name);
       return;
     }
     setAttachBusy(true);
     compressImageToDataURL(f)
       .then((data) => {
-        sessionStorage.setItem("sb.attach", JSON.stringify({ kind: "image", data }));
-        navigate("/buyer");
+        setAttachedDoc(null); // 同上，互斥
+        setAttachedImage(data);
+        setAttachBusy(false);
       })
       .catch(() => {
         // HEIC 等解不了的格式：显式报错，绝不静默
@@ -147,6 +157,43 @@ export default function Home() {
               goChat(kw);
             }}
           >
+            {/* V120 设计包③（参考图 3.1）：传图/传文档停留首页，输入卡内顶部亮缩略图预览——
+                传了图看不见=「点了没反应」事故；× 可移除，提交时随文案一起接力对话页（goChat 写 sb.attach） */}
+            {(attachedImage || attachedDoc) && (
+              <div className="flex items-center gap-2 border-b border-[#F0F4F9] px-5 py-2.5 sm:px-6">
+                {attachedImage && (
+                  <span className="relative inline-block">
+                    <img src={attachedImage} alt={t("chat.imageAlt")} className="h-[60px] w-[60px] rounded-lg border border-[var(--sb-line)] object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setAttachedImage(null)}
+                      aria-label={t("chat.remove")}
+                      className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B2337] text-white shadow"
+                    >
+                      <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                    </button>
+                  </span>
+                )}
+                {attachedDoc && (
+                  <span className="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--sb-line)] px-2.5 py-1.5">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0 text-[var(--sb-ink-60)]">
+                      <path d="M4 1.5h5.5L12.5 4.5v10H4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                      <path d="M9.5 1.5v3h3" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                    </svg>
+                    <span className="truncate text-xs text-[var(--sb-ink-60)]">{t("chat.docReady", { name: attachedDoc })}</span>
+                    <button
+                      type="button"
+                      onClick={() => setAttachedDoc(null)}
+                      aria-label={t("chat.remove")}
+                      className="shrink-0 text-[var(--sb-ink-40)] hover:text-[var(--sb-ink)]"
+                    >
+                      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+                    </button>
+                  </span>
+                )}
+                {attachedImage && <span className="min-w-0 flex-1 text-xs text-[#8693AB]">{t("chat.imageReady")}</span>}
+              </div>
+            )}
             <input
               value={kw}
               onChange={(e) => setKw(e.target.value)}

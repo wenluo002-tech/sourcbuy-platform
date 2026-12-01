@@ -20,6 +20,31 @@ export const zhChat = {
     "蓝牙耳机，先寄样品看看质量",
   ],
   placeholder: "说出你要的品，或贴亚马逊 / TikTok 商品链接，也可发图…",
+  // V120 AI 对话页设计包⑥：追问轮占位精简（罗总拍板统一用「继续询问后续」）
+  placeholderFollow: "继续询问后续…",
+  // V120 设计包⑤：AI 思考过程可视化（搜索中六步卡 + 完成态可折叠）
+  procTitle: "SourcBuy AI 正在为您定制采购方案",
+  procDone: "已完成关键词“{kw}”的 AI 全球购物搜索分析",
+  procSteps: [
+    { label: "理解采购需求", desc: "解析品类、数量、目的地与规格要求" },
+    { label: "制定寻源策略", desc: "按需求匹配寻源渠道与筛选口径" },
+    { label: "匹配产品与源头工厂", desc: "真实在售货源同步搜款，严选工厂库交叉比对" },
+    { label: "核验供应商资质", desc: "核查工厂评分、经营年限、复购与履约记录" },
+    { label: "分析采购价值与风险", desc: "综合比较出厂价格、销量、产品信息及供应商表现，识别潜在采购风险" },
+    { label: "优化并推荐采购方案", desc: "汇总最优匹配，输出可执行的采购建议与到手价路径" },
+  ],
+  // V120 设计包④：三胶囊分段控制器（全球热销一期置灰——等数据接入排产，罗总拍板）
+  tabHotSoon: "即将上线",
+  // V120 设计包：工厂大卡属性行 + 推荐理由条 + 平铺商品卡价格行
+  attrLocation: "所在地区",
+  attrYears: "诚信年限",
+  attrArea: "厂房面积",
+  attrReply: "询盘回复率",
+  yearUnit: "年",
+  reasonTitle: "SourcBuy 推荐理由",
+  unlockFull: "首单完成后解锁完整档案",
+  moq: "MOQ：{n}",
+  exwFrom: "¥{n} 起",
   send: "发送",
   imageBtnTitle: "拍照或从相册发商品图给我认",
   imageReady: "商品图已就绪——补一句要求（数量/目的地）更准，也可直接发送",

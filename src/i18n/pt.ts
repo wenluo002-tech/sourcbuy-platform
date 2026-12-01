@@ -241,6 +241,28 @@ export const pt = {
       "Fones Bluetooth: enviar amostra primeiro para ver a qualidade"
     ],
     placeholder: "Diga o produto ou cole o link da Amazon / TikTok; também pode enviar imagem…",
+    placeholderFollow: "Continue perguntando…",
+    procTitle: "SourcBuy AI está preparando seu plano de compra",
+    procDone: "Análise global de compras com IA para “{kw}” concluída",
+    procSteps: [
+      { label: "Entendendo sua necessidade", desc: "Analisando categoria, quantidade, destino e especificações" },
+      { label: "Definindo a estratégia", desc: "Canais e critérios de filtragem conforme sua necessidade" },
+      { label: "Combinando produtos e fábricas", desc: "Busca de ofertas reais e cruzamento com a base de fábricas verificadas" },
+      { label: "Verificando fornecedores", desc: "Checando pontuações, anos, recompra e cumprimento" },
+      { label: "Analisando valor e riscos", desc: "Comparando preços de fábrica, vendas e desempenho do fornecedor" },
+      { label: "Otimizando a recomendação", desc: "Resumo das melhores opções com rota de custo final" }
+    ],
+    tabHotSoon: "Em breve",
+    attrLocation: "Localização",
+    attrYears: "Anos de operação",
+    attrArea: "Área da fábrica",
+    attrReply: "Taxa de resposta",
+    yearUnit: "anos",
+    reasonTitle: "Por que a SourcBuy recomenda",
+    unlockFull: "O perfil completo é desbloqueado após seu primeiro pedido",
+    moq: "MOQ: {n}",
+    exwFrom: "¥{n}+",
+
     send: "Enviar",
     imageBtnTitle: "Tire uma foto ou envie imagem do produto do álbum para eu identificar",
     imageReady: "Imagem pronta — adicione quantidade/destino para mais precisão, ou envie direto",

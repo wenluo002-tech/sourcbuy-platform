@@ -241,6 +241,28 @@ export const es = {
       "Auriculares Bluetooth: primero enviar muestra para revisar calidad"
     ],
     placeholder: "Dime qué producto buscas, o pega un enlace de Amazon / TikTok, o envía una foto…",
+    placeholderFollow: "Sigue preguntando…",
+    procTitle: "SourcBuy AI está preparando tu plan de compra",
+    procDone: "Análisis de compra global con IA para «{kw}» completado",
+    procSteps: [
+      { label: "Entendiendo tu necesidad", desc: "Analizando categoría, cantidad, destino y especificaciones" },
+      { label: "Definiendo la estrategia", desc: "Canales y criterios de filtrado según tu necesidad" },
+      { label: "Emparejando productos y fábricas", desc: "Búsqueda de ofertas reales y cruce con la base de fábricas verificadas" },
+      { label: "Verificando proveedores", desc: "Revisando puntuaciones, años, recompra y cumplimiento" },
+      { label: "Analizando valor y riesgos", desc: "Comparando precios de fábrica, ventas y desempeño del proveedor" },
+      { label: "Optimizando la recomendación", desc: "Resumen de las mejores opciones con ruta de costo final" }
+    ],
+    tabHotSoon: "Próximamente",
+    attrLocation: "Ubicación",
+    attrYears: "Años de operación",
+    attrArea: "Área de planta",
+    attrReply: "Tasa de respuesta",
+    yearUnit: "años",
+    reasonTitle: "Por qué lo recomienda SourcBuy",
+    unlockFull: "El perfil completo se desbloquea tras tu primer pedido",
+    moq: "MOQ: {n}",
+    exwFrom: "¥{n}+",
+
     send: "Enviar",
     imageBtnTitle: "Saca una foto o envíame una imagen del producto desde tu galería",
     imageReady: "Imagen lista — añade detalles (cantidad/destino) para más precisión, o envía directamente",

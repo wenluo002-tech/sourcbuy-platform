@@ -1,9 +1,9 @@
 import { getDb } from "./connection";
-import { factories, factoryScores, factoryCategories, commissionRules } from "../../db/schema";
+import { factories, factoryScores, factoryCategories, commissionRules, offerPool } from "../../db/schema";
 import { eq, and, desc, like, gte, lte, sql, type SQL } from "drizzle-orm";
 import { expandQuery, LEXICON } from "../../contracts/lexicon";
 import { mentionIsAccessoryCompound } from "../../contracts/productForm";
-import { maskFactory, maskedFactoryName } from "../lib/mask";
+import { maskFactory, maskedFactoryName, sanitizeUpstreamText } from "../lib/mask";
 import { proxyImageUrl, proxyImageList } from "../lib/imgProxy";
 import {
   volumetricRule,
@@ -577,6 +577,11 @@ export interface MatchedFactory {
   location: string | null;
   cert: string | null;
   repurchaseRate: number | null;
+  // V120 AI 对话页设计包：工厂大卡属性行补齐（设计稿=所在地区/诚信年限/厂房面积/询盘回复率）
+  areaSqm: number | null;
+  replyRate: number | null;
+  // V120：该厂在册在售商品 top3（offer_pool 按销量排序，图片走代理）——设计稿工厂大卡三横卡
+  topOffers: { offerId: string; title: string; image: string | null; price: number | null; sales: number }[] | null;
   mainImage: string | null;
   productImages: string[]; // 产品实拍图（买家先看到货）
   tags: string[];
@@ -646,6 +651,45 @@ export async function matchFactories(intent: {
     const blob = `${f.name} ${f.review ?? ""} ${Array.isArray(f.tags) ? (f.tags as string[]).join(" ") : ""}`.toLowerCase();
     return directTerms.some((t) => blob.includes(t.toLowerCase()));
   };
+
+  // V120：工厂大卡三横卡货源——命中厂的在册在售商品按销量取 top3（offer_pool 一批查，memberId 直挂）。
+  // 池里没货就 null（前端回落 productImages 实拍图），绝不拿别厂的货凑数。
+  const memberIds = [...new Set(res.rows.map((f) => f.memberId).filter(Boolean))] as string[];
+  const poolByMember = new Map<string, { offerId: string; title: string; image: string | null; price: number | null; sales: number }[]>();
+  if (memberIds.length) {
+    try {
+      const poolRows = await db
+        .select({
+          offerId: offerPool.offerId,
+          title: offerPool.title,
+          image: offerPool.image,
+          price: offerPool.price,
+          sales: offerPool.sales,
+          memberId: offerPool.memberId,
+        })
+        .from(offerPool)
+        .where(sql`${offerPool.memberId} IN (${sql.join(memberIds.map((m) => sql`${m}`), sql`,`)})`)
+        .orderBy(desc(offerPool.sales))
+        .limit(60); // 6 家厂 × 3 款绰绰有余，限流防大池全拖
+      for (const r of poolRows) {
+        if (!r.memberId) continue;
+        const arr = poolByMember.get(r.memberId) ?? [];
+        if (arr.length < 3) {
+          arr.push({
+            offerId: r.offerId,
+            title: r.title,
+            image: proxyImageUrl(r.image),
+            price: r.price != null ? Number(r.price) : null,
+            sales: r.sales ?? 0,
+          });
+          poolByMember.set(r.memberId, arr);
+        }
+      }
+    } catch {
+      // 池子查询失败不挡推荐主流程——横卡回落实拍图
+    }
+  }
+
   // 精确产品词证据（2026-11-18 探源触发口径）：厂名/评语/标签含买家问的"这款产品词"本身（不含类目兄弟词）。
   // 探源引擎以此判缺口：大类有厂 ≠ 核实做过这款。掩码前计算，服务端专用。
   const kwLower = (intent.keyword ?? "").toLowerCase();
@@ -687,9 +731,12 @@ export async function matchFactories(intent: {
       location: f.location,
       cert: f.cert,
       repurchaseRate: f.repurchaseRate ? Number(f.repurchaseRate) : null,
+      areaSqm: f.areaSqm ?? null,
+      replyRate: f.replyRate != null ? Number(f.replyRate) : null,
+      topOffers: poolByMember.get(f.memberId) ?? null,
       mainImage: proxyImageUrl(f.mainImage),
       productImages: fallback.map((u) => proxyImageUrl(u)), // 代理改写：URL 不再含上游卖家身份段
-      tags: (f.tags as string[] | null) ?? [],
+      tags: ((f.tags as string[] | null) ?? []).map((x) => sanitizeUpstreamText(x) ?? "").filter(Boolean), // V120 双保险：tags 出口过品牌清洗
       reason: buildReason(f),
       subScores: sub,
       matchBasis: direct ? ("direct" as const) : ("bucket" as const), // direct=名称/评语/标签含具体产品词；bucket=仅大类桶成员，没核实做这款

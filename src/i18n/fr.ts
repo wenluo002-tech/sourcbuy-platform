@@ -241,6 +241,28 @@ export const fr = {
       "Écouteurs Bluetooth : envoyer d’abord un échantillon pour contrôle qualité"
     ],
     placeholder: "Dites le produit voulu, collez un lien Amazon / TikTok, ou envoyez une photo…",
+    placeholderFollow: "Posez une question complémentaire…",
+    procTitle: "SourcBuy AI prépare votre plan d’achat",
+    procDone: "Analyse d’achat mondial par IA pour « {kw} » terminée",
+    procSteps: [
+      { label: "Compréhension du besoin", desc: "Analyse de la catégorie, quantité, destination et spécifications" },
+      { label: "Stratégie de sourcing", desc: "Canaux et critères de filtrage adaptés à votre besoin" },
+      { label: "Matching produits et usines", desc: "Recherche d’offres réelles et croisement avec la base d’usines vérifiées" },
+      { label: "Vérification des fournisseurs", desc: "Contrôle des scores, années, réachat et historique d’exécution" },
+      { label: "Analyse valeur et risques", desc: "Comparaison des prix usine, ventes et performances fournisseur" },
+      { label: "Optimisation de la recommandation", desc: "Synthèse des meilleures options avec chemin de coût rendu" }
+    ],
+    tabHotSoon: "Bientôt disponible",
+    attrLocation: "Localisation",
+    attrYears: "Années d’activité",
+    attrArea: "Surface d’usine",
+    attrReply: "Taux de réponse",
+    yearUnit: "ans",
+    reasonTitle: "Pourquoi SourcBuy recommande",
+    unlockFull: "Le profil complet se débloque après votre première commande",
+    moq: "MOQ : {n}",
+    exwFrom: "¥{n}+",
+
     send: "Envoyer",
     imageBtnTitle: "Prenez ou envoyez une photo produit depuis l’album pour identification",
     imageReady: "Photo prête — ajoutez quantité/destination pour plus de précision, ou envoyez directement",

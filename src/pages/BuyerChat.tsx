@@ -10,6 +10,29 @@ import { AttachButton, PickerBlockedHint } from "@/components/AttachButton";
 import ProductDrawer from "@/components/ProductDrawer";
 import { SourcingProgressCard } from "@/components/SourcingProgressCard";
 import { compressImageToDataURL } from "@/lib/imageCompress";
+// V120 AI 对话页设计包资产（包③④切图入库）
+import chatGradientBg from "@/assets/chat/chat-gradient-bg.png";
+import iconUploadOff from "@/assets/chat/上传icon-未激活.svg";
+import iconUploadOn from "@/assets/chat/上传icon-激活.svg";
+import iconAiPick from "@/assets/chat/AI优选icon.svg";
+import iconFactoriesLib from "@/assets/chat/严选工厂库icon.svg";
+import iconHot from "@/assets/chat/全球爆款icon.svg";
+import iconLock from "@/assets/chat/锁头icon.svg";
+import iconLocation from "@/assets/chat/地区icon.svg";
+import iconTime from "@/assets/chat/时间icon.svg";
+import iconFactoryAttr from "@/assets/chat/工厂icon.svg";
+import iconReplyRate from "@/assets/chat/询盘回复率icon.svg";
+// 档位徽章复用工厂库页同款默认态 icon（V119 资产）
+import iconTierGold from "@/assets/factory/icon-金标-默认.svg";
+import iconTierSilver from "@/assets/factory/icon-银标-默认.svg";
+import iconTierBronze from "@/assets/factory/icon-铜标-默认.svg";
+import iconTierPrime from "@/assets/factory/icon-优选-默认.svg";
+import iconTierGrow from "@/assets/factory/icon-培育-默认.svg";
+
+// 档位徽章 icon 映射（与工厂库页同源）
+const TIER_ICON: Record<string, string> = {
+  金标: iconTierGold, 银标: iconTierSilver, 铜标: iconTierBronze, 优选: iconTierPrime, 培育: iconTierGrow,
+};
 
 interface MatchedFactory {
   id: number;
@@ -20,6 +43,10 @@ interface MatchedFactory {
   location: string | null;
   cert: string | null;
   repurchaseRate: number | null;
+  // V120 设计包：工厂大卡属性行 + 在册在售横卡
+  areaSqm?: number | null;
+  replyRate?: number | null;
+  topOffers?: { offerId: string; title: string; image: string | null; price: number | null; sales: number }[] | null;
   reason: string;
   productImages: string[];
   tags: string[];
@@ -99,6 +126,7 @@ interface Turn {
   echoDone?: string | null;
   manualQuote?: boolean; // 建材工业桶：费率估算不适用，卡片换"人工核价"提示
   sourcingRequestId?: number | null; // 本轮触发的探源单（P0+P1）：挂步骤条卡
+  processKw?: string; // V120 设计包⑤：寻源类回合答卡顶挂「已完成…搜索分析」六步折叠卡（仅本轮实时会话，回放不补）
 }
 
 /* 补充问题卡（追问卡优化版：多题同卡一次提交 + 跳过直寻，非阻塞——结果已先出） */
@@ -462,61 +490,96 @@ function LinkRefCard({ link }: { link: LinkRef }) {
   );
 }
 
-/* 作业状态流：每一行对应后端真实在做的事，只陈述过程、不虚报结果 */
-const STAGE_DELAYS = [900, 1900, 3000];
+/* V120 设计包⑤：AI 思考过程可视化——搜索中六步卡（顶部状态文案+蓝色 spinner，卡内六步逐步点亮）。
+   诚实口径沿用旧 SourcingStatus：阶段点亮是过程陈述（时间驱动），不虚构接口状态；
+   六步语义对齐后端真实管线（解析需求→定策略→匹配货源与厂→核验资质→价值风险→成案推荐）。 */
+const PROC_DELAYS = [500, 1400, 2500, 3800, 5300];
 
-function SourcingStatus() {
-  const [step, setStep] = useState(0);
+function ProcessStepList({ lit, done }: { lit: number; done?: boolean }) {
   const { t } = useT();
-  const stages = t("chat.stages") as { label: string; detail: string }[];
-
-  useEffect(() => {
-    const timers = STAGE_DELAYS.map((ms, i) =>
-      window.setTimeout(() => setStep(i + 1), ms)
-    );
-    return () => timers.forEach((t) => window.clearTimeout(t));
-  }, []);
-
+  const steps = t("chat.procSteps") as { label: string; desc: string }[];
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 leading-none">
-        <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--sb-ink-40)]">
-          AI Buyer
-        </span>
-        <span className="text-[11px] font-medium text-[var(--sb-brand)]">{t("chat.aiBuyerTag")}</span>
-        <span className="text-[10px] text-[var(--sb-ink-40)]">{t("chat.working")}</span>
-      </div>
-      <div className="border-l-2 border-[var(--sb-brand)]/60 pl-4">
-        <ul className="space-y-1.5 py-0.5">
-          {stages.slice(0, step + 1).map((s, i) => {
-            const active = i === step;
-            return (
-              <li key={s.label} className="sb-stage flex items-baseline gap-2.5">
-                {active ? (
-                  <span className="sb-dot-live h-1.5 w-1.5 shrink-0 translate-y-[-1px] self-center rounded-full bg-[var(--sb-brand)]" />
-                ) : (
-                  <span className="self-center text-[11px] leading-none text-[var(--sb-brand)]">
-                    ✓
-                  </span>
-                )}
+    <div className="rounded-xl bg-white/85 p-6 shadow-[0_4px_16px_rgba(47,125,237,0.08)] backdrop-blur-sm">
+      <ul>
+        {steps.map((s, i) => {
+          const isDone = done || i < lit;
+          const isCurrent = !done && i === lit;
+          return (
+            <li key={s.label} className="relative flex gap-3 pb-5 last:pb-0">
+              {/* 步骤间竖向虚线（1px dashed #2F7DED，未到处淡色） */}
+              {i < steps.length - 1 && (
                 <span
-                  className={`text-[13px] font-medium ${
-                    active ? "text-[var(--sb-ink)]" : "text-[var(--sb-ink-40)]"
-                  }`}
-                >
-                  {s.label}
+                  aria-hidden
+                  className={`absolute left-[7px] top-5 h-[calc(100%-16px)] border-l border-dashed ${isDone ? "border-[#2F7DED]" : "border-[#D6E4F8]"}`}
+                />
+              )}
+              {isDone ? (
+                <span className="z-10 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2F7DED]">
+                  <svg width="9" height="9" viewBox="0 0 10 10" fill="none" aria-hidden>
+                    <path d="m1.5 5.2 2.4 2.4 4.6-4.8" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </span>
-                <span className="text-[11px] tabular-nums text-[var(--sb-ink-40)]">
-                  {s.detail}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+              ) : isCurrent ? (
+                <span className="z-10 h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#2F7DED] border-t-transparent" />
+              ) : (
+                <span className="z-10 h-4 w-4 shrink-0 rounded-full border-2 border-[#D6E4F8] bg-white" />
+              )}
+              <div className="-mt-0.5 min-w-0">
+                <p className={`text-[15px] font-bold leading-snug ${isDone || isCurrent ? "text-[#1B2337]" : "text-[#8693AB]"}`}>{s.label}</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-[#8693AB]">{s.desc}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
+
+function SourcingStatus() {
+  const [lit, setLit] = useState(0);
+  const { t } = useT();
+  useEffect(() => {
+    const timers = PROC_DELAYS.map((ms, i) => window.setTimeout(() => setLit(i + 1), ms));
+    return () => timers.forEach((x) => window.clearTimeout(x));
+  }, []);
+  return (
+    <div className="space-y-3" data-testid="sourcing-process">
+      <div className="flex items-center gap-2 leading-none">
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#2F7DED] border-t-transparent" />
+        <span className="text-sm font-medium text-[#1B2337]">{t("chat.procTitle")}</span>
+      </div>
+      <ProcessStepList lit={Math.min(lit, 5)} />
+    </div>
+  );
+}
+
+/* V120 设计包⑤完成态（参考图 3.3a）：答卡顶「已完成关键词"xx"的 AI 全球购物搜索分析」可折叠，
+   展开=六步全勾卡。仅本轮实时会话挂（回放回合无接口过程可陈述，不补演）。 */
+function ProcessDoneCard({ kw }: { kw: string }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="space-y-3" data-testid="process-done">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex items-center gap-1.5 text-left text-sm font-medium text-[#1B2337] transition-colors hover:text-[#2F7DED]"
+      >
+        <span>{t("chat.procDone", { kw: kw.length > 30 ? kw.slice(0, 30) + "…" : kw })}</span>
+        <svg
+          width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden
+          className={`shrink-0 transition-transform duration-150 ${open ? "" : "rotate-180"}`}
+        >
+          <path d="m2.5 7.5 3.5-3.5 3.5 3.5" stroke="#8693AB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && <ProcessStepList lit={6} done />}
+    </div>
+  );
+}
+
 
 /* 轻交互等待态（V106 图1，罗总拍板）：寒暄/报称呼不播四步流程卡——UI 不表演不存在的过程 */
 function ThinkingLite() {
@@ -542,11 +605,11 @@ function fmtSales(n: number, lang: string = "zh"): string {
   return String(n);
 }
 
-/* 搜索结果商品墙（V106 图3，罗总拍板方案 A）：种草位只摆图+标题+在售信号——价格、服务费、
-   到手价试算全部收进详情页（详情页有完整报价拆解与「发起询价」入口）。
-   列表不抛价格：买家被图和介绍打动才点进去看价，回归买手推荐而非货架比价。
-   边界：本瘦身只动搜索商品墙；对话内单产品大卡（ProductCard）本就是报价承接形态，不动。
-   V117：点击开右侧抽屉详情（不离开会话），onOpen 由 BuyerChat 注入。 */
+/* V120 设计包⑥：AI优选 2×4 平铺商品卡——图 / 标题 / 出厂价（¥ 主展示，与 ProductCard 同口径）/
+   销量（offer_pool 自有采集真实值，没有就不显示）+ 详情 / 算到手价双按钮。
+   口径变更报备：V106「种草位不抛价格」被本设计包覆盖（罗总已审设计稿并拍板施工），价格显示与
+   答卡主推大卡同一口径（¥ 出厂价起，不折算误导）；算到手价接力 /calculator?price= 试算。
+   详情仍走右侧抽屉（不离开会话），onOpen 由 BuyerChat 注入。 */
 function ProductStrip({
   products,
   manualQuote,
@@ -560,18 +623,13 @@ function ProductStrip({
   const { t, lang } = useT();
   return (
     <div data-testid="product-strip">
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--sb-ink-40)]">
-          {t("chat.stripTitle")}
-        </p>
-        <p className="text-[10px] text-[var(--sb-ink-40)]">{t("chat.stripCount", { n: products.length })}</p>
-      </div>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {products.map((p) => {
+          const price = p.promotionPrice ?? p.price;
           return (
             <div
               key={p.offerId}
-              className="group overflow-hidden rounded-xl border border-[var(--sb-line)] bg-white transition-shadow hover:shadow-[0_2px_8px_rgba(11,11,11,0.06)]"
+              className="group flex flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white transition-shadow hover:shadow-[0_2px_8px_rgba(11,11,11,0.06)]"
             >
               <button type="button" onClick={() => onOpen(p.offerId)} className="block w-full text-left">
                 {p.image ? (
@@ -589,30 +647,49 @@ function ProductStrip({
                   <div className="aspect-square w-full bg-[var(--sb-paper)]" />
                 )}
               </button>
-              <div className="p-2.5">
+              <div className="flex flex-1 flex-col p-3">
                 <button type="button" onClick={() => onOpen(p.offerId)} className="block w-full text-left">
-                  <p className="line-clamp-2 min-h-[2.6em] text-xs leading-snug font-medium [@media(hover:hover)]:group-hover:text-[var(--sb-brand)]">
+                  <p className="line-clamp-1 text-sm font-medium leading-snug text-[#1B2337] [@media(hover:hover)]:group-hover:text-[#2F7DED]">
                     {p.title}
                   </p>
                 </button>
-                <div className="mt-1.5 flex items-center justify-between gap-1">
-                  <span className="text-[10px] text-[var(--sb-ink-40)]">
+                <div className="mt-1.5 flex items-baseline gap-2">
+                  {price > 0 && (
+                    <span className="text-base font-bold tracking-tight text-[#1B2337]">
+                      {t("chat.exwFrom", { n: price })}
+                    </span>
+                  )}
+                  <span className="ml-auto text-[11px] text-[#8693AB]">
                     {p.sales > 0 ? t("chat.sold", { n: fmtSales(p.sales, lang) }) : t("chat.onSale")}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => onOpen(p.offerId)}
-                    className="text-[10px] font-semibold text-[var(--sb-brand)] underline-offset-2 hover:underline"
-                  >
-                    {t("chat.details")}
-                  </button>
                 </div>
                 {manualQuote && (
                   // 建材工业桶：不抛价格≠不留核价方式说明——人工核价 48h 是服务承诺不是价格
-                  <p className="mt-1 border-t border-dashed border-[var(--sb-line)] pt-1 text-[10px] leading-snug text-[var(--sb-ink-40)]">
+                  <p className="mt-1 text-[10px] leading-snug text-[#8693AB]">
                     {t("chat.manualQuoteLine")}
                   </p>
                 )}
+                <div className="mt-auto grid grid-cols-2 gap-2 pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpen(p.offerId)}
+                    className="rounded-lg border border-[#E2E8F0] py-1.5 text-[13px] font-medium text-[#1B2337] transition-colors hover:border-[#C1D8FA] hover:text-[#2F7DED]"
+                  >
+                    {t("chat.details")}
+                  </button>
+                  {price > 0 ? (
+                    <Link
+                      to={`/calculator?price=${price}`}
+                      className="rounded-lg border border-[#C1D8FA] py-1.5 text-center text-[13px] font-medium text-[#2F7DED] transition-colors hover:bg-[#EBF2FE]"
+                    >
+                      {t("chat.calcLink")}
+                    </Link>
+                  ) : (
+                    <span className="rounded-lg border border-[#E2E8F0] py-1.5 text-center text-[13px] text-[#8693AB]">
+                      {t("chat.calcLink")}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           );
@@ -622,33 +699,55 @@ function ProductStrip({
   );
 }
 
-/* V117 结果区 tab 容器（设计稿三 tab 蓝本，先落两个活 tab）：
-   AI优选=商品墙 / 严选工厂库=工厂卡组。每个回合各自独立 tab 状态。 */
+/* V120 设计包④⑤：结果区三胶囊分段控制器——「严选工厂库 / 全球热销 / AI优选」。
+   胶囊规格：选中=渐变 #6CA7FE~#317FEE + 投影 rgba(90,155,249,0.3) + 16px Bold 白；
+   默认=白底 + 1px #E2E8F0 + 16px #1B2337。全球热销一期置灰（等数据接入排产，罗总拍板）——
+   置灰可见但不可点，title 亮「即将上线」，不摆假死按钮。默认选中=AI优选（延续 V117 行为口径）。
+   每个回合各自独立 tab 状态。 */
 function ResultTabs({ offers, factories }: { offers: React.ReactNode; factories: React.ReactNode }) {
   const { t } = useT();
-  const [tab, setTab] = useState<"offers" | "factories">("offers");
-  const btn = (active: boolean) =>
-    `rounded-full border px-4 py-1.5 text-[13px] font-semibold transition-all duration-150 ${
-      active
-        ? "border-[#2F7DED] bg-[#2F7DED] text-white"
-        : "border-[#C1D8FA] bg-white text-[#2F7DED] hover:bg-[#eef4fb] active:scale-95"
-    }`;
+  const [tab, setTab] = useState<"factories" | "offers">("offers");
+  const pill = (active: boolean) =>
+    active
+      ? "rounded-full bg-gradient-to-r from-[#6CA7FE] to-[#317FEE] px-5 py-2 text-base font-bold text-white shadow-[0_4px_4px_rgba(90,155,249,0.3)] transition-all duration-150"
+      : "rounded-full border border-[#E2E8F0] bg-white px-5 py-2 text-base text-[#1B2337] transition-all duration-150 hover:border-[#C1D8FA] active:scale-95";
   return (
     <div data-testid="result-tabs">
-      <div className="mb-3 flex gap-2" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === "offers"} onClick={() => setTab("offers")} className={btn(tab === "offers")}>
-          {t("chat.tabOffers")}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "factories"} onClick={() => setTab("factories")} className={btn(tab === "factories")}>
+      <div className="mb-4 flex flex-wrap items-center gap-2.5" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === "factories"} onClick={() => setTab("factories")} className={pill(tab === "factories")}>
           {t("home.chipFactories")}
         </button>
+        {/* 全球热销：一期置灰占位（罗总拍板），数据接入排产后点亮 */}
+        <button
+          type="button"
+          role="tab"
+          aria-disabled="true"
+          disabled
+          title={t("chat.tabHotSoon")}
+          className="flex cursor-not-allowed items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F5F7FA] px-5 py-2 text-base text-[#8693AB]"
+        >
+          <img src={iconHot} alt="" className="h-4 w-4 opacity-40 grayscale" />
+          {t("home.chipHot")}
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "offers"} onClick={() => setTab("offers")} className={pill(tab === "offers")}>
+          {t("chat.tabOffers")}
+        </button>
+      </div>
+      {/* 区块标题带 icon（设计稿：严选工厂库=库徽章 / AI优选=AI 徽章） */}
+      <div className="mb-3 flex items-center gap-2">
+        <img src={tab === "factories" ? iconFactoriesLib : iconAiPick} alt="" className="h-6 w-6" />
+        <h3 className="text-lg font-bold text-[#1B2337]">{tab === "factories" ? t("home.chipFactories") : t("chat.tabOffers")}</h3>
       </div>
       <div role="tabpanel">{tab === "offers" ? offers : factories}</div>
     </div>
   );
 }
 
-/* 工厂卡（V111 收敛版）：primary=主推大卡（「主推」徽章+推荐理由 chips），备选/逃生口复用同款 */
+/* V120 设计包（包④参考图 3.3b/3.3c）：严选工厂库大卡重排——
+   标题行（厂名+tier 徽章 icon+锁 hint）→ 在册在售商品三横卡（topOffers，linkedOffer 优先置顶）→
+   属性行 icon 化（所在地区/诚信年限/厂房面积/询盘回复率，有才显示绝不凑数）→
+   「SourcBuy 推荐理由」浅蓝条。功能元素全保留：primary 主推 chips、bucketNote、
+   证据 details、底部链接行。备选/逃生口复用同款。 */
 function FactoryCardItem({
   f,
   primary,
@@ -658,13 +757,26 @@ function FactoryCardItem({
   primary?: boolean;
   topPick?: TopPickData | null;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  // 横卡数据：linkedOffer（以货带厂=这款货就在这家，最硬证据）优先置顶；topOffers（在册在售 top3）补足；
+  // 都没有时回落 productImages 实拍图条。MOQ 池里没有就不显示（不编数据）。
+  const miniOffers: { offerId: string; title: string; image: string | null; price: number | null; sales: number }[] = [];
+  if (f.linkedOffer) miniOffers.push({ offerId: f.linkedOffer.offerId, title: f.linkedOffer.title, image: null, price: f.linkedOffer.price, sales: f.linkedOffer.sales });
+  for (const o of f.topOffers ?? []) {
+    if (miniOffers.length >= 3) break;
+    if (!miniOffers.some((x) => x.offerId === o.offerId)) miniOffers.push(o);
+  }
+  const attrs: { icon: string; label: string; value: string }[] = [];
+  if (f.location) attrs.push({ icon: iconLocation, label: t("chat.attrLocation"), value: f.location });
+  if (f.years) attrs.push({ icon: iconTime, label: t("chat.attrYears"), value: `${f.years} ${t("chat.yearUnit")}` });
+  if (f.areaSqm) attrs.push({ icon: iconFactoryAttr, label: t("chat.attrArea"), value: `${f.areaSqm.toLocaleString()} ㎡` });
+  if (f.replyRate) attrs.push({ icon: iconReplyRate, label: t("chat.attrReply"), value: `${f.replyRate}%` });
   return (
     <div
       className={
         primary
           ? "rounded-xl border-2 border-[var(--sb-brand)] bg-white p-4 transition-shadow hover:shadow-[0_2px_8px_rgba(11,11,11,0.06)]"
-          : "rounded-xl border border-[var(--sb-line)] bg-white p-4 transition-shadow hover:shadow-[0_2px_8px_rgba(11,11,11,0.06)]"
+          : "rounded-xl border border-[#E2E8F0] bg-white p-4 transition-shadow hover:shadow-[0_2px_8px_rgba(11,11,11,0.06)]"
       }
     >
       {primary && (
@@ -688,153 +800,167 @@ function FactoryCardItem({
           ) : null}
         </div>
       )}
-                      {f.productImages && f.productImages.length > 0 && (
-                        <div className="mb-3 flex gap-1.5">
-                          {f.productImages.map((src, j) => (
-                            <img
-                              key={j}
-                              src={src}
-                              alt=""
-                              loading="lazy"
-                              referrerPolicy="no-referrer"
-                              onError={(e) => {
-                                e.currentTarget.style.display = "none";
-                              }}
-                              className="h-16 w-16 rounded-lg border border-[var(--sb-line)] object-cover"
-                            />
-                          ))}
-                        </div>
-                      )}
-                      <div className="flex items-start justify-between gap-2">
-                        <Link
-                          to={`/factories/${f.id}`}
-                          className="line-clamp-1 text-sm font-semibold hover:text-[var(--sb-brand)]"
-                        >
-                          {/* 未解锁代号按界面语言显示（后端 mask 固定中文模板，外语界面这里换 i18n 版） */}
-                          {(f as any).masked ? t("chat.maskedName", { n: String(f.id).padStart(4, "0") }) : f.name}
-                        </Link>
-                        {/* 裸分不外露（v101 口径合规）：改亮档位徽章 */}
-                        {f.tier && (
-                          <span className="shrink-0 rounded bg-[var(--sb-brand-soft)] px-1.5 py-0.5 text-xs font-semibold text-[var(--sb-brand)]">
-                            {t(`home.tierName.${f.tier}`)}
-                          </span>
-                        )}
-                      </div>
-                      {(f as any).masked && (
-                        <p className="mt-1 flex items-center gap-1 text-[10px] text-[var(--sb-ink-40)]">
-                          <svg className="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                          {t("chat.maskedHint")}
-                        </p>
-                      )}
-                      <p className="mt-1 text-xs text-[var(--sb-ink-40)]">
-                        {[f.tier ? t(`home.tierName.${f.tier}`) : null, f.location, f.years ? `${f.years}${t("chat.yearsSuffix")}` : null]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                      {f.matchBasis === "productLinked" && f.linkedOffer ? (
-                        /* 有这款在售货：标题直达商品页（罗总 11-12 反馈：推荐厂没产品链接，买家看不到货下不了单） */
-                        <Link
-                          to={`/products/${f.linkedOffer.offerId}`}
-                          className="mt-1.5 line-clamp-2 block text-xs leading-relaxed text-[var(--sb-ink-60)] underline-offset-4 hover:text-[var(--sb-brand)] hover:underline"
-                        >
-                          {t("chat.sellingItem", { title: f.linkedOffer.title.slice(0, 30) })}
-                        </Link>
-                      ) : (
-                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--sb-ink-60)]">
-                          {f.reason === "严选库在册 · 有这款在售货" ? t("chat.shopVettedShort") || f.reason : f.reason}
-                        </p>
-                      )}
-                      {f.tags && f.tags.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          {f.tags.slice(0, 4).map((tg) => (
-                            <span
-                              key={tg}
-                              className="rounded-full border border-[var(--sb-line)] px-2 py-0.5 text-[10px] text-[var(--sb-ink-60)]"
-                            >
-                              {tg}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      {f.categoryRank && (
-                        <p className="mt-2 text-xs font-semibold text-[var(--sb-brand)]">
-                          {t("chat.rankLine", { cat: f.categoryRank.category, rank: f.categoryRank.rank, total: f.categoryRank.total })}
-                        </p>
-                      )}
-                      {f.matchBasis === "productLinked" && f.linkedOffer && (
-                        <Link
-                          to={`/products/${f.linkedOffer.offerId}`}
-                          className="mt-2 block rounded-md bg-[#fdf6e3] px-2 py-1.5 text-xs font-medium leading-relaxed text-[#92610a] ring-1 ring-[#e9d5a1] transition-shadow hover:shadow-[0_2px_6px_rgba(146,97,10,0.18)]"
-                        >
-                          {f.linkedOffer.sales > 0
-                            ? t("chat.goldBadge", { price: f.linkedOffer.price, sales: f.linkedOffer.sales.toLocaleString() })
-                            : t("chat.goldBadgeArchive", { price: f.linkedOffer.price })}
-                          <span aria-hidden="true" className="ml-1">→</span>
-                        </Link>
-                      )}
-                      {f.matchBasis === "bucket" && (
-                        <p className="mt-2 text-xs font-medium text-[#b45309]">
-                          {t("chat.bucketNote")}
-                        </p>
-                      )}
-                      {f.evidence.length > 0 && (
-                        <details className="mt-2.5 text-xs">
-                          <summary className="cursor-pointer select-none font-medium text-[var(--sb-brand)] underline-offset-4 hover:underline">
-                            {t("chat.whyRecommend", { n: f.evidence.length })}
-                          </summary>
-                          <ul className="mt-2 list-disc space-y-1 pl-4 leading-relaxed text-[var(--sb-ink-60)]">
-                            {f.evidence.map((e, j) => (
-                              <li key={j}>{e}</li>
-                            ))}
-                          </ul>
-                          {f.subScores && (
-                            <div className="mt-2.5 space-y-1">
-                              {SCORING_FORMULA.dimensions.map((d) => {
-                                const v = f.subScores?.[d.key];
-                                if (v == null) return null;
-                                return (
-                                  <div key={d.key} className="flex items-center gap-1.5">
-                                    <span className="w-14 shrink-0 text-[10px] text-[var(--sb-ink-40)]">
-                                      {t(`chat.scoreDim.${d.key}`)}
-                                    </span>
-                                    <div className="h-1.5 flex-1 rounded-full bg-[var(--sb-paper)]">
-                                      <div
-                                        className="h-1.5 rounded-full bg-[var(--sb-brand)]/70"
-                                        style={{ width: `${Math.min(100, v)}%` }}
-                                      />
-                                    </div>
-                                    <span className="w-7 shrink-0 text-right text-[10px] text-[var(--sb-ink-40)]">
-                                      {v}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </details>
-                      )}
-                      <div className="mt-3 flex items-center gap-3 border-t border-[var(--sb-line)] pt-2.5">
-                        {f.matchBasis === "productLinked" && f.linkedOffer && (
-                          <Link
-                            to={`/products/${f.linkedOffer.offerId}`}
-                            className="text-xs font-semibold text-[var(--sb-brand)] underline-offset-4 hover:underline"
-                          >
-                            {t("chat.viewProduct")}
-                          </Link>
-                        )}
-                        <Link
-                          to={`/factories/${f.id}`}
-                          className="text-xs font-medium text-[var(--sb-ink-60)] underline-offset-4 hover:text-[var(--sb-brand)] hover:underline"
-                        >
-                          {t("chat.factoryProfile")}
-                        </Link>
-                        <Link
-                          to="/calculator"
-                          className="text-xs font-semibold text-[var(--sb-brand)] underline-offset-4 hover:underline"
-                        >
-                          {t("chat.calcLink")}
-                        </Link>
-                      </div>
+      {/* 标题行：厂名 + tier 徽章（带 icon，工厂库页同款）+ 未解锁锁 hint */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Link
+          to={`/factories/${f.id}`}
+          className="text-base font-bold text-[#1B2337] transition-colors hover:text-[#2F7DED]"
+        >
+          {/* 未解锁代号按界面语言显示（后端 mask 固定中文模板，外语界面这里换 i18n 版） */}
+          {(f as any).masked ? t("chat.maskedName", { n: String(f.id).padStart(4, "0") }) : f.name}
+        </Link>
+        {/* 裸分不外露（v101 口径合规）：亮档位徽章 */}
+        {f.tier && (
+          <span className="flex shrink-0 items-center gap-1 rounded bg-[var(--sb-brand-soft)] px-1.5 py-0.5 text-xs font-semibold text-[var(--sb-brand)]">
+            {TIER_ICON[f.tier] && <img src={TIER_ICON[f.tier]} alt="" className="h-3.5 w-3.5" />}
+            {t(`home.tierName.${f.tier}`)}
+          </span>
+        )}
+        {(f as any).masked && (
+          <span className="flex items-center gap-1 text-[11px] text-[#8693AB]">
+            <img src={iconLock} alt="" className="h-3.5 w-3.5" />
+            {t("chat.unlockFull")}
+          </span>
+        )}
+      </div>
+
+      {/* 在册在售商品横卡（设计稿三横卡）：图/标题/出厂价起/已售；链接直达商品页 */}
+      {miniOffers.length > 0 ? (
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {miniOffers.map((o) => (
+            <Link
+              key={o.offerId}
+              to={`/products/${o.offerId}`}
+              className="flex gap-2.5 rounded-lg border border-[#EEF2F7] bg-[#FAFBFD] p-2.5 transition-colors hover:border-[#C1D8FA]"
+            >
+              {o.image ? (
+                <img
+                  src={o.image}
+                  alt=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  className="h-14 w-14 shrink-0 rounded-md border border-[#EEF2F7] object-cover"
+                />
+              ) : null}
+              <span className="min-w-0">
+                <span className="line-clamp-1 block text-xs leading-snug text-[#33475f]">{o.title}</span>
+                {o.price != null && o.price > 0 && (
+                  <span className="mt-1 block text-sm font-bold text-[#1B2337]">{t("chat.exwFrom", { n: o.price })}</span>
+                )}
+                {o.sales > 0 && (
+                  <span className="mt-0.5 block text-[10px] text-[#8693AB]">{t("chat.sold", { n: fmtSales(o.sales, lang) })}</span>
+                )}
+              </span>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        f.productImages && f.productImages.length > 0 && (
+          <div className="mt-3 flex gap-1.5">
+            {f.productImages.map((src, j) => (
+              <img
+                key={j}
+                src={src}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                onError={(e) => { e.currentTarget.style.display = "none"; }}
+                className="h-16 w-16 rounded-lg border border-[var(--sb-line)] object-cover"
+              />
+            ))}
+          </div>
+        )
+      )}
+
+      {/* 属性行（设计稿：四属性 icon 化横排，有才显示绝不凑数） */}
+      {attrs.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5">
+          {attrs.map((a) => (
+            <span key={a.label} className="flex items-center gap-1.5 text-xs text-[#33475f]">
+              <img src={a.icon} alt="" className="h-4 w-4 shrink-0" />
+              <span className="text-[#8693AB]">{a.label}：</span>
+              {a.value}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* 「SourcBuy 推荐理由」浅蓝条（设计稿）：reason 由结构化字段生成，出口已过品牌清洗 */}
+      {f.reason && (
+        <p className="mt-3 rounded-lg bg-[#EBF2FE] px-3 py-2.5 text-xs leading-relaxed text-[#33475f]">
+          <span className="font-semibold text-[#2F7DED]">{t("chat.reasonTitle")}：</span>
+          {f.reason === "严选库在册 · 有这款在售货" ? t("chat.shopVettedShort") || f.reason : f.reason}
+        </p>
+      )}
+      {f.categoryRank && (
+        <p className="mt-2 text-xs font-semibold text-[var(--sb-brand)]">
+          {t("chat.rankLine", { cat: f.categoryRank.category, rank: f.categoryRank.rank, total: f.categoryRank.total })}
+        </p>
+      )}
+      {f.matchBasis === "bucket" && (
+        <p className="mt-2 text-xs font-medium text-[#b45309]">
+          {t("chat.bucketNote")}
+        </p>
+      )}
+      {f.evidence.length > 0 && (
+        <details className="mt-2.5 text-xs">
+          <summary className="cursor-pointer select-none font-medium text-[var(--sb-brand)] underline-offset-4 hover:underline">
+            {t("chat.whyRecommend", { n: f.evidence.length })}
+          </summary>
+          <ul className="mt-2 list-disc space-y-1 pl-4 leading-relaxed text-[var(--sb-ink-60)]">
+            {f.evidence.map((e, j) => (
+              <li key={j}>{e}</li>
+            ))}
+          </ul>
+          {f.subScores && (
+            <div className="mt-2.5 space-y-1">
+              {SCORING_FORMULA.dimensions.map((d) => {
+                const v = f.subScores?.[d.key];
+                if (v == null) return null;
+                return (
+                  <div key={d.key} className="flex items-center gap-1.5">
+                    <span className="w-14 shrink-0 text-[10px] text-[var(--sb-ink-40)]">
+                      {t(`chat.scoreDim.${d.key}`)}
+                    </span>
+                    <div className="h-1.5 flex-1 rounded-full bg-[var(--sb-paper)]">
+                      <div
+                        className="h-1.5 rounded-full bg-[var(--sb-brand)]/70"
+                        style={{ width: `${Math.min(100, v)}%` }}
+                      />
+                    </div>
+                    <span className="w-7 shrink-0 text-right text-[10px] text-[var(--sb-ink-40)]">
+                      {v}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </details>
+      )}
+      <div className="mt-3 flex items-center gap-3 border-t border-[var(--sb-line)] pt-2.5">
+        {f.matchBasis === "productLinked" && f.linkedOffer && (
+          <Link
+            to={`/products/${f.linkedOffer.offerId}`}
+            className="text-xs font-semibold text-[var(--sb-brand)] underline-offset-4 hover:underline"
+          >
+            {t("chat.viewProduct")}
+          </Link>
+        )}
+        <Link
+          to={`/factories/${f.id}`}
+          className="text-xs font-medium text-[var(--sb-ink-60)] underline-offset-4 hover:text-[var(--sb-brand)] hover:underline"
+        >
+          {t("chat.factoryProfile")}
+        </Link>
+        <Link
+          to="/calculator"
+          className="text-xs font-semibold text-[var(--sb-brand)] underline-offset-4 hover:underline"
+        >
+          {t("chat.calcLink")}
+        </Link>
+      </div>
     </div>
   );
 }
@@ -1070,6 +1196,7 @@ export default function BuyerChat() {
     },
   ]);
   const [input, setInput] = useState("");
+  const [inputFocused, setInputFocused] = useState(false); // V120 设计包⑥：聚焦渐变描边驱动
   const [pendingImage, setPendingImage] = useState<string | null>(null); // 待发送商品图（压缩后的 data URL）
   const [pendingFile, setPendingFile] = useState<string | null>(null); // 待发送图纸/文档文件名（内容不入库不进模型，走 48h 人工核价通道）
   const [imgError, setImgError] = useState<string | null>(null); // 图片问题必须显式可见，绝不静默
@@ -1087,6 +1214,9 @@ export default function BuyerChat() {
   // V106 图1：loading 分流——发消息时并行预判（零 LLM 纯词库，~10ms）；
   // 预判未回时默认轻量动画（寒暄占多数时不会闪一下四步卡），命中寻源再升级
   const [pendingKind, setPendingKind] = useState<"sourcing" | "light">("light");
+  // V120：六步过程卡完成态要写进答卡 turn——onSuccess 时读 ref 现值（classify 异步升级也能捕到）
+  const pendingKindRef = useRef<"sourcing" | "light">("light");
+  const setKind = (k: "sourcing" | "light") => { pendingKindRef.current = k; setPendingKind(k); };
   // V106 图2（罗总拍板）：活跃探源单吸顶单卡——会话内同一时刻最多一张钉在对话流顶部，不被新消息顶走；
   // 完结（delivered/failed）后归档回各自回合内嵌。24h 去重复用旧单时吸顶卡自动指向旧单，不重复挂。
   const latestSrId = useMemo(() => {
@@ -1216,14 +1346,22 @@ export default function BuyerChat() {
   }
 
   // 首页"上传图纸/照片"入口接力：sessionStorage 一次性载荷（图片=压缩 dataURL，图纸=仅文件名）
+  // V120 竞态修复：payload 同步落 ref——同轮 prefill 自动发送时 React state 尚未生效，
+  // 只读 state 会把首页传过来的图静默丢掉（罗总实测路径：首页传图+文案→提交）
+  const attachRelayRef = useRef<{ image?: string; file?: string } | null>(null);
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem("sb.attach");
       if (!raw) return;
       sessionStorage.removeItem("sb.attach");
       const a = JSON.parse(raw);
-      if (a?.kind === "image" && typeof a.data === "string") setPendingImage(a.data);
-      else if (a?.kind === "doc" && typeof a.name === "string") setPendingFile(a.name);
+      if (a?.kind === "image" && typeof a.data === "string") {
+        attachRelayRef.current = { image: a.data };
+        setPendingImage(a.data);
+      } else if (a?.kind === "doc" && typeof a.name === "string") {
+        attachRelayRef.current = { file: a.name };
+        setPendingFile(a.name);
+      }
     } catch { /* 载荷损坏直接忽略，绝不阻塞对话页 */ }
   }, []);
 
@@ -1242,19 +1380,23 @@ export default function BuyerChat() {
   }, [turns, chat.isPending]);
 
   function send(text: string, radarId?: number, historyOverride?: { role: "user" | "assistant"; content: string }[], forceTid?: number) {
-    const fileMarker = pendingFile ? (lang !== "zh" ? `[Drawing attached: ${pendingFile}]` : `[图纸附件：${pendingFile}]`) : "";
-    const base = text.trim() || (pendingImage ? t("chat.defaultImageMsg") : pendingFile ? t("chat.defaultDocMsg") : "");
+    // 接力载荷优先补位（state 竞态兜底），取出即清，绝不重复使用
+    const relay = attachRelayRef.current;
+    attachRelayRef.current = null;
+    const effFile = pendingFile ?? relay?.file ?? null;
+    const fileMarker = effFile ? (lang !== "zh" ? `[Drawing attached: ${effFile}]` : `[图纸附件：${effFile}]`) : "";
+    const base = text.trim() || (pendingImage || relay?.image ? t("chat.defaultImageMsg") : effFile ? t("chat.defaultDocMsg") : "");
     const msg = fileMarker ? `${base ? base + " " : ""}${fileMarker}` : base;
     if (!msg || chat.isPending) return;
-    const img = pendingImage;
+    const img = pendingImage ?? relay?.image ?? null;
     // V106 图1：附件/雷达直达必是寻源（跳过预判直接四步卡）；纯文字并行预判分流
-    const sureSourcing = !!(img || pendingFile || radarId);
-    setPendingKind(sureSourcing ? "sourcing" : "light");
+    const sureSourcing = !!(img || effFile || radarId);
+    setKind(sureSourcing ? "sourcing" : "light");
     if (!sureSourcing) {
       // query 用 utils 命令式触发：结果只进本地 state，不占 React Query 缓存位
       utils.ai.classify
         .fetch({ message: msg })
-        .then((r) => setPendingKind(r.kind === "sourcing" ? "sourcing" : "light"))
+        .then((r) => setKind(r.kind === "sourcing" ? "sourcing" : "light"))
         .catch(() => { /* 预判失败维持轻量动画，答案照常——loading 只是皮肤 */ });
     }
     // V112.1：historyOverride=详情页 CTA 跳入时先恢复的既有会话历史（state 异步来不及，直接显式传）
@@ -1304,6 +1446,8 @@ export default function BuyerChat() {
               echoChips: (res as any).echoChips ?? null, // CO-005-1 路径 A 答卡顶 chips
               manualQuote: !!(res as any).manualQuote,
               sourcingRequestId: (res as any).sourcingRequestId ?? null,
+              // V120：寻源类回合挂完成态六步卡（关键词=本轮买家消息，去掉补充标记前缀）
+              processKw: pendingKindRef.current === "sourcing" ? msg.replace(/^\[(?:补充|跳过补充)\]\s*/, "").slice(0, 60) : undefined,
             },
           ]);
         },
@@ -1419,10 +1563,26 @@ export default function BuyerChat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // V120 设计包「全局导航与 AI 对话」：侧边栏「新采购需求」在对话页点击=开新会话（新商品新建会话）。
+  // 独立 effect 监听参数值变化——首挂 effect 只跑一次，拦不住页面内的再次点击。
+  const newReq = params.get("new");
+  useEffect(() => {
+    if (!newReq) return;
+    setParams({}, { replace: true });
+    newChat();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newReq]);
+
   return (
-    <div className="mx-auto flex h-[calc(100dvh-12rem)] max-w-3xl flex-col">
-      {/* M3a 会话工具条：历史回放 + 新对话 */}
-      <div className="mb-2 flex items-center justify-between">
+    <div
+      className="w-full bg-cover bg-top"
+      style={{ backgroundImage: `url(${chatGradientBg})` }}
+    >
+    {/* V120 设计包③：对话区取消大卡片、内容直接铺在渐变主区，宽度控制 1200px；
+        lg 下侧边栏壳无顶栏，对话区占满视口高 */}
+    <div className="mx-auto flex h-[calc(100dvh-12rem)] w-full max-w-[1200px] flex-col px-4 py-4 lg:h-dvh lg:py-6">
+      {/* M3a 会话工具条：历史回放 + 新对话（V120：桌面端由侧边栏「最近」承担，本工具条仅移动端可见） */}
+      <div className="mb-2 flex items-center justify-between lg:hidden">
         <button
           onClick={() => setShowHistory((v) => !v)}
           className="text-xs font-medium text-[var(--sb-ink-60)] underline-offset-4 hover:text-[var(--sb-brand)] hover:underline"
@@ -1437,7 +1597,7 @@ export default function BuyerChat() {
         </button>
       </div>
       {showHistory && (
-        <div className="mb-2 max-h-56 overflow-y-auto rounded-xl border border-[var(--sb-line)] bg-white p-2">
+        <div className="mb-2 max-h-56 overflow-y-auto rounded-xl border border-[var(--sb-line)] bg-white p-2 lg:hidden">
           {!me ? (
             <p className="px-2 py-3 text-center text-xs text-[var(--sb-ink-40)]">
               <Link to="/login?next=%2Fbuyer" className="font-medium text-[var(--sb-brand)] underline-offset-4 hover:underline">{t("nav.signIn")}</Link>
@@ -1463,22 +1623,23 @@ export default function BuyerChat() {
           )}
         </div>
       )}
-      {/* 对话区 */}
-      <div ref={scrollRef} className="sb-scroll flex-1 space-y-6 overflow-y-auto rounded-[20px] border border-[var(--sb-line)] bg-white p-4 md:p-7">
+      {/* 对话区（V120 设计包③：取消大卡片，内容直接铺在渐变主区） */}
+      <div ref={scrollRef} className="sb-scroll flex-1 space-y-6 overflow-y-auto px-1 py-2 md:px-2">
         {/* V106 图2：活跃探源卡吸顶——对话滚动时钉在顶部，实时状态始终可见 */}
         {srPinned && latestSrId != null && (
-          <div className="sticky top-0 z-10 -mx-4 -mt-4 bg-white/95 px-4 pt-4 pb-1 backdrop-blur-sm md:-mx-7 md:-mt-7 md:px-7 md:pt-7">
+          <div className="sticky top-0 z-10 -mx-1 -mt-2 bg-gradient-to-b from-[#eef4fc] via-[#eef4fc]/95 to-transparent px-1 pt-2 pb-1 md:-mx-2 md:px-2">
             <SourcingProgressCard requestId={latestSrId} liveOfferCount={srLiveOfferCount} />
           </div>
         )}
         {turns.map((turn, i) =>
           turn.role === "user" ? (
             <div key={i} className="flex justify-end">
-              <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[var(--sb-brand)] px-4 py-2.5 text-sm leading-relaxed text-[#eef4f5]">
+              {/* V120 设计包④：带图消息=蓝色悬浮气泡卡（#2F7DED），图 60×60 在上、图下文案 16px 白 */}
+              <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#2F7DED] px-4 py-2.5 text-sm leading-relaxed text-white shadow-[0_6px_18px_-8px_rgba(47,125,237,0.5)]">
                 {turn.imageUrl && (
-                  <img src={turn.imageUrl} alt={t("chat.imageAlt")} className="mb-2 max-h-44 rounded-lg border border-white/20 object-cover" />
+                  <img src={turn.imageUrl} alt={t("chat.imageAlt")} className="mb-2 h-[60px] w-[60px] rounded-lg border border-white/20 object-cover" />
                 )}
-                {turn.content.replace(/^\[(?:补充|跳过补充)\]\s*/, "")}
+                <span className={turn.imageUrl ? "text-base" : ""}>{turn.content.replace(/^\[(?:补充|跳过补充)\]\s*/, "")}</span>
               </div>
             </div>
           ) : (
@@ -1527,6 +1688,9 @@ export default function BuyerChat() {
                 </div>
               ) : null}
 
+              {/* V120 设计包⑤完成态：寻源回合答卡顶「已完成…搜索分析」六步折叠卡（仅实时回合） */}
+              {turn.processKw && <ProcessDoneCard kw={turn.processKw} />}
+
               {/* 「我理解的需求」来源行：AI 推断的字段亮明身份（不编数据铁律的界面化） */}
               {turn.intentSources && <IntentEcho sources={turn.intentSources} intent={turn.echoIntent} />}
 
@@ -1552,10 +1716,7 @@ export default function BuyerChat() {
                 />
               )}
 
-              {/* 商品卡：产品优先，到手价入口 */}
-              {turn.product && (
-                <ProductCard product={turn.product} quantity={turn.quantity} manualQuote={turn.manualQuote} onOpen={setDrawerOfferId} />
-              )}
+              {/* 商品主推大卡：V120 起收进 AI优选 tab 内（见下方 offersBody），此处不再直出 */}
 
               {/* V117 结果区 tab 化（设计稿蓝本吸收）：商品墙（AI优选）与工厂卡（严选工厂库）收并列 tab，
                   买家按关注点切换，答卡主线不被长列表稀释。「全球热销」tab 等独立页上线再挂（不摆死 tab）。
@@ -1569,21 +1730,18 @@ export default function BuyerChat() {
                   const alternates = restAll.slice(0, 2);
                   const escaped = restAll.slice(2);
                   return (
+                    /* V120 设计稿：严选工厂库 tab 内大卡全宽竖排（主推第一张带徽章），超出 3 家折叠 */
                     <div className="space-y-3">
                       <FactoryCardItem f={primary} primary topPick={turn.topPick} />
-                      {alternates.length > 0 && (
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          {alternates.map((f) => (
-                            <FactoryCardItem key={f.id} f={f} />
-                          ))}
-                        </div>
-                      )}
+                      {alternates.map((f) => (
+                        <FactoryCardItem key={f.id} f={f} />
+                      ))}
                       {escaped.length > 0 && (
                         <details className="rounded-xl border border-[var(--sb-line)] bg-white px-4 py-3">
                           <summary className="cursor-pointer select-none text-xs font-semibold text-[var(--sb-brand)] underline-offset-4 hover:underline">
                             {t("chat.reshowAll", { n: escaped.length })}
                           </summary>
-                          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                          <div className="mt-3 space-y-3">
                             {escaped.map((f) => (
                               <FactoryCardItem key={f.id} f={f} />
                             ))}
@@ -1594,17 +1752,29 @@ export default function BuyerChat() {
                   );
                 })() : null;
 
-                if (hasProducts && hasFactories) {
+                // V120：AI优选=主推大卡（罗总拍板保留 CO-001 结构）+ 平铺商品墙；两者都在 tab 内
+                const offersBody = (hasProducts || turn.product) ? (
+                  <div className="space-y-3">
+                    {turn.product && (
+                      <ProductCard product={turn.product} quantity={turn.quantity} manualQuote={turn.manualQuote} onOpen={setDrawerOfferId} />
+                    )}
+                    {hasProducts && (
+                      <ProductStrip products={turn.products!} quantity={turn.quantity} manualQuote={turn.manualQuote} onOpen={setDrawerOfferId} />
+                    )}
+                  </div>
+                ) : null;
+
+                if ((hasProducts || turn.product) && hasFactories) {
                   return (
                     <ResultTabs
-                      offers={<ProductStrip products={turn.products!} quantity={turn.quantity} manualQuote={turn.manualQuote} onOpen={setDrawerOfferId} />}
+                      offers={offersBody}
                       factories={factoryBody!}
                     />
                   );
                 }
                 return (
                   <>
-                    {hasProducts && <ProductStrip products={turn.products!} quantity={turn.quantity} manualQuote={turn.manualQuote} onOpen={setDrawerOfferId} />}
+                    {offersBody}
                     {factoryBody}
                   </>
                 );
@@ -1652,37 +1822,7 @@ export default function BuyerChat() {
             <PickerBlockedHint />
           </div>
         )}
-        {pendingImage && (
-          <div className="mb-2 flex items-center gap-2 rounded-xl border border-[var(--sb-line)] bg-white px-2.5 py-2">
-            <img src={pendingImage} alt={t("chat.imageAlt")} className="h-10 w-10 rounded-lg border border-[var(--sb-line)] object-cover" />
-            <span className="text-xs text-[var(--sb-ink-60)]">{t("chat.imageReady")}</span>
-            <button
-              type="button"
-              onClick={() => setPendingImage(null)}
-              className="ml-auto shrink-0 rounded-md px-2 py-1 text-xs text-[var(--sb-ink-40)] hover:text-[var(--sb-ink)]"
-            >
-              {t("chat.remove")}
-            </button>
-          </div>
-        )}
-        {pendingFile && (
-          <div className="mb-2 flex items-center gap-2 rounded-xl border border-[var(--sb-line)] bg-white px-2.5 py-2">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--sb-line)] text-[var(--sb-ink-60)]" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M4 1.5h5.5L12.5 4.5v10H4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-                <path d="M9.5 1.5v3h3" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span className="min-w-0 flex-1 truncate text-xs text-[var(--sb-ink-60)]">{t("chat.docReady", { name: pendingFile })}</span>
-            <button
-              type="button"
-              onClick={() => setPendingFile(null)}
-              className="ml-auto shrink-0 rounded-md px-2 py-1 text-xs text-[var(--sb-ink-40)] hover:text-[var(--sb-ink)]"
-            >
-              {t("chat.remove")}
-            </button>
-          </div>
-        )}
+        {/* V120：待发图片/图纸预览已收进输入卡内顶部（缩略图+×），卡外不再摆横条 */}
         {imgError && (
           <div className="mb-2 flex items-center gap-2 rounded-xl border border-[#e9d5a1] bg-[#fdf6e3] px-3 py-2">
             <span className="text-xs leading-relaxed text-[#92610a]">{imgError}</span>
@@ -1695,13 +1835,57 @@ export default function BuyerChat() {
             </button>
           </div>
         )}
-        {/* Kimi 风格输入卡：大圆角白卡+柔和投影；上=自适应文本域（Enter 发送/Shift+Enter 换行），
-            下一行圆形功能钮（附件/相机/语音）+ 右侧圆形发送钮。看门狗/压缩/粘贴逻辑不变，只换皮 */}
-        <div className="rounded-[26px] border border-[var(--sb-line)] bg-white px-2.5 pb-2.5 pt-1 shadow-[0_10px_32px_rgba(11,30,50,0.10)]">
+        {/* V120 设计包⑥：输入卡圆角 20px、内边距 24px、聚焦蓝色渐变描边（#9BCAF4~#36A0FF 2px 实现——
+            标注 5px 视觉过粗，按参考图比例收敛）；图标 32px/间距 12px；发送钮空输入灰禁用、有内容品牌蓝；
+            占位按轮次（首轮=完整引导 / 追问=「继续询问后续…」罗总拍板）。看门狗/压缩/粘贴逻辑不变 */}
+        <div
+          className={`rounded-[22px] p-[2px] transition-all duration-150 ${
+            inputFocused ? "bg-gradient-to-r from-[#9BCAF4] to-[#36A0FF] shadow-[0_10px_32px_rgba(54,160,255,0.18)]" : "bg-[#E2E8F0]"
+          }`}
+        >
+        <div className="rounded-[20px] bg-white px-4 pb-3 pt-1.5 shadow-[0_10px_32px_rgba(11,30,50,0.10)]">
+          {/* 待发附件内嵌预览（设计稿：输入卡内左上缩略图+×删除） */}
+          {(pendingImage || pendingFile) && (
+            <div className="flex items-center gap-2 border-b border-[#F0F4F9] py-2">
+              {pendingImage && (
+                <span className="relative inline-block">
+                  <img src={pendingImage} alt={t("chat.imageAlt")} className="h-[60px] w-[60px] rounded-lg border border-[var(--sb-line)] object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setPendingImage(null)}
+                    aria-label={t("chat.remove")}
+                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B2337] text-white shadow"
+                  >
+                    <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                  </button>
+                </span>
+              )}
+              {pendingFile && (
+                <span className="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--sb-line)] px-2.5 py-1.5">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0 text-[var(--sb-ink-60)]">
+                    <path d="M4 1.5h5.5L12.5 4.5v10H4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                    <path d="M9.5 1.5v3h3" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                  </svg>
+                  <span className="truncate text-xs text-[var(--sb-ink-60)]">{t("chat.docReady", { name: pendingFile })}</span>
+                  <button
+                    type="button"
+                    onClick={() => setPendingFile(null)}
+                    aria-label={t("chat.remove")}
+                    className="shrink-0 text-[var(--sb-ink-40)] hover:text-[var(--sb-ink)]"
+                  >
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+                  </button>
+                </span>
+              )}
+              {pendingImage && <span className="min-w-0 flex-1 text-xs text-[#8693AB]">{t("chat.imageReady")}</span>}
+            </div>
+          )}
           <textarea
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onFocus={() => setInputFocused(true)}
+            onBlur={() => setInputFocused(false)}
             onPaste={(e) => {
               const f = e.clipboardData?.files?.[0];
               if (f) { e.preventDefault(); onPickFile(f); }
@@ -1714,19 +1898,32 @@ export default function BuyerChat() {
             }}
             enterKeyHint="send"
             rows={1}
-            placeholder={t("chat.placeholder")}
-            className="max-h-40 w-full resize-none bg-transparent px-1.5 py-2.5 text-[15px] leading-relaxed placeholder:text-[var(--sb-ink-40)] focus-visible:outline-none"
+            placeholder={turns.length <= 1 ? t("chat.placeholder") : t("chat.placeholderFollow")}
+            className="max-h-40 w-full resize-none bg-transparent px-1.5 py-2.5 text-[15px] leading-relaxed placeholder:text-[#8693AB] focus-visible:outline-none"
           />
-          <div className="flex items-center gap-2">
+          {/* 图标行：上传（图纸/文件）/图片/拍照 + 语音（浏览器支持才渲染）——32px 图标、12px 间距 */}
+          <div className="flex items-center gap-3">
             <AttachButton
               title={t("chat.attachTitle")}
               accept="image/*,application/pdf"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f2f5f8] text-[var(--sb-ink-60)] transition-colors hover:bg-[#e7edf3] hover:text-[var(--sb-brand)]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[#eef4fb]"
               onFile={onPickFile}
               onChooserBlocked={() => setPickerBlocked(true)}
             >
-              <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="m10.5 4.5-4.95 4.95a2 2 0 1 0 2.83 2.83l5.3-5.3a3.5 3.5 0 1 0-4.95-4.95L4.4 6.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1 2) scale(0.92)" />
+              <img src={pendingImage || pendingFile ? iconUploadOn : iconUploadOff} alt="" className="h-8 w-8" />
+            </AttachButton>
+            {/* 图片寻源：从相册选商品图 */}
+            <AttachButton
+              title={t("chat.imageBtnTitle")}
+              accept="image/*"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#5b7191] transition-colors hover:bg-[#eef4fb] hover:text-[#2F7DED]"
+              onFile={onPickFile}
+              onChooserBlocked={() => setPickerBlocked(true)}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="9" cy="10" r="1.8" stroke="currentColor" strokeWidth="1.4" />
+                <path d="m4.5 18 5-5 3.5 3.5 3-3 3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </AttachButton>
             {/* 拍照寻源：capture=environment 直唤后置相机（桌面回落文件选择） */}
@@ -1734,11 +1931,11 @@ export default function BuyerChat() {
               title={t("chat.cameraTitle")}
               accept="image/*"
               capture="environment"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f2f5f8] text-[var(--sb-ink-60)] transition-colors hover:bg-[#e7edf3] hover:text-[var(--sb-brand)]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#5b7191] transition-colors hover:bg-[#eef4fb] hover:text-[#2F7DED]"
               onFile={onPickFile}
               onChooserBlocked={() => setPickerBlocked(true)}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2L9 4.8A1 1 0 0 1 9.9 4.3h4.2a1 1 0 0 1 .9.5l1.5 2.2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
                 <circle cx="12" cy="13" r="3.2" stroke="currentColor" strokeWidth="1.5" />
               </svg>
@@ -1749,19 +1946,21 @@ export default function BuyerChat() {
                 onClick={toggleVoice}
                 title={t(listening ? "chat.voiceStop" : "chat.voiceStart")}
                 aria-pressed={listening}
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
                   listening
-                    ? "bg-[var(--sb-brand)] text-white"
-                    : "bg-[#f2f5f8] text-[var(--sb-ink-60)] hover:bg-[#e7edf3] hover:text-[var(--sb-brand)]"
+                    ? "bg-[#2F7DED] text-white"
+                    : "text-[#5b7191] hover:bg-[#eef4fb] hover:text-[#2F7DED]"
                 }`}
               >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" stroke="currentColor" strokeWidth="1.4" />
                   <path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
                 </svg>
               </button>
             )}
             <div className="flex-1" />
+            {/* 发送钮双态（设计稿：空输入 #EBEFF5 灰禁用 / 有内容 #2F7DED 品牌蓝）。
+                40px 可点面积（标注 24px 移动端点不中，按参考图比例收敛） */}
             <button
               type="submit"
               title={t("chat.send")}
@@ -1769,8 +1968,8 @@ export default function BuyerChat() {
               disabled={chat.isPending || (!input.trim() && !pendingImage && !pendingFile)}
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
                 chat.isPending || (!input.trim() && !pendingImage && !pendingFile)
-                  ? "bg-[#eef1f4] text-[#aab4bd]"
-                  : "bg-[var(--sb-brand)] text-white hover:bg-[var(--sb-brand-hover)]"
+                  ? "bg-[#EBEFF5] text-[#8693AB]"
+                  : "bg-[#2F7DED] text-white hover:bg-[#1d6ae0] active:scale-95"
               }`}
             >
               <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -1779,6 +1978,7 @@ export default function BuyerChat() {
             </button>
           </div>
         </div>
+        </div>
 
       </form>
 
@@ -1786,6 +1986,7 @@ export default function BuyerChat() {
       {drawerOfferId && (
         <ProductDrawer offerId={drawerOfferId} quantity={null} onClose={() => setDrawerOfferId(null)} />
       )}
+    </div>
     </div>
   );
 }

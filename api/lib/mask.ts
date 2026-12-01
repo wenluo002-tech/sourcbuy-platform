@@ -24,6 +24,22 @@ export async function isUnlockedBuyer(userId: number | null | undefined): Promis
   }
 }
 
+// ═══ 上游平台品牌名前台禁露（contracts/copy.ts FORBIDDEN_TERMS 红线的数据出口双保险）═══
+// 库内已清洗（V120 清 3,810 处残留），此防线兜底：将来采集/同步再带回来也漏不到买家端。
+// 只做替换/删除，不改语义；对 null/undefined 原样放行。
+export function sanitizeUpstreamText<T extends string | null | undefined>(s: T): T {
+  if (s == null) return s;
+  return s
+    .replace(/1688\s*超级工厂/g, "平台超级工厂")
+    .replace(/1688\s*金牌制造榜/g, "金牌制造榜")
+    .replace(/阿里巴巴(?:集团|批发网)?/g, "")
+    .replace(/1688|alibaba|天下工厂|TXGC/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/([，。、；：])\s*([，。、；：])/g, "$1")
+    .replace(/^[，。、；：\s]+|[，。、；：\s]+$/g, "")
+    .trim() as T;
+}
+
 export function maskedFactoryName(id: number | string | bigint): string {
   const n = Number(id);
   return `严选工厂 No.${String(Number.isFinite(n) ? n : 0).padStart(4, "0")}`;
@@ -31,14 +47,24 @@ export function maskedFactoryName(id: number | string | bigint): string {
 
 type AnyFactory = Record<string, any> & { id?: number | bigint; name?: string | null };
 
-/** 工厂行遮罩：未解锁时厂名换代号、身份字段抽空、masked=true（前端据此显示解锁提示） */
+/** 工厂行遮罩：未解锁时厂名换代号、身份字段抽空、masked=true（前端据此显示解锁提示）。
+    上游品牌名清洗与解锁状态无关——买家可见处永不露上游平台名（V120 双保险）。 */
 export function maskFactory<T extends AnyFactory>(f: T, unlocked: boolean): T & { masked: boolean };
 export function maskFactory<T extends AnyFactory>(f: T | null | undefined, unlocked: boolean): (T & { masked: boolean }) | null;
 export function maskFactory(f: any, unlocked: boolean): any {
   if (!f) return null;
-  if (unlocked) return { ...f, masked: false };
-  return {
+  const clean = {
     ...f,
+    review: sanitizeUpstreamText(f.review),
+    cert: sanitizeUpstreamText(f.cert),
+    certNote: sanitizeUpstreamText(f.certNote),
+    medal: sanitizeUpstreamText(f.medal),
+    serviceCapability: sanitizeUpstreamText(f.serviceCapability),
+    tags: Array.isArray(f.tags) ? f.tags.map((x: any) => sanitizeUpstreamText(x)).filter(Boolean) : f.tags,
+  };
+  if (unlocked) return { ...clean, masked: false };
+  return {
+    ...clean,
     name: maskedFactoryName(f.id ?? 0),
     memberId: null,
     member_id: null,

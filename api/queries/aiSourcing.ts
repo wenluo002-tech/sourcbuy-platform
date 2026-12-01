@@ -836,6 +836,18 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
             location: l.factory.location,
             cert: l.factory.cert,
             repurchaseRate: null,
+            // V120：以货带厂补位厂同样带属性行字段（join 出来的是全行）；在册在售横卡即这款货本身
+            areaSqm: (l.factory as any).areaSqm ?? null,
+            replyRate: (l.factory as any).replyRate != null ? Number((l.factory as any).replyRate) : null,
+            topOffers: [
+              {
+                offerId: l.offerId,
+                title: l.title,
+                image: l.image && /^https?:\/\//i.test(l.image) ? proxyImageUrl(l.image) : null,
+                price: l.price != null ? Number(l.price) : null,
+                sales: l.sales ?? 0,
+              },
+            ],
             mainImage: null,
             productImages: l.image && /^https?:\/\//i.test(l.image) ? [proxyImageUrl(l.image)] : [], // 卡片先让买家看到这款货（URL 走代理，藏源头身份）
             tags: [],
@@ -853,6 +865,46 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
           ...factories.filter((f) => f.matchBasis === "productLinked"),
           ...factories.filter((f) => f.matchBasis !== "productLinked"),
         ].slice(0, 6);
+        // V120 横卡补齐：以货带厂 unshift 进来的补位厂只有「这款货」一张横卡——
+        // 用 offer_pool 在册在售（销量序）给横卡补满 3 张（offerId 去重）；
+        // 池里没货就维持现状回落，绝不拿别厂的货凑数
+        try {
+          const needIds = factories.filter((f) => (f.topOffers?.length ?? 0) < 3).map((f) => f.id);
+          if (needIds.length) {
+            const db2 = await getDb();
+            const [poolRows]: any = await db2.execute(
+              dsql`SELECT op.offer_id, op.title, op.image, op.price, op.sales, f.id AS fid
+                   FROM offer_pool op JOIN factories f ON f.member_id = op.member_id
+                   WHERE f.id IN (${dsql.join(needIds.map((i) => dsql`${i}`), dsql`,`)})
+                   ORDER BY op.sales DESC LIMIT 60`
+            );
+            const byFid = new Map<number, any[]>();
+            for (const r of poolRows ?? []) {
+              const arr = byFid.get(Number(r.fid)) ?? [];
+              arr.push(r);
+              byFid.set(Number(r.fid), arr);
+            }
+            for (const f of factories) {
+              const cur = f.topOffers ?? [];
+              if (cur.length >= 3) continue;
+              const seen = new Set(cur.map((o) => String(o.offerId)));
+              for (const r of byFid.get(f.id) ?? []) {
+                if (cur.length >= 3) break;
+                const oid = String(r.offer_id);
+                if (seen.has(oid)) continue;
+                seen.add(oid);
+                cur.push({
+                  offerId: oid,
+                  title: r.title,
+                  image: r.image && /^https?:\/\//i.test(r.image) ? proxyImageUrl(r.image) : null,
+                  price: r.price != null ? Number(r.price) : null,
+                  sales: r.sales ?? 0,
+                });
+              }
+              f.topOffers = cur.length ? cur : f.topOffers;
+            }
+          }
+        } catch { /* 横卡补齐失败不挡答话主流程——维持单卡/实拍图回落 */ }
       }
     } catch (e) {
       log.warn("以货带厂失败，按原有厂单出", { error: e instanceof Error ? e.message : String(e) });
