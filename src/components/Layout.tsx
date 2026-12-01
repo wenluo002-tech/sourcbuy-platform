@@ -32,8 +32,9 @@ export default function Layout() {
   // V115 首页壳（设计稿定稿）：桌面端侧边栏替代顶栏（收起=图标栏 / 展开=完整栏，记忆在 localStorage），
   // 右上语言 pill；移动端与其他页面维持原顶栏不变
   // V118 雷达页优化包①②条：雷达页同享侧边栏壳（营销页默认图标态=localStorage 默认收起，已一致）
+  // V119 严选工厂库设计包①②条：工厂库页同享侧边栏壳
   const isHome = pathname === "/";
-  const useSidebar = isHome || pathname === "/radar";
+  const useSidebar = isHome || pathname === "/radar" || pathname === "/factories";
   const [railCollapsed, setRailCollapsed] = useState(() => localStorage.getItem("sb.sidebar") !== "expanded");
   const toggleRail = () =>
     setRailCollapsed((c) => {

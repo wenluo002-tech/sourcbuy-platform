@@ -49,9 +49,9 @@ export async function findFactories(f: FactoryFilter) {
   if (f.keyword) {
     const { terms, category } = expandQuery(f.keyword);
     categoryMatched = category;
-    // 1) 名称/评语直接命中任一展开词
+    // 1) 名称/评语/地区直接命中任一展开词（V119：搜索框合并地区，keyword 一并匹配 location）
     const textConds = terms.map(
-      (t) => sql`(${factories.name} LIKE ${"%" + t + "%"} OR ${factories.review} LIKE ${"%" + t + "%"})`
+      (t) => sql`(${factories.name} LIKE ${"%" + t + "%"} OR ${factories.review} LIKE ${"%" + t + "%"} OR ${factories.location} LIKE ${"%" + t + "%"})`
     );
     // 2) 类目命中：通过 factory_categories 子查询
     if (category) {

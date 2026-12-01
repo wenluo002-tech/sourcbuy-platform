@@ -189,10 +189,12 @@ const enRadar: Messages["radar"] = {
 };
 
 const enFactories: Messages["factories"] = {
-  eyebrow: "Vetted Factory Index",
+  eyebrow: "Vetted factories | Every one verified",
   h1: "Vetted factory library",
   sub: "Every factory is screened on licenses, capacity and fulfillment record. The scoring formula is public — rankings can't be bought.",
-  searchPh: "Search factory names…",
+  searchPh: "Search factory name / region…",
+  searchBtn: "Search",
+  statTotal: "Vetted factories",
   maskedHint: "Full profile unlocks after your first order",
   allTiers: "All tiers",
   allCerts: "All certifications",
@@ -246,6 +248,11 @@ const enFactories: Messages["factories"] = {
   tempAreaSuffix: " m²",
   tempYes: "Yes",
   tempNo: "No",
+  reportBlockTitle: "Download verification report",
+  viewProfile: "View factory profile",
+  pageTotal: "{n} pages in total",
+  pageGoto: "Go to",
+  pageGotoSuffix: "",
   prev: "Previous",
   next: "Next",
 };

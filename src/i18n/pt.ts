@@ -601,10 +601,12 @@ export const pt = {
     footnote: "Nota metodológica: os sinais da Amazon vêm de captura direta da lista oficial Best Sellers do site dos EUA (posição no BSR, não venda absoluta); os sinais do TikTok vêm de reportagens públicas monitoradas por terceiros como FastMoss/Kalodata, com data de corte indicada. A faixa de preço de fábrica é consulta em tempo real de fontes na origem na China, sem frete internacional nem tarifas — para o preço final, use o \"Simulador de preço final\" ou pergunte ao comprador veterano."
   },
   factories: {
-    eyebrow: "Vetted Factory Index",
+    eyebrow: "Fábricas selecionadas | Todas verificadas",
     h1: "Banco de fábricas selecionadas",
     sub: "Cada uma teve qualificação, capacidade e histórico de entrega verificados. A fórmula de pontuação é pública; fábricas não compram posição com dinheiro.",
-    searchPh: "Buscar nome da fábrica…",
+    searchPh: "Buscar nome da fábrica / região…",
+    searchBtn: "Buscar",
+    statTotal: "Fábricas selecionadas",
     maskedHint: "Perfil completo liberado após o primeiro pedido",
     allTiers: "Todas as camadas",
     allCerts: "Todas as certificações",
@@ -658,6 +660,11 @@ export const pt = {
     tempAreaSuffix: "m²",
     tempYes: "Oferece",
     tempNo: "Não oferece",
+    reportBlockTitle: "Baixar relatório de verificação",
+    viewProfile: "Ver perfil da fábrica",
+    pageTotal: "{n} páginas no total",
+    pageGoto: "Ir para",
+    pageGotoSuffix: "",
     prev: "Anterior",
     next: "Próxima"
   },

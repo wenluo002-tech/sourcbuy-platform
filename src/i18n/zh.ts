@@ -188,10 +188,12 @@ export const zhRadar = {
 };
 
 export const zhFactories = {
-  eyebrow: "Vetted Factory Index",
+  eyebrow: "严选工厂｜每家都验过",
   h1: "严选工厂库",
   sub: "每一家都验过资质、产能、履约记录。评分公式公开，工厂花钱买不到名次。",
-  searchPh: "搜索工厂名称…",
+  searchPh: "搜索工厂名称/地区…",
+  searchBtn: "搜索",
+  statTotal: "严选工厂总数",
   maskedHint: "首单完成后解锁完整档案",
   allTiers: "全部分层",
   allCerts: "全部认证",
@@ -245,6 +247,11 @@ export const zhFactories = {
   tempAreaSuffix: " ㎡",
   tempYes: "提供",
   tempNo: "不提供",
+  reportBlockTitle: "下载核查报告",
+  viewProfile: "查看工厂档案",
+  pageTotal: "共 {n} 页",
+  pageGoto: "前往",
+  pageGotoSuffix: "页",
   prev: "上一页",
   next: "下一页",
 };

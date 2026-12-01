@@ -601,10 +601,12 @@ export const fr = {
     footnote: "Note méthodo : signal Amazon = scraping réel du Best Sellers officiel du site US (rang BSR, pas volume absolu) ; signal TikTok = couvertures publiques suivies par des tiers comme FastMoss/Kalodata, date de référence indiquée. Fourchette usine = prix temps réel à la source en Chine, hors fret international et droits de douane — pour le prix rendu, utilisez « Estimation prix rendu » ou demandez à l’acheteur aguerri."
   },
   factories: {
-    eyebrow: "Vetted Factory Index",
+    eyebrow: "Usines sélectionnées | Toutes vérifiées",
     h1: "Banque d’usines vérifiées",
     sub: "Chaque usine est vérifiée : qualifications, capacité, historique de livraison. Formule de notation publique ; l’argent n’achète pas le rang.",
-    searchPh: "Rechercher une usine…",
+    searchPh: "Rechercher une usine / une région…",
+    searchBtn: "Rechercher",
+    statTotal: "Usines sélectionnées",
     maskedHint: "Dossier complet débloqué après la 1re commande",
     allTiers: "Tous les niveaux",
     allCerts: "Toutes certifications",
@@ -658,6 +660,11 @@ export const fr = {
     tempAreaSuffix: "m²",
     tempYes: "Proposé",
     tempNo: "Non proposé",
+    reportBlockTitle: "Télécharger le rapport de vérification",
+    viewProfile: "Voir le dossier",
+    pageTotal: "{n} pages au total",
+    pageGoto: "Aller à",
+    pageGotoSuffix: "",
     prev: "Précédent",
     next: "Suivant"
   },
