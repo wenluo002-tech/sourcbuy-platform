@@ -120,11 +120,33 @@ function SidebarRecent() {
       utils.threads.list.invalidate();
     },
   });
+  // V130（罗总 12-02 问题二）：点了「新采购需求」还没发第一句话时，顶部先插一条占位记录；
+  // 首条 Prompt 落库后对话页清标记+invalidate，占位被正式记录顶替。跨组件同步走 sb:newchat 事件。
+  const [newFlag, setNewFlag] = useState<string | null>(() => {
+    try { return sessionStorage.getItem("sb.newchat"); } catch { return null; }
+  });
+  useEffect(() => {
+    const sync = () => {
+      try { setNewFlag(sessionStorage.getItem("sb.newchat")); } catch { /* 隐私模式 */ }
+    };
+    window.addEventListener("sb:newchat", sync);
+    return () => window.removeEventListener("sb:newchat", sync);
+  }, []);
+  const showPlaceholder = !!me && !!newFlag && !threadsQ.isLoading;
   return (
     <>
       <p className="px-1 text-xs font-semibold text-[#7b93b8]">{t("home.sideRecent")}</p>
-      {me && threads.length > 0 ? (
+      {me && (threads.length > 0 || showPlaceholder) ? (
         <div className="mt-2 flex flex-col gap-0.5">
+          {showPlaceholder && (
+            <Link
+              to="/buyer?new=1"
+              className="group flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-xs text-[#2F7DED] transition-colors hover:bg-[#f3f7fc]"
+            >
+              <span className="truncate italic">{t("home.newChatPlaceholder")}</span>
+              <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[#2F7DED]" />
+            </Link>
+          )}
           {threads.map((th) => (
             <Link
               key={th.id}

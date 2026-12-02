@@ -111,6 +111,7 @@ export const pt = {
     sideMsg: "Mensagens",
     sideRecent: "Recentes",
     sideEmpty: "Sem histórico",
+    newChatPlaceholder: "Pedido de compra sem título",
     sideSettings: "Configurações",
     sideInbox: "Caixa de mensagens",
     sideLogin: "Entrar / Registrar",

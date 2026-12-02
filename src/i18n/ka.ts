@@ -111,6 +111,7 @@ export const ka = {
     "sideMsg": "შეტყობინებები",
     "sideRecent": "ბოლო",
     "sideEmpty": "ისტორია ჯერ არ არის",
+    "newChatPlaceholder": "უსათაურო შესყიდვის მოთხოვნა",
     "sideSettings": "პარამეტრები",
     "sideInbox": "საფოსტო ყუთი",
     "sideLogin": "შესვლა / რეგისტრაცია",

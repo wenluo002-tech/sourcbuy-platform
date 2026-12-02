@@ -12,8 +12,11 @@ import { SourcingProgressCard } from "@/components/SourcingProgressCard";
 import { compressImageToDataURL } from "@/lib/imageCompress";
 // V120 AI 对话页设计包资产（包③④切图入库）
 // V126（罗总 12-02）：渐变背景图下线，页面底改纯色 #F3F8FC
-import iconUploadOff from "@/assets/chat/上传icon-未激活.svg";
-import iconUploadOn from "@/assets/chat/上传icon-激活.svg";
+// V130（罗总 12-02）：输入区四图标全平台统一为一套（白底圆角描边 #EBEFF5 + 图形 #8693AB）
+import iconUploadFile from "@/assets/chat/upload-file.svg";
+import iconUploadImage from "@/assets/chat/upload-image.svg";
+import iconCamera from "@/assets/chat/camera.svg";
+import iconMic from "@/assets/chat/mic.svg";
 import iconAiPick from "@/assets/chat/AI优选icon.svg";
 import iconFactoriesLib from "@/assets/chat/严选工厂库icon.svg";
 import iconHot from "@/assets/chat/全球爆款icon.svg";
@@ -1482,6 +1485,10 @@ export default function BuyerChat() {
             // 会话 ID 落 sessionStorage：点进商品/工厂详情再返回时，对话原样恢复
             // （sessionStorage 跨页内跳转存活，关标签页即清，正好符合"本次逛店"语义）
             try { sessionStorage.setItem("sb.thread", String(tid)); } catch { /* 隐私模式写不进就算了 */ }
+            // V130：首条 Prompt 落库=正式记录生成——清占位标记、刷新侧栏「最近」（标题=首条消息截断，服务端既有逻辑）
+            try { sessionStorage.removeItem("sb.newchat"); } catch { /* 同上 */ }
+            window.dispatchEvent(new Event("sb:newchat"));
+            void utils.threads.list.invalidate();
           }
           // V105 称谓闭环：后端回传的生效称谓（本条新抽取 > 档案 > hint）写回本地——下轮请求与新开场白都用它
           const sal = (res as any).salutation;
@@ -1576,6 +1583,9 @@ export default function BuyerChat() {
     setTurns([{ role: "assistant", content: openingGreeting(t) }]);
     setThreadId(null);
     try { sessionStorage.removeItem("sb.thread"); } catch { /* 同上 */ }
+    // V130（罗总 12-02 问题二）：新会话立刻在侧栏「最近」顶部插占位记录；首条 Prompt 落库后占位换正式记录
+    try { sessionStorage.setItem("sb.newchat", String(Date.now())); } catch { /* 隐私模式 */ }
+    window.dispatchEvent(new Event("sb:newchat"));
     setShowHistory(false);
   }
 
@@ -1603,14 +1613,8 @@ export default function BuyerChat() {
       }
       return;
     }
-    // M4a：从「我的询价」/工作台跳入，按 URL thread 参数直接回放该会话
-    const tid = params.get("thread");
-    if (tid && /^\d+$/.test(tid) && !prefilled.current) {
-      prefilled.current = true;
-      setParams({}, { replace: true });
-      loadThread(Number(tid));
-      return;
-    }
+    // M4a：URL thread 参数回放交给下方独立 effect（首挂+页内点击侧栏「最近」切换都覆盖，V130）
+    if (params.get("thread")) return;
     // 逛店回程恢复：从商品/工厂详情返回对话页时，按 sessionStorage 里的会话 ID 原样回放，
     // 对话不丢（罗总实测痛点：详情页回来对话没了，像被踢回首页）
     if (!prefilled.current) {
@@ -1633,6 +1637,17 @@ export default function BuyerChat() {
     newChat();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newReq]);
+
+  // V130（罗总 12-02 问题一）：会话内点侧栏「最近」的其他会话必须切换——组件不重挂载，
+  // 靠监听 thread 参数变化重新拉取渲染（首挂的 ?thread= 直达也由这里统一处理）。
+  const threadParam = params.get("thread");
+  useEffect(() => {
+    if (!threadParam || !/^\d+$/.test(threadParam)) return;
+    prefilled.current = true;
+    setParams({}, { replace: true });
+    void loadThread(Number(threadParam));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [threadParam]);
 
   return (
     <div className="w-full bg-[#F3F8FC]">
@@ -1978,35 +1993,28 @@ export default function BuyerChat() {
               onFile={onPickFile}
               onChooserBlocked={() => setPickerBlocked(true)}
             >
-              <img src={pendingImage || pendingFile ? iconUploadOn : iconUploadOff} alt="" className="h-8 w-8" />
+              <img src={iconUploadFile} alt="" className="h-8 w-8" />
             </AttachButton>
             {/* 图片寻源：从相册选商品图 */}
             <AttachButton
               title={t("chat.imageBtnTitle")}
               accept="image/*"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#5b7191] transition-colors hover:bg-[#eef4fb] hover:text-[#2F7DED]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[#eef4fb]"
               onFile={onPickFile}
               onChooserBlocked={() => setPickerBlocked(true)}
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
-                <circle cx="9" cy="10" r="1.8" stroke="currentColor" strokeWidth="1.4" />
-                <path d="m4.5 18 5-5 3.5 3.5 3-3 3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <img src={iconUploadImage} alt="" className="h-8 w-8" />
             </AttachButton>
             {/* 拍照寻源：capture=environment 直唤后置相机（桌面回落文件选择） */}
             <AttachButton
               title={t("chat.cameraTitle")}
               accept="image/*"
               capture="environment"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#5b7191] transition-colors hover:bg-[#eef4fb] hover:text-[#2F7DED]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[#eef4fb]"
               onFile={onPickFile}
               onChooserBlocked={() => setPickerBlocked(true)}
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2L9 4.8A1 1 0 0 1 9.9 4.3h4.2a1 1 0 0 1 .9.5l1.5 2.2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                <circle cx="12" cy="13" r="3.2" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
+              <img src={iconCamera} alt="" className="h-8 w-8" />
             </AttachButton>
             {SpeechRec && (
               <button
@@ -2015,15 +2023,10 @@ export default function BuyerChat() {
                 title={t(listening ? "chat.voiceStop" : "chat.voiceStart")}
                 aria-pressed={listening}
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                  listening
-                    ? "bg-[#2F7DED] text-white"
-                    : "text-[#5b7191] hover:bg-[#eef4fb] hover:text-[#2F7DED]"
+                  listening ? "bg-[#2F7DED]" : "hover:bg-[#eef4fb]"
                 }`}
               >
-                <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" stroke="currentColor" strokeWidth="1.4" />
-                  <path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                </svg>
+                <img src={iconMic} alt="" className="h-8 w-8" />
               </button>
             )}
             <div className="flex-1" />

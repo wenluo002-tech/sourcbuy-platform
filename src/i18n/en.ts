@@ -932,6 +932,7 @@ export const en: Messages = {
     sideMsg: "Messages",
     sideRecent: "Recent",
     sideEmpty: "No history yet",
+    newChatPlaceholder: "Untitled sourcing request",
     sideSettings: "Settings",
     sideInbox: "Inbox",
     sideLogin: "Sign in / Sign up",

@@ -932,6 +932,7 @@ export const zh = {
     sideMsg: "消息",
     sideRecent: "最近",
     sideEmpty: "暂无历史记录",
+    newChatPlaceholder: "未命名采购需求",
     sideSettings: "设置",
     sideInbox: "留言箱",
     sideLogin: "登录/注册",

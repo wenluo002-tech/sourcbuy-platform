@@ -15,9 +15,9 @@ import chipFactories from "@/assets/home/chip-factories.png";
 import chipHot from "@/assets/home/chip-hot.png";
 import chipCalc from "@/assets/home/chip-calc.png";
 import chipVerify from "@/assets/home/chip-verify.png";
-import inUpload from "@/assets/home/in-upload.png";
-import inImage from "@/assets/home/in-image.png";
-import inCamera from "@/assets/home/in-camera.png";
+import inUpload from "@/assets/chat/upload-file.svg";
+import inImage from "@/assets/chat/upload-image.svg";
+import inCamera from "@/assets/chat/camera.svg";
 
 const TIER_ORDER = ["金标", "银标", "铜标", "优选", "培育"];
 
