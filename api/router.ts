@@ -69,12 +69,13 @@ export const appRouter = createRouter({
     detail: publicQuery
       .input(z.object({ id: z.number(), locale: z.string().max(8).optional() }))
       .query(async ({ input, ctx }) => {
-        const f = await findFactoryById(input.id, await isUnlockedBuyer(ctx.user?.id));
+        const f = await findFactoryById(input.id, await isUnlockedBuyer(ctx.user?.id), input.locale);
         if (f) {
           const { translateFields } = await import("./lib/translate");
           await translateFields(
             [f as any],
-            ["location", "province", "city", "district", "review", "cert", "certNote", "oemMode", "productionType", "serviceCapability", "category", "tags"],
+            // V124：review 已六语模板直产（话术质量可控），从 LLM 翻译清单剔除——否则又被机翻覆盖一遍
+            ["location", "province", "city", "district", "cert", "certNote", "oemMode", "productionType", "serviceCapability", "category", "tags"],
             input.locale
           );
         }

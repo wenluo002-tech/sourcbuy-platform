@@ -5,7 +5,7 @@ import { expandQuery, LEXICON } from "../../contracts/lexicon";
 import { mentionIsAccessoryCompound } from "../../contracts/productForm";
 import { maskFactory, maskedFactoryName, sanitizeUpstreamText } from "../lib/mask";
 import { proxyImageUrl, proxyImageList } from "../lib/imgProxy";
-import { buildReview, getRepurchaseMedian } from "../lib/review";
+import { buildReviewAllLangs, getRepurchaseMedian } from "../lib/review";
 import {
   volumetricRule,
   findDestination,
@@ -91,9 +91,9 @@ export async function findFactories(f: FactoryFilter) {
   ]);
   // v90 补漏：列表出口同样过图片代理（v89 只覆盖了 match/detail 等六处，此处漏网）
   // 2026-11-24 二次补漏：images 字典此前整个裸奔（买家复制图片地址→提取卖家身份反查源头店，权益锁被绕开），一并改写
-  // V123：列表推荐语同样实时组装（快照漂移同根修复）
+  // V124：列表推荐语实时组装中文版（列表卡不展示话术正文，仅 API 输出兼容）
   const medianRep = await getRepurchaseMedian();
-  return { rows: rows.map((r) => { r.review = buildReview(r, medianRep); const m = maskFactory(r, !!f.unlocked); if (m.mainImage) m.mainImage = proxyImageUrl(m.mainImage); if (m.images) m.images = Object.fromEntries(Object.entries(m.images as Record<string, unknown>).map(([k, v]) => [k, proxyImageList(v)])); return m; }), total: cnt[0]?.c ?? 0, page, pageSize, category: categoryMatched };
+  return { rows: rows.map((r) => { r.review = buildReviewAllLangs(r, medianRep)?.zh ?? null; const m = maskFactory(r, !!f.unlocked); if (m.mainImage) m.mainImage = proxyImageUrl(m.mainImage); if (m.images) m.images = Object.fromEntries(Object.entries(m.images as Record<string, unknown>).map(([k, v]) => [k, proxyImageList(v)])); return m; }), total: cnt[0]?.c ?? 0, page, pageSize, category: categoryMatched };
 }
 
 function eq2(col: any, val: any) {
@@ -133,13 +133,10 @@ function median(nums: number[]): number | null {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
-export async function findFactoryById(id: number, unlocked = false) {
+export async function findFactoryById(id: number, unlocked = false, locale?: string) {
   const db = getDb();
   const rows = await db.select().from(factories).where(eq(factories.id, id)).limit(1);
   if (!rows[0]) return null;
-  // V123（2026-12-02 罗总拍板）：推荐语不再读快照——快照与字段漂移（半数工厂数字对不上），改为当前字段实时组装
-  const medianRep = await getRepurchaseMedian();
-  rows[0].review = buildReview(rows[0], medianRep);
   const scores = await db
     .select()
     .from(factoryScores)
@@ -179,6 +176,13 @@ export async function findFactoryById(id: number, unlocked = false) {
       })
     ) as Record<ScoreDim, number | null>;
   }
+  // V124（2026-12-02 罗总拍板）：推荐语升级为决策助推话术——匹配定位→强项翻译→诚实短板+对冲→行动兜底，
+  // 六语模板直产（不走 LLM 翻译）；维度锚定用本厂六维子分 vs 类目中位数，横向对比最有冲击力。
+  const medianRep = await getRepurchaseMedian();
+  const dimsRaw = scores[0] ? toScoreDims(scores[0]) : null;
+  const reviewAll = buildReviewAllLangs(rows[0], medianRep, dimsRaw, categoryMedians);
+  const lang = locale && ["zh", "en", "es", "fr", "pt", "ka"].includes(locale) ? (locale as "zh" | "en" | "es" | "fr" | "pt" | "ka") : "zh";
+  rows[0].review = reviewAll?.[lang] ?? reviewAll?.zh ?? null;
   return {
     ...maskFactory(rows[0], unlocked)!,
     // 权益锁图片旁路修复（2026-11-15）：实拍图 URL 含上游卖家身份段，一律走代理改写，原始地址不下发

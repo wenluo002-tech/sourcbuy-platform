@@ -27,17 +27,19 @@ export async function isUnlockedBuyer(userId: number | null | undefined): Promis
 // ═══ 上游平台品牌名前台禁露（contracts/copy.ts FORBIDDEN_TERMS 红线的数据出口双保险）═══
 // 库内已清洗（V120 清 3,810 处残留），此防线兜底：将来采集/同步再带回来也漏不到买家端。
 // 只做替换/删除，不改语义；对 null/undefined 原样放行。
-export function sanitizeUpstreamText<T extends string | null | undefined>(s: T): T {
+export function sanitizeUpstreamText<T extends string | null | undefined>(s: T, opts?: { keepTerminalPunctuation?: boolean }): T {
   if (s == null) return s;
-  return s
+  let out = s
     .replace(/1688\s*超级工厂/g, "平台超级工厂")
     .replace(/1688\s*金牌制造榜/g, "金牌制造榜")
     .replace(/阿里巴巴(?:集团|批发网)?/g, "")
     .replace(/1688|alibaba|天下工厂|TXGC/gi, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/([，。、；：])\s*([，。、；：])/g, "$1")
-    .replace(/^[，。、；：\s]+|[，。、；：\s]+$/g, "")
-    .trim() as T;
+    .replace(/^[，。、；：\s]+/g, "");
+  // V124 推荐语由平台实时生成，句末标点属文案完整性；其他字段仍按旧纪律去掉悬空收尾符号。
+  if (!opts?.keepTerminalPunctuation) out = out.replace(/[，。、；：\s]+$/g, "");
+  return out.trim() as T;
 }
 
 export function maskedFactoryName(id: number | string | bigint): string {
@@ -55,7 +57,7 @@ export function maskFactory(f: any, unlocked: boolean): any {
   if (!f) return null;
   const clean = {
     ...f,
-    review: sanitizeUpstreamText(f.review),
+    review: sanitizeUpstreamText(f.review, { keepTerminalPunctuation: true }),
     cert: sanitizeUpstreamText(f.cert),
     certNote: sanitizeUpstreamText(f.certNote),
     medal: sanitizeUpstreamText(f.medal),
