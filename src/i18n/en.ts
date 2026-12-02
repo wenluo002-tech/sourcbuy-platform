@@ -968,6 +968,13 @@ export const en: Messages = {
       ["Factories, with evidence", "3–6 picks from thousands of vetted factories, each with a score, category rank and reasoning — the scoring formula is public and can't be bought."],
       ["See the landed cost first", "EXW price, freight, duties and service fee itemized line by line. Commission 3.5%–11% by category, $50 minimum. No hidden markups."],
     ],
+    howFlowLead: "After you order, four stops bring the goods to your door",
+    flow: [
+      ["Pre-shipment QC", "Checked against your acceptance list before anything leaves the factory"],
+      ["Warehouse re-check", "Inspected again at our consolidation warehouse before international shipping"],
+      ["International freight", "Export declaration, booking, customs clearance and last-mile delivery — coordinated for you"],
+      ["Delivered to you", "If something goes wrong, we compensate first — no chasing factories yourself"],
+    ],
     promiseKicker: "Our promise",
     promiseTitle: "Three hard rules",
     promises: [

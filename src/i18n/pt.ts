@@ -189,6 +189,25 @@ export const pt = {
         "Preço de fábrica, frete, tarifa aduaneira e serviço listados linha a linha. Comissão por categoria em faixas de 3.5%–11%, mínimo $50, sem margem escondida."
       ]
     ],
+    howFlowLead: "Depois do pedido, quatro etapas levam a mercadoria até você",
+    flow: [
+      [
+        "Inspeção antes do embarque",
+        "Verificação item a item na sua lista de aceitação — o que não passa, não sai"
+      ],
+      [
+        "Segunda inspeção no armazém",
+        "Antes do transporte internacional, nova verificação no nosso armazém de consolidação"
+      ],
+      [
+        "Transporte internacional",
+        "Declaração de exportação, booking, desembaraço e entrega final — coordenados para você"
+      ],
+      [
+        "Entregue para você",
+        "Se algo der errado, indenizamos primeiro — você não precisa brigar com a fábrica"
+      ]
+    ],
     promiseKicker: "Nosso compromisso",
     promiseTitle: "Três regras de ferro",
     promises: [

@@ -31,6 +31,34 @@ const HERO_CHIPS = [
   { key: "chipVerify", to: "/verify", icon: chipVerify },
 ] as const;
 
+// V121 履约四站图标（罗总拍板流程时间线）：白 stroke on 品牌蓝圆底，与参考图同款视觉
+const FLOW_ICONS = [
+  // 出厂前质检：放大镜+勾
+  <svg key="qc" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.7" />
+    <path d="M15.5 15.5 20 20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    <path d="M7.8 10.6l1.9 1.9 3.6-3.9" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>,
+  // 集货仓二次质检：仓库
+  <svg key="wh" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M3.5 9.5 12 4.5l8.5 5v9.5H3.5z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M8 19v-6h8v6" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+  </svg>,
+  // 国际运输：卡车
+  <svg key="ship" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M2.5 6h11v9.5h-11z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M13.5 9.5h3.6l3 3.2v2.8h-6.6" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    <circle cx="6.4" cy="18" r="1.8" stroke="currentColor" strokeWidth="1.7" />
+    <circle cx="16.8" cy="18" r="1.8" stroke="currentColor" strokeWidth="1.7" />
+  </svg>,
+  // 交付：包裹+勾
+  <svg key="box" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M12 3.5 20 7.5v9L12 20.5 4 16.5v-9z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M4 7.5l8 4 8-4M12 11.5v9" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M9.3 14.6l1.8 1.8 3.4-3.7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>,
+];
+
 // 量级词：向下取整到百位（≥100）或十位（≥10）加「+」——与「9,000+」同一套口径手法，
 // 真实（必超所标）但反推不出精确台账；太少（<10）不显示数字回落纯档位名
 const magnitude = (n: number): string | null => {
@@ -435,6 +463,28 @@ export default function Home() {
               <p className="mt-2 text-sm leading-relaxed text-[#5b7191]">{desc}</p>
             </div>
           ))}
+        </div>
+
+        {/* 履约四站时间线（V121 罗总拍板）：三卡讲下单前、四站讲履约——融入本板块不新增，
+            链路完整呈现「从找厂到交付」；参考图同款横向节点+连线，lg 屏一线贯穿 */}
+        <div
+          className="sb-reveal mt-5 rounded-2xl border border-[#e3ecf7] bg-white p-6"
+          style={{ ["--sb-delay" as string]: "270ms" }}
+        >
+          <p className="text-sm font-semibold text-[#101f30]">{t("home.howFlowLead")}</p>
+          <div className="relative mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {/* 贯穿连线：lg 屏虚线横贯，藏在圆点背后；小屏节点折行不连线 */}
+            <div aria-hidden="true" className="absolute left-6 right-6 top-6 hidden border-t border-dashed border-[#bfd6f6] lg:block" />
+            {(t("home.flow") as [string, string][]).map(([title, desc], i) => (
+              <div key={title} className="relative flex flex-col items-start gap-2">
+                <span className="z-10 flex h-12 w-12 items-center justify-center rounded-full bg-[#1f6dff] text-white shadow-[0_8px_20px_-8px_rgba(31,109,255,0.55)]">
+                  {FLOW_ICONS[i]}
+                </span>
+                <h4 className="text-[15px] font-bold text-[#101f30]">{title}</h4>
+                <p className="text-xs leading-relaxed text-[#7b93b8]">{desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

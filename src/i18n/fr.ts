@@ -189,6 +189,25 @@ export const fr = {
         "Prix usine, fret, droits de douane et frais de service ligne par ligne. Commission 3.5%–11% selon la catégorie, min. $50, zéro marge cachée."
       ]
     ],
+    howFlowLead: "Après votre commande, quatre étapes livrent la marchandise jusqu'à votre porte",
+    flow: [
+      [
+        "Contrôle qualité avant départ usine",
+        "Vérifié point par point selon votre liste d'acceptation — rien ne part sans passer"
+      ],
+      [
+        "Deuxième contrôle à l'entrepôt",
+        "Nouvelle inspection dans notre entrepôt de consolidation avant le transport international"
+      ],
+      [
+        "Transport international",
+        "Déclaration export, réservation, douane et livraison finale — coordonnés pour vous"
+      ],
+      [
+        "Livré chez vous",
+        "En cas de problème, nous indemnisons d'abord — vous n'avez pas à courir après l'usine"
+      ]
+    ],
     promiseKicker: "Our promise",
     promiseTitle: "Trois règles d’or",
     promises: [

@@ -189,6 +189,25 @@ export const es = {
         "Precio de fábrica, flete, aranceles y comisión, línea por línea. Comisión por categoría 3.5%–11%, mínimo $50, sin margen oculto."
       ]
     ],
+    howFlowLead: "Después de tu pedido, cuatro etapas llevan la mercancía hasta tu puerta",
+    flow: [
+      [
+        "Inspección antes del embarque",
+        "Revisado punto por punto según tu lista de aceptación — lo que no pasa, no sale"
+      ],
+      [
+        "Segunda inspección en almacén",
+        "Antes del transporte internacional, otra revisión en nuestro almacén de consolidación"
+      ],
+      [
+        "Transporte internacional",
+        "Declaración de exportación, reserva de espacio, aduana y entrega local — todo coordinado por nosotros"
+      ],
+      [
+        "Entregado en tu puerta",
+        "Si algo sale mal, compensamos primero — no tienes que pelear con la fábrica"
+      ]
+    ],
     promiseKicker: "Nuestra promesa",
     promiseTitle: "Tres reglas de hierro",
     promises: [
