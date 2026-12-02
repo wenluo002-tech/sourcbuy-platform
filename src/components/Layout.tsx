@@ -34,8 +34,9 @@ export default function Layout() {
   // V118 雷达页优化包①②条：雷达页同享侧边栏壳（营销页默认图标态=localStorage 默认收起，已一致）
   // V119 严选工厂库设计包①②条：工厂库页同享侧边栏壳
   // V120 AI 对话页设计包①②条：对话页同享侧边栏壳；无显式记忆时对话页默认展开态、营销页默认图标态
+  // V127 供应商核查页设计包①②条：/verify 与报告详情 /verify/:id 同享侧边栏壳（默认图标态=营销页规则）
   const isHome = pathname === "/";
-  const useSidebar = isHome || pathname === "/radar" || pathname === "/factories" || pathname === "/buyer";
+  const useSidebar = isHome || pathname === "/radar" || pathname === "/factories" || pathname === "/buyer" || pathname.startsWith("/verify");
   const [railCollapsed, setRailCollapsed] = useState(() => {
     const stored = localStorage.getItem("sb.sidebar");
     if (stored) return stored !== "expanded";
