@@ -169,22 +169,22 @@ export default function Verify() {
                   <span className="flex shrink-0 items-center gap-3 lg:gap-5">
                     {r.status === "ready" ? (
                       <>
-                        <span className="hidden items-center gap-1.5 rounded-full bg-[#EAFFF2] px-3 py-1 text-[13px] text-[#22C55E] sm:inline-flex lg:text-base">
+                        <span className="hidden items-center gap-1.5 rounded-full bg-[#EAFFF2] px-3 py-1 text-sm text-[#22C55E] sm:inline-flex">
                           <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
                           {t("verify.successBadge")}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[13px] text-[#2F7DED] lg:text-base">
+                        <span className="inline-flex items-center gap-1 text-sm text-[#2F7DED]">
                           {t("verify.view")}
                           <img src={arrowRightBlue} alt="" className="h-4 w-4" />
                         </span>
                       </>
                     ) : r.status === "failed" ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF2F2] px-3 py-1 text-[13px] text-[#FF334F] lg:text-base">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF2F2] px-3 py-1 text-sm text-[#FF334F]">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#FF334F]" />
                         {t("verify.failedBadge")}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fdf6e3] px-3 py-1 text-[13px] text-[#92610a] lg:text-base">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fdf6e3] px-3 py-1 text-sm text-[#92610a]">
                         {t("verify.generatingBadge")}
                       </span>
                     )}
