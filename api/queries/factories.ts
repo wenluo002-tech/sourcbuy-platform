@@ -5,6 +5,7 @@ import { expandQuery, LEXICON } from "../../contracts/lexicon";
 import { mentionIsAccessoryCompound } from "../../contracts/productForm";
 import { maskFactory, maskedFactoryName, sanitizeUpstreamText } from "../lib/mask";
 import { proxyImageUrl, proxyImageList } from "../lib/imgProxy";
+import { buildReview, getRepurchaseMedian } from "../lib/review";
 import {
   volumetricRule,
   findDestination,
@@ -90,7 +91,9 @@ export async function findFactories(f: FactoryFilter) {
   ]);
   // v90 补漏：列表出口同样过图片代理（v89 只覆盖了 match/detail 等六处，此处漏网）
   // 2026-11-24 二次补漏：images 字典此前整个裸奔（买家复制图片地址→提取卖家身份反查源头店，权益锁被绕开），一并改写
-  return { rows: rows.map((r) => { const m = maskFactory(r, !!f.unlocked); if (m.mainImage) m.mainImage = proxyImageUrl(m.mainImage); if (m.images) m.images = Object.fromEntries(Object.entries(m.images as Record<string, unknown>).map(([k, v]) => [k, proxyImageList(v)])); return m; }), total: cnt[0]?.c ?? 0, page, pageSize, category: categoryMatched };
+  // V123：列表推荐语同样实时组装（快照漂移同根修复）
+  const medianRep = await getRepurchaseMedian();
+  return { rows: rows.map((r) => { r.review = buildReview(r, medianRep); const m = maskFactory(r, !!f.unlocked); if (m.mainImage) m.mainImage = proxyImageUrl(m.mainImage); if (m.images) m.images = Object.fromEntries(Object.entries(m.images as Record<string, unknown>).map(([k, v]) => [k, proxyImageList(v)])); return m; }), total: cnt[0]?.c ?? 0, page, pageSize, category: categoryMatched };
 }
 
 function eq2(col: any, val: any) {
@@ -134,6 +137,9 @@ export async function findFactoryById(id: number, unlocked = false) {
   const db = getDb();
   const rows = await db.select().from(factories).where(eq(factories.id, id)).limit(1);
   if (!rows[0]) return null;
+  // V123（2026-12-02 罗总拍板）：推荐语不再读快照——快照与字段漂移（半数工厂数字对不上），改为当前字段实时组装
+  const medianRep = await getRepurchaseMedian();
+  rows[0].review = buildReview(rows[0], medianRep);
   const scores = await db
     .select()
     .from(factoryScores)
