@@ -1580,7 +1580,7 @@ export default function BuyerChat() {
     >
     {/* V120 设计包③：对话区取消大卡片、内容直接铺在渐变主区，宽度控制 1200px；
         lg 下侧边栏壳无顶栏，对话区占满视口高 */}
-    <div className="mx-auto flex h-[calc(100dvh-12rem)] w-full max-w-[1200px] flex-col px-4 py-4 lg:h-dvh lg:py-6">
+    <div className="mx-auto flex h-[calc(100dvh-4rem)] w-full max-w-[1200px] flex-col px-4 py-4 lg:h-dvh lg:py-6">
       {/* M3a 会话工具条：历史回放 + 新对话（V120：桌面端由侧边栏「最近」承担，本工具条仅移动端可见） */}
       <div className="mb-2 flex items-center justify-between lg:hidden">
         <button
@@ -1625,10 +1625,14 @@ export default function BuyerChat() {
       )}
       {/* 对话区（V120 设计包③：取消大卡片，内容直接铺在渐变主区） */}
       <div ref={scrollRef} className="sb-scroll flex-1 space-y-6 overflow-y-auto px-1 py-2 md:px-2">
-        {/* V106 图2：活跃探源卡吸顶——对话滚动时钉在顶部，实时状态始终可见 */}
+        {/* V106 图2：活跃探源卡吸顶——对话滚动时钉在顶部，实时状态始终可见；
+            V122（罗总 12-02）：实色遮挡层+渐变过渡尾——滚动内容从卡片下方经过时被完全遮住、不露底 */}
         {srPinned && latestSrId != null && (
-          <div className="sticky top-0 z-10 -mx-1 -mt-2 bg-gradient-to-b from-[#eef4fc] via-[#eef4fc]/95 to-transparent px-1 pt-2 pb-1 md:-mx-2 md:px-2">
-            <SourcingProgressCard requestId={latestSrId} liveOfferCount={srLiveOfferCount} />
+          <div className="sticky top-0 z-10 -mx-1 -mt-2 md:-mx-2">
+            <div className="bg-[#eef4fc] px-1 pt-2 pb-2 md:px-2">
+              <SourcingProgressCard requestId={latestSrId} liveOfferCount={srLiveOfferCount} />
+            </div>
+            <div aria-hidden="true" className="h-4 bg-gradient-to-b from-[#eef4fc] to-transparent" />
           </div>
         )}
         {turns.map((turn, i) =>

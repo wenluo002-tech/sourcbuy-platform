@@ -83,41 +83,42 @@ export function SourcingProgressCard({ requestId, liveOfferCount = 0 }: { reques
         </span>
         <span className="text-[11px] text-[var(--sb-ink-40)]">{v.requestNo}</span>
       </div>
+      {/* V122：横向胶囊步骤条——当前步骤高亮、已完成亮蓝勾、未到步骤置灰 */}
       <div className="mt-3 flex items-start gap-1 overflow-x-auto pb-1">
         {STEPS.map((s, i) => {
           const cnt = lastCountOf(s);
           const labelKey = COUNT_LABEL[s];
           // 对齐态：扫描步的事件流水还没写入，用本轮搜索的真实款数（口径=在售款，不是档案家数）
           const liveCnt = s === "scanned" && cnt == null && done(i) && liveOfferCount > 0 ? liveOfferCount : null;
+          const pillCls = done(i)
+            ? "bg-[var(--sb-brand)]/10 text-[var(--sb-brand)]"
+            : current(i)
+              ? "bg-[var(--sb-brand)] text-white shadow-[0_2px_6px_rgba(47,125,237,0.35)]"
+              : "bg-[#e2e8f0] text-[#94a3b8]";
           return (
-            <div key={s} className="flex shrink-0 items-start">
-              <div className="flex min-w-[64px] flex-col items-center text-center">
-                <span
-                  className={`h-2.5 w-2.5 rounded-full ${
-                    done(i) ? "bg-[var(--sb-brand)]" : current(i) ? "bg-[var(--sb-brand)] ring-4 ring-[var(--sb-brand)]/15" : "bg-[var(--sb-line)]"
-                  }`}
-                />
-                <span className={`mt-1.5 text-[11px] leading-tight ${done(i) || current(i) ? "font-medium text-[var(--sb-ink)]" : "text-[var(--sb-ink-40)]"}`}>
-                  {t(STEP_LABEL[s])}
-                </span>
-                <span className="mt-0.5 text-[10px] leading-tight text-[var(--sb-ink-40)]">
-                  {liveCnt != null
-                    ? t("sr.countOffer").replace("{n}", String(liveCnt))
-                    : done(i) && cnt != null && labelKey
-                      ? t(labelKey).replace("{n}", String(cnt))
-                      : current(i) && v.status !== "delivered"
-                        // 扫描已完成、粗筛未启动（P3 未上线）：如实说"排队中"，不谎称"进行中"
-                        ? v.status === "scanned" && s === "screened"
-                          ? t("sr.pending")
-                          : t("sr.running")
-                        : done(i) || current(i)
-                          ? ""
-                          : t("sr.pending")}
-                </span>
-              </div>
-              {i < STEPS.length - 1 && (
-                <span className={`mx-0.5 mt-[4px] h-px w-4 shrink-0 ${done(i) ? "bg-[var(--sb-brand)]" : "bg-[var(--sb-line)]"}`} />
-              )}
+            <div key={s} className="flex min-w-[64px] flex-1 flex-col items-center text-center">
+              <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] leading-tight font-medium ${pillCls}`}>
+                {done(i) && (
+                  <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2.5 6.2 4.8 8.5 9.5 3.5" />
+                  </svg>
+                )}
+                {t(STEP_LABEL[s])}
+              </span>
+              <span className={`mt-1 text-[10px] leading-tight ${done(i) || current(i) ? "text-[var(--sb-ink-40)]" : "text-[#b6c2d1]"}`}>
+                {liveCnt != null
+                  ? t("sr.countOffer").replace("{n}", String(liveCnt))
+                  : done(i) && cnt != null && labelKey
+                    ? t(labelKey).replace("{n}", String(cnt))
+                    : current(i) && v.status !== "delivered"
+                      // 扫描已完成、粗筛未启动（P3 未上线）：如实说"排队中"，不谎称"进行中"
+                      ? v.status === "scanned" && s === "screened"
+                        ? t("sr.pending")
+                        : t("sr.running")
+                      : done(i) || current(i)
+                        ? ""
+                        : t("sr.pending")}
+              </span>
             </div>
           );
         })}
@@ -126,7 +127,11 @@ export function SourcingProgressCard({ requestId, liveOfferCount = 0 }: { reques
         <span className="text-[11px] text-[var(--sb-ink-40)]">
           {v.slaHours != null ? t("sr.promised").replace("{n}", String(v.slaHours)) : t("sr.etaOnly")}
         </span>
-        <Link to={`/sourcing/${v.id}`} className="text-[12px] font-medium text-[var(--sb-brand)] hover:underline">
+        {/* V122（罗总 12-02 拍板）：蓝色渐变填充按钮——#6CA7FE→#317FEE、投影 rgba(90,155,249,0.3) Y4 模糊4、16px Bold 白字 */}
+        <Link
+          to={`/sourcing/${v.id}`}
+          className="rounded-xl bg-[linear-gradient(180deg,#6CA7FE_0%,#317FEE_100%)] px-5 py-2 text-[16px] font-bold text-white shadow-[0_4px_4px_rgba(90,155,249,0.3)] transition-opacity hover:opacity-90"
+        >
           {t("sr.viewDetail")}
         </Link>
       </div>

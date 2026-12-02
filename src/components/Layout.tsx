@@ -224,17 +224,20 @@ export default function Layout() {
         <main className={useSidebar ? "py-0" : "mx-auto max-w-6xl px-4 py-8"}>
           <Outlet />
         </main>
-        <footer className="border-t border-[var(--sb-rule)] py-10">
-          <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 text-center">
-            {/* V115 页脚（设计稿切图）：底部 logo + 铁律一句话；版本号锚点保留（罗总 11-24 要求） */}
-            <img src={logoFooter} alt="SourcBuy" className="h-9 w-auto opacity-90" />
-            <p className="text-xs text-[var(--sb-ink-60)]">
-              {t("footer.tagline")}
-            </p>
-            {/* 版本号页脚锚点：发版必升 src/version.ts，手机上直接核对新旧，平台流水号不作数 */}
-            <p className="text-[10px] tracking-[0.08em] text-[var(--sb-ink-40)]">{APP_VERSION}</p>
-          </div>
-        </footer>
+        {/* V122（罗总 12-02 拍板）：对话页沉浸式——footer 会撑出第二层滚动、破坏输入区吸底，/buyer 不渲染 */}
+        {pathname !== "/buyer" && (
+          <footer className="border-t border-[var(--sb-rule)] py-10">
+            <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 text-center">
+              {/* V115 页脚（设计稿切图）：底部 logo + 铁律一句话；版本号锚点保留（罗总 11-24 要求） */}
+              <img src={logoFooter} alt="SourcBuy" className="h-9 w-auto opacity-90" />
+              <p className="text-xs text-[var(--sb-ink-60)]">
+                {t("footer.tagline")}
+              </p>
+              {/* 版本号页脚锚点：发版必升 src/version.ts，手机上直接核对新旧，平台流水号不作数 */}
+              <p className="text-[10px] tracking-[0.08em] text-[var(--sb-ink-40)]">{APP_VERSION}</p>
+            </div>
+          </footer>
+        )}
       </div>
     </div>
   );
