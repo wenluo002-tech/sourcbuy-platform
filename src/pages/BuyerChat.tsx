@@ -11,7 +11,7 @@ import ProductDrawer from "@/components/ProductDrawer";
 import { SourcingProgressCard } from "@/components/SourcingProgressCard";
 import { compressImageToDataURL } from "@/lib/imageCompress";
 // V120 AI 对话页设计包资产（包③④切图入库）
-import chatGradientBg from "@/assets/chat/chat-gradient-bg.png";
+// V126（罗总 12-02）：渐变背景图下线，页面底改纯色 #F3F8FC
 import iconUploadOff from "@/assets/chat/上传icon-未激活.svg";
 import iconUploadOn from "@/assets/chat/上传icon-激活.svg";
 import iconAiPick from "@/assets/chat/AI优选icon.svg";
@@ -1635,10 +1635,7 @@ export default function BuyerChat() {
   }, [newReq]);
 
   return (
-    <div
-      className="w-full bg-cover bg-top"
-      style={{ backgroundImage: `url(${chatGradientBg})` }}
-    >
+    <div className="w-full bg-[#F3F8FC]">
     {/* V120 设计包③：对话区取消大卡片、内容直接铺在渐变主区，宽度控制 1200px；
         lg 下侧边栏壳无顶栏，对话区占满视口高 */}
     <div className="mx-auto flex h-[calc(100dvh-4rem)] w-full max-w-[1200px] flex-col px-4 py-4 lg:h-dvh lg:py-6">
@@ -1684,18 +1681,19 @@ export default function BuyerChat() {
           )}
         </div>
       )}
-      {/* 对话区（V120 设计包③：取消大卡片，内容直接铺在渐变主区） */}
-      <div ref={scrollRef} className="sb-scroll flex-1 space-y-6 overflow-y-auto px-1 py-2 md:px-2">
-        {/* V106 图2：活跃探源卡吸顶——对话滚动时钉在顶部，实时状态始终可见；
-            V122（罗总 12-02）：实色遮挡层+渐变过渡尾——滚动内容从卡片下方经过时被完全遮住、不露底 */}
-        {srPinned && latestSrId != null && (
-          <div className="sticky top-0 z-10 -mx-1 -mt-2 md:-mx-2">
-            <div className="bg-[#eef4fc] px-1 pt-2 pb-2 md:px-2">
-              <SourcingProgressCard requestId={latestSrId} liveOfferCount={srLiveOfferCount} />
-            </div>
-            <div aria-hidden="true" className="h-4 bg-gradient-to-b from-[#eef4fc] to-transparent" />
+      {/* V126（罗总 12-02）：活跃探源卡移出滚动区、固定在滚动口正上方——对话滚动时实时状态始终可见，
+          滚动内容结构上不可能从卡片上方露出；渐变尾与纯色底 #F3F8FC 同色，边缘零接缝 */}
+      {srPinned && latestSrId != null && (
+        <div className="relative z-20">
+          <div className="px-1 pb-2 md:px-2">
+            <SourcingProgressCard requestId={latestSrId} liveOfferCount={srLiveOfferCount} />
           </div>
-        )}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-4 bg-gradient-to-b from-[#F3F8FC] to-transparent" />
+        </div>
+      )}
+      {/* 对话区（V120 设计包③：取消大卡片，内容直接铺在渐变主区）
+          V126：探源卡吸顶时顶 padding 加高至 24px，首条内容起点避开渐变尾 */}
+      <div ref={scrollRef} className={`sb-scroll flex-1 space-y-6 overflow-y-auto px-1 pb-2 md:px-2 ${srPinned && latestSrId != null ? "pt-6" : "pt-2"}`}>
         {turns.map((turn, i) =>
           turn.role === "user" ? (
             <div key={i} className="flex justify-end">
