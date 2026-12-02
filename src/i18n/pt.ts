@@ -944,6 +944,7 @@ export const pt = {
     buyerComment: "Comentário do comprador experiente",
     buyerCommentAir: "Esta carga é pequena; aéreo fica mais barato e rápido, é este. Quando o volume subir (100 kg+), marítimo baixa mais o preço final; volte para recalcular.",
     breakdown: "Detalhe item a item · Breakdown",
+    breakdownFor: "Plano atual: {label} ({transit})",
     ddpYes: "DDP com impostos",
     ddpNo: "sem impostos",
     grandTotal: "Total do preço final",

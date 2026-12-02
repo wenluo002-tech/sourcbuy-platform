@@ -514,6 +514,7 @@ export const zhCalc = {
   buyerCommentAir:
     "这票货量级小，空运又省又快，就是它了。等量起来（百公斤级以上），海运能把到手价再压一截，到时候来找我重算。",
   breakdown: "逐行明细 · Breakdown",
+  breakdownFor: "当前方案：{label}（{transit}）",
   ddpYes: "DDP 包税",
   ddpNo: "不含税",
   grandTotal: "到手价合计",

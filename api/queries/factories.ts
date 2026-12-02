@@ -485,9 +485,35 @@ export async function calcLandedPrice(input: LandedPriceInput) {
   }
 
   // ============ 通用估算渠道（未接入真实价卡的国家）============
-  const genericChannel = (["express", "line", "sea"].includes(input.channel) ? input.channel : "line") as "express" | "line" | "sea";
   const hasDims =
     !!input.dimCm && input.dimCm.l > 0 && input.dimCm.w > 0 && input.dimCm.h > 0;
+
+  // 三渠道同口径对比先算出来：auto（用户未指定渠道）直接采纳老采购推荐渠道，
+  // 明细与「性价比之选」卡片天然一致——此前 auto 静默落 line（空派），明细跟推荐卡对不上（罗总 12-02 圈注）
+  const fixed = { purchaseUsd, commissionFee: commission.fee };
+  const channels = (["express", "line", "sea"] as const).map((c) => {
+    const cc = channelChargeable(c, input, hasDims);
+    const t = channelTotal(c, cc.chargeable, fixed);
+    return {
+      channel: c,
+      label: CHANNEL_LABEL[c],
+      chargeableKg: r2(cc.chargeable),
+      freight: t.freight,
+      total: t.total,
+      transit: CHANNEL_TRANSIT[c],
+      mode: (c === "sea" ? "sea" : "air") as "air" | "sea",
+      speedTag: null as string | null,
+    };
+  });
+  const totalsMap = Object.fromEntries(channels.map((c) => [c.channel, c.total])) as Record<
+    "express" | "line" | "sea",
+    number
+  >;
+  const neutralKg = Math.max(...channels.map((c) => c.chargeableKg));
+  const rec = recommendChannel(neutralKg, totalsMap);
+  const explicitChannel = (["express", "line", "sea"].includes(input.channel) ? input.channel : null) as
+    | "express" | "line" | "sea" | null;
+  const genericChannel = explicitChannel ?? rec.channel;
 
   const cur = channelChargeable(genericChannel, input, hasDims);
   const chargeableWeight = cur.chargeable;
@@ -517,29 +543,6 @@ export async function calcLandedPrice(input: LandedPriceInput) {
     { key: "lastMile", label: "尾程派送", amount: r2(lastMile) },
   ];
   const total = r2(lines.reduce((s, l) => s + l.amount, 0));
-
-  // 老采购渠道建议：三渠道同口径对比 + 推荐（按计费重档位与差价校验）
-  const fixed = { purchaseUsd, commissionFee: commission.fee };
-  const channels = (["express", "line", "sea"] as const).map((c) => {
-    const cc = channelChargeable(c, input, hasDims);
-    const t = channelTotal(c, cc.chargeable, fixed);
-    return {
-      channel: c,
-      label: CHANNEL_LABEL[c],
-      chargeableKg: r2(cc.chargeable),
-      freight: t.freight,
-      total: t.total,
-      transit: CHANNEL_TRANSIT[c],
-      mode: (c === "sea" ? "sea" : "air") as "air" | "sea",
-      speedTag: null as string | null,
-    };
-  });
-  const totalsMap = Object.fromEntries(channels.map((c) => [c.channel, c.total])) as Record<
-    "express" | "line" | "sea",
-    number
-  >;
-  const neutralKg = Math.max(...channels.map((c) => c.chargeableKg));
-  const rec = recommendChannel(neutralKg, totalsMap);
 
   return {
     lines,

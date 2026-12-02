@@ -130,8 +130,13 @@ export default function Calculator() {
   const seas = compare
     .filter((c) => c.mode === "sea")
     .sort((a, b) => a.total - b.total);
+  // auto 模式明细=推荐渠道（V129 起服务端口径），当前方案回落到推荐渠道，保证永远有一张卡是「已选中」态
   const currentChannelId =
-    q.data?.realChannel?.id ?? (submitted && submitted.channel !== "auto" ? submitted.channel : null);
+    q.data?.realChannel?.id ??
+    (submitted && submitted.channel !== "auto" ? submitted.channel : null) ??
+    q.data?.channelAdvice.recommended ??
+    null;
+  const currentPlan = compare.find((c) => c.channel === currentChannelId) ?? null;
   const isAuto = submitted?.channel === "auto";
 
   return (
@@ -357,7 +362,9 @@ export default function Calculator() {
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {/* 性价比卡：深海军蓝，全场视觉焦点 */}
                 <div
-                  className="sb-rise rounded-xl p-6 text-white"
+                  className={`sb-rise rounded-xl p-6 text-white ${
+                    currentChannelId === budget.channel ? "ring-2 ring-[var(--sb-sky)] ring-offset-2 ring-offset-[var(--sb-paper)]" : ""
+                  }`}
                   style={{ background: "var(--sb-navy)", "--sb-delay": "0ms" } as React.CSSProperties}
                 >
                   <div className="flex items-center justify-between">
@@ -418,7 +425,11 @@ export default function Calculator() {
                 {/* 时效卡：白底细边，与推荐卡形成明暗对照 */}
                 {fastest && fastest.channel !== budget.channel ? (
                   <div
-                    className="sb-rise rounded-xl border border-black/10 bg-white p-6"
+                    className={`sb-rise rounded-xl border bg-white p-6 ${
+                      currentChannelId === fastest.channel
+                        ? "border-[var(--sb-brand)] ring-2 ring-[var(--sb-brand)]/25 ring-offset-2 ring-offset-[var(--sb-paper)]"
+                        : "border-black/10"
+                    }`}
                     style={{ "--sb-delay": "80ms" } as React.CSSProperties}
                   >
                     <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-black/45">
@@ -482,6 +493,15 @@ export default function Calculator() {
                 </span>
               )}
             </div>
+            {/* 方案归属行：明细永远说清自己在算哪张卡（罗总 12-02 圈注） */}
+            {currentPlan && (
+              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--sb-brand-soft)] px-3 py-1 text-xs font-medium text-[var(--sb-brand)]">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="m3 8.5 3.2 3L13 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                {t("calc.breakdownFor", { label: currentPlan.label, transit: currentPlan.transit })}
+              </p>
+            )}
             <div className="mt-5">
               {q.data.lines.map((l) => (
                 <div key={l.key} className="flex items-baseline justify-between gap-4 border-b border-black/[0.06] py-2.5">

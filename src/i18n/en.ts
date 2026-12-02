@@ -513,6 +513,7 @@ const enCalc: Messages["calc"] = {
   buyerCommentAir:
     "Small lot — air is both cheaper and faster here. Once volume builds (100 kg+), sea can press the landed cost down further; come back and I'll re-run it.",
   breakdown: "Breakdown",
+  breakdownFor: "Current plan: {label} ({transit})",
   ddpYes: "DDP (duties included)",
   ddpNo: "Duties excluded",
   grandTotal: "Landed total",

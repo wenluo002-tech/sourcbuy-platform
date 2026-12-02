@@ -944,6 +944,7 @@ export const fr = {
     buyerComment: "L'avis de l'acheteur senior",
     buyerCommentAir: "Ce colis est petit : l'avion est à la fois moins cher et plus rapide, c'est lui. Quand les volumes décollent (100 kg et plus), le maritime fait baisser encore le prix rendu — revenez me voir pour recalculer.",
     breakdown: "Détail ligne par ligne · Breakdown",
+    breakdownFor: "Formule actuelle : {label} ({transit})",
     ddpYes: "DDP taxes incluses",
     ddpNo: "Hors taxes",
     grandTotal: "Total du prix rendu",
