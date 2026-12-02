@@ -31,6 +31,11 @@ function detect(): Lang {
     const saved = localStorage.getItem("sb-lang");
     if (isLang(saved)) return saved;
   } catch { /* 私密模式等场景 */ }
+  // V131 SSR：手动选择同时写 cookie（setLang），服务端渲染也能读到，SSR/CSR 语言一致不闪跳
+  try {
+    const m = typeof document !== "undefined" ? /(?:^|;\s*)sb-lang=([a-z]{2})/.exec(document.cookie) : null;
+    if (m && isLang(m[1])) return m[1];
+  } catch { /* ignore */ }
   // 服务端注入的提示（IP 归属地 + Accept-Language 综合判断，见 boot.ts）
   const hint = (globalThis as any).__SB_LANG_HINT__;
   if (isLang(hint)) return hint;
@@ -53,6 +58,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLang = (l: Lang) => {
     setLangState(l);
     try { localStorage.setItem("sb-lang", l); } catch { /* ignore */ }
+    // V131：cookie 双写——服务端 SSR 可读（localStorage 服务端够不着）
+    try { document.cookie = `sb-lang=${l};path=/;max-age=31536000;SameSite=Lax`; } catch { /* ignore */ }
   };
   useEffect(() => {
     document.documentElement.lang = HTML_LANG[lang];

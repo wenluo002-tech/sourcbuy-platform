@@ -38,8 +38,11 @@ export default function Layout() {
   const isHome = pathname === "/";
   const useSidebar = isHome || pathname === "/radar" || pathname === "/factories" || pathname === "/buyer" || pathname.startsWith("/verify");
   const [railCollapsed, setRailCollapsed] = useState(() => {
-    const stored = localStorage.getItem("sb.sidebar");
-    if (stored) return stored !== "expanded";
+    // SSR 防护：服务端渲染无 localStorage（V131 GEO/SSR 夹层）
+    try {
+      const stored = localStorage.getItem("sb.sidebar");
+      if (stored) return stored !== "expanded";
+    } catch { /* SSR 或隐私模式 */ }
     return pathname !== "/buyer"; // 对话页默认展开态（设计稿基态）
   });
   // 路由切换且用户未显式选择过时，跟随路由默认态（进对话页自动展开，回营销页自动收起）；

@@ -367,8 +367,9 @@ process.on("unhandledRejection", (reason) => {
 
 if (env.isProduction) {
   const { serve } = await import("@hono/node-server");
-  const { serveStaticFiles } = await import("./lib/vite");
-  serveStaticFiles(app);
+  // V131 GEO/SSR：静态资源 + Vike renderPage（首页/工厂详情 SSR，其余 CSR 壳）
+  const { serveSsrAndStatic } = await import("./lib/ssrServe");
+  await serveSsrAndStatic(app);
 
   const port = parseInt(process.env.PORT || "3000");
   serve({ fetch: app.fetch, port }, () => {
