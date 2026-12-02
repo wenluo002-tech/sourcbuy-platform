@@ -39,6 +39,9 @@ async function collectZh(page: Page): Promise<string[]> {
     document.querySelectorAll("body *").forEach((el) => {
       // 白名单：语言选择器等按国际惯例保留原名的元素（data-i18n-skip 子树）不扫
       if (el.closest("[data-i18n-skip]")) return;
+      // V131：script/style/noscript 的文本节点不扫——Vike 注入的 pageContext/脱水数据 JSON
+      // 含中文数据（打码厂名等），非用户可见文案，不属于"界面中文残留"口径
+      if (el.tagName === "SCRIPT" || el.tagName === "STYLE" || el.tagName === "NOSCRIPT") return;
       for (const node of Array.from(el.childNodes)) {
         if (node.nodeType === 3) {
           const tx = node.textContent?.trim();
