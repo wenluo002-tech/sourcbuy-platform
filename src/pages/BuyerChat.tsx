@@ -554,28 +554,89 @@ function SourcingStatus() {
   );
 }
 
-/* V120 设计包⑤完成态（参考图 3.3a）：答卡顶「已完成关键词"xx"的 AI 全球购物搜索分析」可折叠，
-   展开=六步全勾卡。仅本轮实时会话挂（回放回合无接口过程可陈述，不补演）。 */
-function ProcessDoneCard({ kw }: { kw: string }) {
+/* V125「思考过程」折叠面板（罗总 12-02 拍板）：参考 ChatGPT o1 / DeepSeek 思考过程交互——
+   默认折叠（「▸ 已完成 6 步采购分析（点击展开）」），置于结果气泡正上方，第一视觉焦点留给结果；
+   展开为轻量时间轴（小点+小字+弱色），不做重 ✅ 清单。仅本轮实时会话挂（回放回合不补演）。
+   证据链口径：六步描述从本轮真实结果字段（工厂产地/年限/复购、在售货源数、价格带、主推档位）
+   拼装——有数据才动态，缺数据回落静态模板，绝不编。 */
+function ProcessDoneCard({ turn }: { turn: Turn }) {
   const { t } = useT();
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
+  const steps = t("chat.procSteps") as { label: string; desc: string }[];
+  // 证据链拼装：每一步的 desc 优先用本轮结构化结果，拿不到的回落静态模板
+  const fs = turn.factories ?? [];
+  const ev: (string | null)[] = steps.map(() => null);
+  // ① 理解需求：意图抽取的真实字段
+  const want = [turn.echoIntent?.product, turn.quantity ?? (turn.echoIntent?.quantity != null ? String(turn.echoIntent.quantity) : null), turn.echoIntent?.destination, turn.echoIntent?.region]
+    .filter(Boolean) as string[];
+  if (want.length) ev[0] = t("chat.procEvNeed", { what: want.join(" · ") });
+  // ③ 匹配货源与厂：产地去重 + 家数 + 有这款在售记录的厂数（最硬证据，有才说）
+  if (fs.length) {
+    const locs = [...new Set(fs.map((f) => f.location).filter(Boolean) as string[])].slice(0, 3);
+    const linkedN = fs.filter((f) => f.matchBasis === "productLinked").length;
+    ev[2] = t("chat.procEvMatch", {
+      n: fs.length,
+      locs: locs.length ? locs.join(" / ") : t("chat.procEvLocsFallback"),
+      linked: linkedN > 0 ? t("chat.procEvMatchLinked", { k: linkedN }) : "",
+      offers: turn.products?.length ? t("chat.procEvMatchOffers", { m: turn.products.length }) : "",
+    });
+    // ④ 资质核验：年限区间 + 最高复购率（只报真实存在的维度）
+    const years = fs.map((f) => f.years).filter((y): y is number => y != null && y > 0);
+    const reps = fs.map((f) => f.repurchaseRate).filter((r): r is number => r != null && r > 0);
+    const bits: string[] = [];
+    if (years.length) bits.push(t("chat.procEvYears", { min: Math.min(...years), max: Math.max(...years) }));
+    if (reps.length) bits.push(t("chat.procEvRep", { v: Math.max(...reps) }));
+    if (bits.length) ev[3] = t("chat.procEvVerify", { n: fs.length, details: bits.join(" · ") });
+  }
+  // ⑤ 价值与风险：真实价格带下限（主推大卡阶梯价优先，商品墙兜底）
+  const tierPrices = turn.product?.offer.priceTiers.map((p) => p.price).filter((n) => n > 0) ?? [];
+  const offerPrices = (turn.products ?? []).map((p) => p.promotionPrice ?? p.price).filter((n) => n > 0);
+  const minPrice = [...tierPrices, ...offerPrices].reduce<number | null>((a, b) => (a == null || b < a ? b : a), null);
+  if (minPrice != null) ev[4] = t("chat.procEvValue", { p: minPrice });
+  // ⑥ 成案推荐：主推档位定性（不抛分数）。topPick.tier 是后端本地化标签（en=Silver 等），
+  // 工厂卡 tier 是中文枚举——两种形态都解析，兜死键不吐
+  const topTierRaw = turn.topPick?.tier ?? fs[0]?.tier ?? null;
+  const TIER_ENUMS = ["金标", "银标", "铜标", "优选", "培育"];
+  const tierText = (() => {
+    if (!topTierRaw) return null;
+    const directKey = `home.tierName.${topTierRaw}`;
+    const direct = t(directKey);
+    if (direct !== directKey) return direct;
+    for (const e of TIER_ENUMS) {
+      if (t(`home.tierName.${e}`) === topTierRaw) return t(`home.tierName.${e}`);
+    }
+    return topTierRaw;
+  })();
+  if (tierText) ev[5] = t("chat.procEvFinal", { tier: tierText });
+
   return (
-    <div className="space-y-3" data-testid="process-done">
+    <div className="max-w-[94%]" data-testid="process-done">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex items-center gap-1.5 text-left text-sm font-medium text-[#1B2337] transition-colors hover:text-[#2F7DED]"
+        className="flex items-center gap-1.5 text-left text-[13px] font-medium text-[#8693AB] transition-colors hover:text-[#2F7DED]"
       >
-        <span>{t("chat.procDone", { kw: kw.length > 30 ? kw.slice(0, 30) + "…" : kw })}</span>
         <svg
-          width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden
-          className={`shrink-0 transition-transform duration-150 ${open ? "" : "rotate-180"}`}
+          width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden
+          className={`shrink-0 transition-transform duration-150 ${open ? "rotate-90" : ""}`}
         >
-          <path d="m2.5 7.5 3.5-3.5 3.5 3.5" stroke="#8693AB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m4 2.5 4 3.5-4 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
+        <span>{t("chat.procDoneShort", { n: steps.length })}</span>
+        <span className="text-[11px] text-[#B4C0D4]">{open ? t("chat.procCollapse") : t("chat.procExpand")}</span>
       </button>
-      {open && <ProcessStepList lit={6} done />}
+      {open && (
+        <ol className="mt-2 space-y-2 border-l border-[#D6E4F8] pl-3.5">
+          {steps.map((s, i) => (
+            <li key={s.label} className="relative">
+              <span aria-hidden className="absolute -left-[17.5px] top-[7px] h-[5px] w-[5px] rounded-full bg-[#A8C7F5]" />
+              <p className="text-[12px] font-medium leading-snug text-[#5b7191]">{s.label}</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-[#8693AB]">{ev[i] ?? s.desc}</p>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
@@ -1686,14 +1747,19 @@ export default function BuyerChat() {
                 />
               )}
 
+              {/* V125 思考过程折叠面板：置于结果气泡正上方、默认折叠（信任背书位），第一视觉焦点留给结果 */}
+              {turn.processKw && <ProcessDoneCard turn={turn} />}
+
+              {/* V125 过渡引导语：过程与结果之间的衔接句（两框都在时才挂） */}
+              {turn.processKw && turn.content && !turn.confirm && (
+                <p className="max-w-[94%] text-[12px] text-[var(--sb-ink-40)]">{t("chat.procLead")}</p>
+              )}
+
               {turn.content && !turn.confirm ? (
                 <div className="max-w-[94%] border-l-2 border-[var(--sb-brand)]/60 pl-4 text-sm leading-[1.75] whitespace-pre-wrap text-[var(--sb-ink)]">
                   {turn.content}
                 </div>
               ) : null}
-
-              {/* V120 设计包⑤完成态：寻源回合答卡顶「已完成…搜索分析」六步折叠卡（仅实时回合） */}
-              {turn.processKw && <ProcessDoneCard kw={turn.processKw} />}
 
               {/* 「我理解的需求」来源行：AI 推断的字段亮明身份（不编数据铁律的界面化） */}
               {turn.intentSources && <IntentEcho sources={turn.intentSources} intent={turn.echoIntent} />}

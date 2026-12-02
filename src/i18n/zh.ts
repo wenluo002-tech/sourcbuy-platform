@@ -33,6 +33,21 @@ export const zhChat = {
     { label: "分析采购价值与风险", desc: "综合比较出厂价格、销量、产品信息及供应商表现，识别潜在采购风险" },
     { label: "优化并推荐采购方案", desc: "汇总最优匹配，输出可执行的采购建议与到手价路径" },
   ],
+  // V125「思考过程」折叠面板（罗总 12-02 拍板）：默认折叠置于结果上方；证据链描述从本轮真实结果拼装，缺数据回落静态模板
+  procDoneShort: "已完成 {n} 步采购分析",
+  procExpand: "（点击展开）",
+  procCollapse: "（点击收起）",
+  procLead: "刚刚为您跑完以下分析，核心结论如下：",
+  procEvNeed: "已解析采购需求：{what}",
+  procEvMatch: "已锁定 {locs} {n} 家源头工厂，严选库交叉验证{linked}{offers}",
+  procEvMatchLinked: "，{k} 家有这款在售记录（实时核对）",
+  procEvMatchOffers: "；同步检索到 {m} 款真实在售货源",
+  procEvLocsFallback: "多产区",
+  procEvVerify: "已核验 {n} 家工厂资质：{details}",
+  procEvYears: "诚信年限 {min}–{max} 年",
+  procEvRep: "最高复购率 {v}%",
+  procEvValue: "比对在售市场价（¥{p} 起），规避无现货高溢价工厂；已开启平台双检与先行赔付保障",
+  procEvFinal: "已锁定{tier}工厂为主推，推荐理由与到手价路径已生成",
   // V120 设计包④：三胶囊分段控制器（全球热销一期置灰——等数据接入排产，罗总拍板）
   tabHotSoon: "即将上线",
   // V120 设计包：工厂大卡属性行 + 推荐理由条 + 平铺商品卡价格行

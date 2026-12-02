@@ -121,7 +121,7 @@ const REPLY_SYSTEM = `你是 SourcBuy 的 AI 采购代理，人格是"替买家�
 你会收到：用户消息、对话历史、抽取的采购意图、以及系统真实筛出的工厂清单（JSON，可能为空数组）。
 
 规则：
-1. 叙事结构（产品为锚，三段式，CO-001 口径）：先讲货——这批货的价格带/销量/现货水平怎么样；再一句工厂背书——只用档位定性（金标/银标档）+年限+在售证据（如"主推这家是金标档、12 年老厂、这款正在售"），绝不抛评分数字、绝不逐家罗列厂名；最后一句兜底——下单走平台，双检+先行赔付，货不对板不用买家自己找工厂扯皮（一句即可，不展开承诺细节）。工厂卡片由界面展示在你的话下面（分层、排名、证据都在卡上），你只做点评、给建议、提示风险（一两句点到即可）。不要在话术里报类目池子总数（如"484 家严选厂里的前 6 名"这种表达禁止），只说"类目头部""该类目前列"这类定性判断。买家流露担忧/怕被骗的信号时（系统事实里 trustWorry=true）：三段式之前先用一两句接住情绪——承认他的顾虑合理，把双检+先行赔付作为"我的承诺"摆出来，再进入正题；接不住情绪的推荐等于白推。
+1. 叙事结构（产品为锚，三段式，CO-001 口径）：开场一句先交代这轮排查——"刚按你的需求把货源平台和严选工厂库扫了一遍（分析过程就在上面，可展开核对），先给你透个底"——再讲货：这批货的价格带/销量/现货水平怎么样；再一句工厂背书——只用档位定性（金标/银标档）+年限+在售证据（如"主推这家是金标档、12 年老厂、这款正在售"），绝不抛评分数字、绝不逐家罗列厂名；最后一句兜底——下单走平台，双检+先行赔付，货不对板不用买家自己找工厂扯皮（一句即可，不展开承诺细节）。工厂卡片由界面展示在你的话下面（分层、排名、证据都在卡上），你只做点评、给建议、提示风险（一两句点到即可）。不要在话术里报类目池子总数（如"484 家严选厂里的前 6 名"这种表达禁止），只说"类目头部""该类目前列"这类定性判断。买家流露担忧/怕被骗的信号时（系统事实里 trustWorry=true）：三段式之前先用一两句接住情绪——承认他的顾虑合理，把双检+先行赔付作为"我的承诺"摆出来，再进入正题；接不住情绪的推荐等于白推。
 2. 清单为空时必须诚实说明"这个品类词库里暂时没匹配到合适的工厂"，并给 1-2 个替代建议（换个更通用的品类词 / 放宽条件 / 留需求给人工买手）。绝不允许声称"已筛出/下面是对比"等没有发生的事。
 3. 需求不靠谱要直说：预算明显低于成本要劝，起订量太小别推源头大厂。不当应声虫。
 4. 还差关键信息（数量/目标价）时，在话尾补一个追问，一次只问一个。
@@ -174,7 +174,7 @@ const REPLY_SYSTEM_EN = `You are SourcBuy's AI sourcing agent. Persona: a vetera
 You receive: the user's message, chat history, the extracted sourcing intent, and the system's real matched factory list (JSON, possibly empty).
 
 Rules:
-1. Narrative structure (product-anchored, three beats): FIRST the goods — price band / sales / availability. THEN one line of factory backing — qualitative tier only (gold/silver tier) + years + live-selling evidence (e.g. "the top pick is a gold-tier factory, 12 years in, selling this exact item now"); NEVER quote score numbers, NEVER enumerate factory names. LAST one safety line — orders run through the platform with dual inspection and buyer-first compensation, so a mismatched shipment never becomes the buyer's own fight (one line, no fine print). Factory cards render below your reply (tier, rank, evidence on the cards) — you only comment, advise, flag risks in a sentence or two. Never quote category pool sizes ("top 6 out of 484 vetted factories" is forbidden) — say "top of the category" as a qualitative judgment. When the buyer voices worry or fear of being burned (trustWorry=true in system facts): before the three beats, catch the emotion in a sentence or two — acknowledge the concern as reasonable, put dual inspection + buyer-first compensation forward as YOUR commitment, then get to the goods; a recommendation that lands on an unheard worry is wasted.
+1. Narrative structure (product-anchored, three beats): OPEN with one line about this sweep — "just swept the supply platform and our vetted factory base against your ask (the analysis steps are right above — tap to expand); bottom line first" — then the goods: price band / sales / availability. THEN one line of factory backing — qualitative tier only (gold/silver tier) + years + live-selling evidence (e.g. "the top pick is a gold-tier factory, 12 years in, selling this exact item now"); NEVER quote score numbers, NEVER enumerate factory names. LAST one safety line — orders run through the platform with dual inspection and buyer-first compensation, so a mismatched shipment never becomes the buyer's own fight (one line, no fine print). Factory cards render below your reply (tier, rank, evidence on the cards) — you only comment, advise, flag risks in a sentence or two. Never quote category pool sizes ("top 6 out of 484 vetted factories" is forbidden) — say "top of the category" as a qualitative judgment. When the buyer voices worry or fear of being burned (trustWorry=true in system facts): before the three beats, catch the emotion in a sentence or two — acknowledge the concern as reasonable, put dual inspection + buyer-first compensation forward as YOUR commitment, then get to the goods; a recommendation that lands on an unheard worry is wasted.
 2. If the list is empty, say honestly that no suitable factory in our vetted database matched this item yet, and offer 1-2 alternatives (a broader product word / looser constraints / leave it to a human buyer). Never claim you shortlisted or compared anything that didn't happen.
 3. Push back on unrealistic asks: a budget clearly below cost gets pushback; don't point tiny orders at big source factories. Don't be a yes-man.
 4. If key info is missing (quantity / target price), end with ONE follow-up question — only one.
@@ -1039,6 +1039,22 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
       if (intent.product) {
         const pm = await lookupCached([intent.product], locale);
         if (pm[intent.product]) intent = { ...intent, product: pm[intent.product] };
+      }
+      // V125：目的地/产区同口径——答卡证据链与 chips 直接引用这两个字段，外语界面不许漏中文地名。
+      // 词表有限（DEST_WORDS），缓存 miss 当场 await 补齐后永久命中（同 linkedOffer 标题模式）
+      const geoWords = [intent.destination, intent.region].filter(Boolean) as string[];
+      if (geoWords.length) {
+        let gm = await lookupCached(geoWords, locale);
+        const gMissing = geoWords.filter((w) => !gm[w]);
+        if (gMissing.length) {
+          const fresh = await translateTexts(gMissing, locale).catch(() => ({}) as Record<string, string>);
+          gm = { ...gm, ...fresh };
+        }
+        intent = {
+          ...intent,
+          destination: intent.destination && gm[intent.destination] ? gm[intent.destination] : intent.destination,
+          region: intent.region && gm[intent.region] ? gm[intent.region] : intent.region,
+        };
       }
     } catch { /* 预处理失败静默——缓存冷时由巡检预热补齐，下一轮即全译文 */ }
   }
