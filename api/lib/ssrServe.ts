@@ -86,11 +86,16 @@ export async function serveSsrAndStatic(app: App) {
   // 静态资源（Vike 客户端产物在 dist/client；cwd 为部署根，与旧 ./dist 约定一致）
   app.use("*", serveStatic({ root: "./dist/client" }));
 
-  // HTML 请求 → Vike renderPage（SSR/CSR 壳由页面配置决定）
+  // HTML 请求 → Vike renderPage（SSR/CSR 壳由 URL 白名单决定）
+  // 判定：Accept 显式要 HTML，或页面路径（无扩展名）+ 通配/空 Accept（curl、监控探针、部分爬虫）。
+  // HEAD 同 GET 处理（Hono 自动剥 body）——否则健康检查/预检全部 404。
   app.use("*", async (c, next) => {
-    if (c.req.method !== "GET") return next();
+    if (c.req.method !== "GET" && c.req.method !== "HEAD") return next();
     const accept = c.req.header("accept") ?? "";
-    if (!accept.includes("text/html")) return next();
+    const lastSeg = c.req.path.split("/").pop() ?? "";
+    const looksLikePage = !lastSeg.includes(".");
+    const wantsHtml = accept.includes("text/html") || accept === "" || accept === "*/*";
+    if (!wantsHtml || !looksLikePage) return next();
     if (!ssrReady) return c.text("Service Unavailable", 503);
     try {
       const langHint = detectLangHint(
