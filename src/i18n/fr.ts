@@ -875,7 +875,7 @@ export const fr = {
     footnote: "Les prix et le stock proviennent des données en temps réel des usines (vérifiés quotidiennement) ; avant la commande, un acheteur senior revérifie le prix. Achetez trop cher ou par erreur, on vous couvre."
   },
   calc: {
-    eyebrow: "Calculateur du coût rendu (Landed Cost)",
+    eyebrow: "Estimation du transport | Devis instantané",
     h1: "Estimation du prix rendu",
     sub: "Prix usine, transport intérieur, fret international, droits de douane, dernier kilomètre, commission de fulfillement — détaillé ligne par ligne, sans frais cachés.",
     fromProduct: "Prix unitaire usine {qty} repris depuis la fiche produit, poids par défaut pour l'estimation, ajustable directement ; si les dimensions sont vides, facturation au poids réel — pour les colis volumineux, renseignez les dimensions.",
@@ -884,6 +884,9 @@ export const fr = {
     unitPrice: "Prix unitaire usine (¥ RMB)",
     quantity: "Quantité achetée (pièces)",
     weight: "Poids réel par pièce (kg)",
+    phUnitPrice: "Saisir le prix unitaire usine (¥ RMB)",
+    phQuantity: "Saisir la quantité d'achat",
+    phWeight: "Saisir le poids réel par pièce",
     dest: "Pays/zone de destination",
     destUndecided: "Non déterminé (estimation au tarif moyen du canal)",
     dims: "Dimensions par pièce : L×l×H (cm, facultatif)",

@@ -442,7 +442,7 @@ export const zhProduct = {
 };
 
 export const zhCalc = {
-  eyebrow: "Landed Cost Calculator",
+  eyebrow: "运输估算｜一键即时报价",
   h1: "到手价试算",
   sub: "出厂价、国内段、国际运费、关税、尾程、履约佣金，逐行列示，没有隐藏费用。",
   fromProduct:
@@ -452,6 +452,9 @@ export const zhCalc = {
   unitPrice: "出厂单价（¥ 人民币）",
   quantity: "采购数量（件）",
   weight: "单件实重（kg）",
+  phUnitPrice: "请输入出厂单价（¥人民币）",
+  phQuantity: "请输入采购数量",
+  phWeight: "请输入单件货品实际重量",
   dest: "目的地国家/地区",
   destUndecided: "未确定（按渠道均价估算）",
   dims: "单件尺寸 长×宽×高（cm，选填）",

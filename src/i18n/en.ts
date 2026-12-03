@@ -441,7 +441,7 @@ const enProduct: Messages["product"] = {
 };
 
 const enCalc: Messages["calc"] = {
-  eyebrow: "Landed Cost Calculator",
+  eyebrow: "Shipping Estimate | Instant Quote",
   h1: "Landed cost calculator",
   sub: "EXW price, domestic leg, international freight, duties, last mile, fulfillment commission — itemized line by line. No hidden fees.",
   fromProduct:
@@ -451,6 +451,9 @@ const enCalc: Messages["calc"] = {
   unitPrice: "Unit EXW price (¥ CNY)",
   quantity: "Quantity (pcs)",
   weight: "Unit weight (kg)",
+  phUnitPrice: "Enter unit EXW price (¥ CNY)",
+  phQuantity: "Enter purchase quantity",
+  phWeight: "Enter actual unit weight",
   dest: "Destination country / region",
   destUndecided: "Undecided (estimate at channel average)",
   dims: "Unit dimensions L×W×H (cm, optional)",

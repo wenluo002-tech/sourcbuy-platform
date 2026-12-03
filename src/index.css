@@ -180,6 +180,18 @@ body {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* V132 试算页设计包④条：隐藏原生 number spinner（10px 圆角输入框旁的原生步进器视觉噪声大，
+   且各浏览器渲染不一；数值键盘输入足够，步进不是高频操作）。作用域限定 .sb-calc 内 */
+.sb-calc input[type="number"]::-webkit-outer-spin-button,
+.sb-calc input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.sb-calc input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 /* 药丸按钮：150ms 过渡 + 按压回弹 */
 .sb-pill {
   border-radius: 999px;

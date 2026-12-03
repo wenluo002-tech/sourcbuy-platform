@@ -875,7 +875,7 @@ export const pt = {
     footnote: "Preços e stock vêm de dados em tempo real da fábrica (reverificados diariamente); antes da encomenda, um comprador experiente confirma o preço novamente. Se comprar caro ou errado, há cobertura."
   },
   calc: {
-    eyebrow: "Calculadora de Custo Final",
+    eyebrow: "Estimativa de frete | Cotação instantânea",
     h1: "Simulação do preço final",
     sub: "Preço de fábrica, etapa interna na China, frete internacional, alfândega, entrega final e comissão de execução, tudo item a item, sem taxas ocultas.",
     fromProduct: "O preço unitário de fábrica {qty} foi trazido do cartão do produto; o peso usa um valor padrão para simulação e pode ser ajustado; sem medidas, cobra-se pelo peso real. Para volume, indique as dimensões.",
@@ -884,6 +884,9 @@ export const pt = {
     unitPrice: "Preço unitário de fábrica (¥ RMB)",
     quantity: "Quantidade de compra (un.)",
     weight: "Peso real por unidade (kg)",
+    phUnitPrice: "Insira o preço unitário de fábrica (¥ RMB)",
+    phQuantity: "Insira a quantidade de compra",
+    phWeight: "Insira o peso real por unidade",
     dest: "País/região de destino",
     destUndecided: "Indefinido (estimado pela média dos canais)",
     dims: "Dimensões por unidade C×L×A (cm, opcional)",

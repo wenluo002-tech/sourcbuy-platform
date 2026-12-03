@@ -35,8 +35,9 @@ export default function Layout() {
   // V119 严选工厂库设计包①②条：工厂库页同享侧边栏壳
   // V120 AI 对话页设计包①②条：对话页同享侧边栏壳；无显式记忆时对话页默认展开态、营销页默认图标态
   // V127 供应商核查页设计包①②条：/verify 与报告详情 /verify/:id 同享侧边栏壳（默认图标态=营销页规则）
+  // V132 到手价试算页设计包①条：/calculator 同享侧边栏壳（默认图标态）
   const isHome = pathname === "/";
-  const useSidebar = isHome || pathname === "/radar" || pathname === "/factories" || pathname === "/buyer" || pathname.startsWith("/verify");
+  const useSidebar = isHome || pathname === "/radar" || pathname === "/factories" || pathname === "/buyer" || pathname === "/calculator" || pathname.startsWith("/verify");
   const [railCollapsed, setRailCollapsed] = useState(() => {
     // SSR 防护：服务端渲染无 localStorage（V131 GEO/SSR 夹层）
     try {

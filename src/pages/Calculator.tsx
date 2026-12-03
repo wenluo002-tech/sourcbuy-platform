@@ -4,6 +4,11 @@ import { trpc } from "@/providers/trpc";
 import { DESTINATIONS } from "@contracts/freight";
 import { FX_LABEL } from "@contracts/fx";
 import { useT } from "@/i18n";
+import cornerIcon from "@/assets/factory/四角形icon.svg";
+import arrowRightIcon from "@/assets/calc/右箭头icon.svg";
+import checkIcon from "@/assets/calc/打勾icon.svg";
+import chevronIcon from "@/assets/calc/下拉展示icon.svg";
+import selectChevronIcon from "@/assets/calc/表单里的下拉icon.svg";
 
 const DEST_GROUPS = [...new Set(DESTINATIONS.map((d) => d.group))];
 
@@ -113,10 +118,18 @@ export default function Calculator() {
     setSubmitted(buildSubmit(ch));
   };
 
-  // —— 表单控件样式：1px 细边、6px 圆角、焦点品牌蓝 ——
+  // —— 表单控件样式（V132 设计包④条，仅本页生效，不动全局）：10px 圆角、#E2E8F0 细边、焦点品牌蓝 ——
   const input =
-    "w-full rounded-md border border-black/10 bg-white px-3 py-2.5 text-sm transition-colors duration-150 placeholder:text-black/30 hover:border-black/20 focus-visible:outline-2 focus-visible:outline-[var(--sb-brand)]";
-  const label = "mb-1.5 block text-xs font-medium tracking-wide text-black/55";
+    "w-full rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm transition-colors duration-150 placeholder:text-[#A6B0C3] hover:border-[#C7D3E4] focus-visible:outline-2 focus-visible:outline-[#2F7DED]";
+  // 下拉框：自绘 chevron（设计包「表单里的下拉icon」），隐藏原生箭头
+  const select =
+    `${input} appearance-none bg-no-repeat pr-9`;
+  const selectStyle = {
+    backgroundImage: `url(${selectChevronIcon})`,
+    backgroundPosition: "right 0.8rem center",
+    backgroundSize: "12px",
+  } as React.CSSProperties;
+  const label = "mb-1.5 block text-sm font-medium text-[#1B2337]";
 
   // —— 方案卡片数据 ——
   const compare = q.data?.channelAdvice.compare ?? [];
@@ -140,12 +153,15 @@ export default function Calculator() {
   const isAuto = submitted?.channel === "auto";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8 pb-4">
-      {/* 页头 */}
+    <div className="sb-calc mx-auto max-w-3xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
+      {/* 页头（V132 设计包③条：四角形icon+蓝色修饰文案 + 32px 大标题 + 副标题，同 V119 工厂库模式） */}
       <div>
-        <span className="sb-eyebrow">{t("calc.eyebrow")}</span>
-        <h1 className="sb-display mt-4 text-3xl tracking-tight sm:text-[40px]">{t("calc.h1")}</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-black/55">
+        <p className="flex items-center gap-1.5 text-sm font-medium text-[#2F7DED]">
+          <img src={cornerIcon} alt="" className="h-4 w-4" />
+          {t("calc.eyebrow")}
+        </p>
+        <h1 className="mt-3 text-[32px] font-bold tracking-tight text-[#1B2337]">{t("calc.h1")}</h1>
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-[#8693AB]">
           {t("calc.sub")}
         </p>
         {fromProduct && (
@@ -174,26 +190,29 @@ export default function Calculator() {
           setSubmitted(buildSubmit(channel));
         }}
       >
-        <span className="sb-eyebrow !text-black/45">{t("calc.sectionShipment")}</span>
+        <span className="text-base font-semibold text-[#1B2337]">{t("calc.sectionShipment")}</span>
         <div className="mt-5 grid gap-x-5 gap-y-6 sm:grid-cols-2">
           <label>
             <span className={label}>{t("calc.unitPrice")}</span>
             <input required type="number" step="0.01" min="0.01" value={unitPriceCny}
+              placeholder={t("calc.phUnitPrice")}
               onChange={(e) => setUnitPriceCny(e.target.value)} className={`${input} sb-num`} />
           </label>
           <label>
             <span className={label}>{t("calc.quantity")}</span>
             <input required type="number" min="1" value={quantity}
+              placeholder={t("calc.phQuantity")}
               onChange={(e) => setQuantity(e.target.value)} className={`${input} sb-num`} />
           </label>
           <label>
             <span className={label}>{t("calc.weight")}</span>
             <input required type="number" step="0.01" min="0.01" value={weightKg}
+              placeholder={t("calc.phWeight")}
               onChange={(e) => setWeightKg(e.target.value)} className={`${input} sb-num`} />
           </label>
           <label>
             <span className={label}>{t("calc.dest")}</span>
-            <select value={destinationCode} onChange={(e) => setDestinationCode(e.target.value)} className={input}>
+            <select value={destinationCode} onChange={(e) => setDestinationCode(e.target.value)} className={select} style={selectStyle}>
               <option value="">{t("calc.destUndecided")}</option>
               {DEST_GROUPS.map((g) => (
                 <optgroup key={g} label={t(`destGroup.${g}`)}>
@@ -224,7 +243,7 @@ export default function Calculator() {
           </div>
           <label>
             <span className={label}>{t("calc.risk")}</span>
-            <select value={riskTier} onChange={(e) => setRiskTier(e.target.value as any)} className={input}>
+            <select value={riskTier} onChange={(e) => setRiskTier(e.target.value as any)} className={select} style={selectStyle}>
               <option value="A">{t("calc.riskA")}</option>
               <option value="B">{t("calc.riskB")}</option>
               <option value="C">{t("calc.riskC")}</option>
@@ -245,7 +264,7 @@ export default function Calculator() {
           {needsCaRegion && (
             <label>
               <span className={label}>{t("calc.caLabel")}</span>
-              <select value={caRegion} onChange={(e) => setCaRegion(e.target.value)} className={input}>
+              <select value={caRegion} onChange={(e) => setCaRegion(e.target.value)} className={select} style={selectStyle}>
                 <option value="">{t("calc.caSelect")}</option>
                 {caRegionOptions.map((r) => (
                   <option key={r} value={r}>{r}</option>
@@ -260,7 +279,7 @@ export default function Calculator() {
                   {t("calc.cargoType")}
                   <span className="ml-1 font-normal text-black/35">{t("calc.cargoHint")}</span>
                 </span>
-                <select value={cargoType} onChange={(e) => setCargoType(e.target.value)} className={input}>
+                <select value={cargoType} onChange={(e) => setCargoType(e.target.value)} className={select} style={selectStyle}>
                   {channelsQ.data?.cargoTypes.map((c) => (
                     <option key={c.id} value={c.id}>{c.label}</option>
                   ))}
@@ -298,7 +317,7 @@ export default function Calculator() {
                 {t("calc.proExit")}
               </button>
             </span>
-            <select value={channel} onChange={(e) => setChannel(e.target.value)} className={input}>
+            <select value={channel} onChange={(e) => setChannel(e.target.value)} className={select} style={selectStyle}>
               <option value="auto">{t("calc.autoOption")}</option>
               {realChannels.length > 0 && (
                 <optgroup label={t("calc.realGroup", { v: channelsQ.data?.priceVersion ?? "" })}>
@@ -329,14 +348,14 @@ export default function Calculator() {
           </p>
         )}
 
+        {/* V132 设计包④条：CTA 渐变 #6CA7FE→#317FEE、10px 圆角、右箭头icon */}
         <button
           type="submit"
-          className="sb-pill mt-7 flex w-full items-center justify-center gap-2 bg-[var(--sb-brand)] px-6 py-3 text-sm font-semibold text-white hover:bg-[var(--sb-brand-hover)]"
+          className="sb-pill mt-7 flex w-full items-center justify-center gap-2 !rounded-[10px] px-6 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          style={{ background: "linear-gradient(90deg, #6CA7FE 0%, #317FEE 100%)" }}
         >
           {t("calc.submit")}
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M2 8h11M9 3.5 14 8l-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
+          <img src={arrowRightIcon} alt="" className="h-3.5 w-3.5" />
         </button>
       </form>
 
@@ -360,44 +379,45 @@ export default function Calculator() {
             <section>
               <span className="sb-eyebrow !text-black/45">{t("calc.twoWays")}</span>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                {/* 性价比卡：深海军蓝，全场视觉焦点 */}
+                {/* 性价比卡（V132 设计包⑤条：深海军蓝卡废除，改白卡；选中=2px 品牌蓝描边；推荐 badge 改描边 pill） */}
                 <div
-                  className={`sb-rise rounded-xl p-6 text-white ${
-                    currentChannelId === budget.channel ? "ring-2 ring-[var(--sb-sky)] ring-offset-2 ring-offset-[var(--sb-paper)]" : ""
+                  className={`sb-rise rounded-xl border-2 bg-white p-6 ${
+                    currentChannelId === budget.channel ? "border-[#2F7DED]" : "border-[#E2E8F0]"
                   }`}
-                  style={{ background: "var(--sb-navy)", "--sb-delay": "0ms" } as React.CSSProperties}
+                  style={{ "--sb-delay": "0ms" } as React.CSSProperties}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--sb-sky)]">
+                    <span className="text-sm font-semibold text-[#1B2337]">
                       {t("calc.budgetTag")}
                     </span>
-                    <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-medium tracking-wide text-white/85">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--sb-sky)]" />
+                    <span className="flex items-center gap-1.5 rounded-full border border-[#2F7DED]/40 px-2.5 py-1 text-[10px] font-medium tracking-wide text-[#2F7DED]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#2F7DED]" />
                       {t("calc.recommended")}
                     </span>
                   </div>
-                  <p className="mt-4 font-semibold leading-snug">{budget.label}</p>
-                  <p className="mt-1 text-xs text-[var(--sb-navy-ink)]">
+                  <p className="mt-4 font-semibold leading-snug text-[#1B2337]">{budget.label}</p>
+                  <p className="mt-1 text-xs text-[#8693AB]">
                     {budget.mode === "sea" ? t("calc.modeSea") : t("calc.modeAir")}{budget.speedTag ? ` · ${budget.speedTag}` : ""} · {budget.transit}
                   </p>
-                  <p className="sb-num mt-5 text-[40px] font-bold leading-none tracking-tight">
+                  <p className="sb-num mt-5 text-[40px] font-bold leading-none tracking-tight text-[#2F7DED]">
                     ${budget.total.toFixed(2)}
                   </p>
-                  <p className="mt-2 text-xs text-[var(--sb-navy-ink)]">
+                  {/* 浅黄提示条：费用锚点（设计包⑤条 #FDF6E3 底 / #A17B30 文字与描边） */}
+                  <p className="mt-4 rounded-md border border-[#A17B30]/30 bg-[#FDF6E3] px-3 py-2 text-xs leading-relaxed text-[#A17B30]">
                     {t("calc.landedTotal")} · {t("calc.intlFreight")} <span className="sb-num">${budget.freight.toFixed(2)}</span> · {t("calc.chargeable")} <span className="sb-num">{budget.chargeableKg} kg</span>
                   </p>
-                  {/* 海运子方案：普船/快船互换 */}
+                  {/* 海运子方案：普船/快船互换（保留，改白卡风格） */}
                   {budget.mode === "sea" && seas.length > 1 && (
-                    <div className="mt-4 border-t border-[var(--sb-navy-line)]">
+                    <div className="mt-4 border-t border-black/[0.06]">
                       {seas.filter((s) => s.channel !== budget.channel).map((s) => (
                         <button key={s.channel} type="button" onClick={() => switchTo(s.channel)}
-                          className="flex w-full items-baseline justify-between gap-2 border-b border-[var(--sb-navy-line)] px-1 py-2 text-left text-xs transition-colors duration-150 hover:bg-white/5">
-                          <span className="text-white/75">
+                          className="flex w-full items-baseline justify-between gap-2 border-b border-black/[0.06] px-1 py-2 text-left text-xs transition-colors duration-150 hover:bg-black/[0.03]">
+                          <span className="text-black/60">
                             {s.speedTag ?? t("calc.modeSea")} · {s.label.replace(/^美国海派 · /, "")}
                           </span>
-                          <span className="sb-num shrink-0 text-white/90">
+                          <span className="sb-num shrink-0 text-[#1B2337]">
                             ${s.total.toFixed(2)}
-                            <span className="ml-1 text-[var(--sb-navy-ink)]">
+                            <span className="ml-1 text-[#8693AB]">
                               {s.total > budget.total ? `+${(s.total - budget.total).toFixed(0)}` : `−${(budget.total - s.total).toFixed(0)}`}
                             </span>
                           </span>
@@ -407,57 +427,48 @@ export default function Calculator() {
                   )}
                   <div className="mt-5">
                     {currentChannelId === budget.channel ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sb-sky)]">
-                        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                          <path d="m3 8.5 3.2 3L13 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2F7DED]">
+                        <img src={checkIcon} alt="" className="h-3.5 w-3.5" />
                         {t("calc.currentPlan")}{isAuto ? t("calc.currentPlanAuto") : ""}
                       </span>
                     ) : (
                       <button type="button" onClick={() => switchTo(budget.channel)}
-                        className="sb-pill bg-white px-4 py-2 text-xs font-semibold text-[var(--sb-navy)] hover:bg-white/90">
+                        className="sb-pill bg-[#2F7DED] px-5 py-2 text-xs font-semibold text-white hover:opacity-90">
                         {t("calc.switchPlan")}
                       </button>
                     )}
                   </div>
                 </div>
 
-                {/* 时效卡：白底细边，与推荐卡形成明暗对照 */}
+                {/* 时效卡（V132：与性价比卡同白卡体系，差价+点评并入浅黄提示条） */}
                 {fastest && fastest.channel !== budget.channel ? (
                   <div
-                    className={`sb-rise rounded-xl border bg-white p-6 ${
-                      currentChannelId === fastest.channel
-                        ? "border-[var(--sb-brand)] ring-2 ring-[var(--sb-brand)]/25 ring-offset-2 ring-offset-[var(--sb-paper)]"
-                        : "border-black/10"
+                    className={`sb-rise rounded-xl border-2 bg-white p-6 ${
+                      currentChannelId === fastest.channel ? "border-[#2F7DED]" : "border-[#E2E8F0]"
                     }`}
                     style={{ "--sb-delay": "80ms" } as React.CSSProperties}
                   >
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-black/45">
+                    <span className="text-sm font-semibold text-[#1B2337]">
                       {t("calc.fastestTag")}
                     </span>
-                    <p className="mt-4 font-semibold leading-snug">{fastest.label}</p>
-                    <p className="mt-1 text-xs text-black/45">{t("calc.modeAir")} · {fastest.transit}</p>
-                    <p className="sb-num mt-5 text-[40px] font-bold leading-none tracking-tight text-[var(--sb-brand)]">
+                    <p className="mt-4 font-semibold leading-snug text-[#1B2337]">{fastest.label}</p>
+                    <p className="mt-1 text-xs text-[#8693AB]">{t("calc.modeAir")} · {fastest.transit}</p>
+                    <p className="sb-num mt-5 text-[40px] font-bold leading-none tracking-tight text-[#2F7DED]">
                       ${fastest.total.toFixed(2)}
                     </p>
-                    <p className="mt-2 text-xs text-black/45">
+                    <p className="mt-4 rounded-md border border-[#A17B30]/30 bg-[#FDF6E3] px-3 py-2 text-xs leading-relaxed text-[#A17B30]">
                       {t("calc.fasterPre")} <span className="sb-num">${(fastest.total - budget.total).toFixed(0)}</span>{t("calc.fasterPost")} ·
-                      {t("calc.chargeable")} <span className="sb-num">{fastest.chargeableKg} kg</span>
+                      {t("calc.chargeable")} <span className="sb-num">{fastest.chargeableKg} kg</span> · {t("calc.fasterWhy")}
                     </p>
-                    <p className="mt-4 text-xs leading-relaxed text-black/50">
-                      {t("calc.fasterWhy")}
-                    </p>
-                    <div className="mt-4">
+                    <div className="mt-5">
                       {currentChannelId === fastest.channel ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sb-brand)]">
-                          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                            <path d="m3 8.5 3.2 3L13 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          </svg>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2F7DED]">
+                          <img src={checkIcon} alt="" className="h-3.5 w-3.5" />
                           {t("calc.currentPlan")}
                         </span>
                       ) : (
                         <button type="button" onClick={() => switchTo(fastest.channel)}
-                          className="sb-pill border border-[var(--sb-brand)] px-4 py-2 text-xs font-semibold text-[var(--sb-brand)] hover:bg-[var(--sb-brand-soft)]">
+                          className="sb-pill bg-[#2F7DED] px-5 py-2 text-xs font-semibold text-white hover:opacity-90">
                           {t("calc.switchPlan")}
                         </button>
                       )}
@@ -468,7 +479,7 @@ export default function Calculator() {
                     className="sb-rise rounded-xl border border-dashed border-black/15 bg-[var(--sb-paper)] p-6"
                     style={{ "--sb-delay": "80ms" } as React.CSSProperties}
                   >
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-black/45">
+                    <span className="text-sm font-semibold text-[#1B2337]">
                       {t("calc.buyerComment")}
                     </span>
                     <p className="mt-4 text-sm leading-relaxed text-black/70">
@@ -480,13 +491,13 @@ export default function Calculator() {
             </section>
           )}
 
-          {/* 逐行明细：收据式排版 */}
+          {/* 逐行明细（V132 设计包⑥条：去外边框留白分割，保留方案归属浅蓝胶囊） */}
           <section
-            className="sb-rise rounded-xl border border-black/10 bg-white p-6 sm:p-8"
+            className="sb-rise rounded-xl bg-white p-6 sm:p-8"
             style={{ "--sb-delay": "160ms" } as React.CSSProperties}
           >
             <div className="flex items-baseline justify-between gap-3">
-              <span className="sb-eyebrow !text-black/45">{t("calc.breakdown")}</span>
+              <span className="text-base font-semibold text-[#1B2337]">{t("calc.breakdown")}</span>
               {q.data.realChannel && (
                 <span className="text-right text-[11px] leading-relaxed text-black/40">
                   {q.data.realChannel.name} · {q.data.realChannel.ddp ? t("calc.ddpYes") : t("calc.ddpNo")} · {q.data.realChannel.priceVersion}
@@ -495,10 +506,8 @@ export default function Calculator() {
             </div>
             {/* 方案归属行：明细永远说清自己在算哪张卡（罗总 12-02 圈注） */}
             {currentPlan && (
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--sb-brand-soft)] px-3 py-1 text-xs font-medium text-[var(--sb-brand)]">
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="m3 8.5 3.2 3L13 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--sb-brand-soft)] px-3 py-1 text-xs font-medium text-[var(--sb-brand)]">
+                <img src={checkIcon} alt="" className="h-3.5 w-3.5" />
                 {t("calc.breakdownFor", { label: currentPlan.label, transit: currentPlan.transit })}
               </p>
             )}
@@ -539,7 +548,7 @@ export default function Calculator() {
                 {t("calc.minFee")}
               </p>
             )}
-            <p className="mt-4 text-[11px] leading-relaxed text-black/40">
+            <p className="mt-4 text-[11px] leading-relaxed text-black/30">
               {t("calc.feeNote", { v: q.data.commissionMeta.ruleVersion, fx: FX_LABEL })} ·{" "}
               {q.data.chargeableBasis === "real_channel"
                 ? t("calc.basisReal", { note: q.data.volumetricNote })
@@ -550,13 +559,13 @@ export default function Calculator() {
             </p>
           </section>
 
-          {/* 全渠道对比（备查，不用选） */}
+          {/* 全渠道对比（备查，不用选）（V132 设计包⑥条：白卡+蓝色标题+下拉展示icon） */}
           {compare.length > 1 && (
             <details
-              className="sb-rise group rounded-xl border border-dashed border-black/15 bg-[var(--sb-paper)] p-5"
+              className="sb-rise group rounded-xl border border-[#E2E8F0] bg-white p-5"
               style={{ "--sb-delay": "240ms" } as React.CSSProperties}
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-black/45">
+              <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2F7DED]">
                 <span>
                   {t("calc.compareTitle", {
                     n: compare.length,
@@ -565,10 +574,8 @@ export default function Calculator() {
                       : "",
                   })}
                 </span>
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"
-                  className="transition-transform duration-150 group-open:rotate-180">
-                  <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                <img src={chevronIcon} alt=""
+                  className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" />
               </summary>
               {q.data.channelAdvice.reason && (
                 <p className="mt-3 text-sm leading-relaxed text-black/65">
@@ -596,7 +603,14 @@ export default function Calculator() {
                             : "text-black/60"
                         }`}
                       >
-                        <td className="py-2">{c.label}{c.channel === q.data!.channelAdvice.recommended && " ✓"}</td>
+                        <td className="py-2">
+                          <span className="inline-flex items-center gap-1">
+                            {c.label}
+                            {c.channel === q.data!.channelAdvice.recommended && (
+                              <img src={checkIcon} alt="" className="h-3 w-3" />
+                            )}
+                          </span>
+                        </td>
                         <td className="sb-num py-2">{c.chargeableKg} kg</td>
                         <td className="sb-num py-2">${c.freight.toFixed(2)}</td>
                         <td className="sb-num py-2">${c.total.toFixed(2)}</td>
