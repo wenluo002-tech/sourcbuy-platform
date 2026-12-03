@@ -115,6 +115,19 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
           >
             {tab === "login" ? t("auth.submitLogin") : t("auth.submitRegister")}
           </button>
+          {/* V133（罗总 12-03 拍板④）：注册即同意《用户注册协议》《隐私政策》，新窗打开不打断弹窗流程 */}
+          {tab === "register" && (
+            <p className="text-center text-[11px] leading-relaxed text-[var(--sb-ink-60)]">
+              {t("site.agreePre")}{" "}
+              <a href="/agreement" target="_blank" rel="noreferrer" className="text-[#2F7DED] hover:underline">
+                《{t("site.agreement")}》
+              </a>{" "}
+              {t("site.agreeAnd")}{" "}
+              <a href="/privacy" target="_blank" rel="noreferrer" className="text-[#2F7DED] hover:underline">
+                《{t("site.privacy")}》
+              </a>
+            </p>
+          )}
           <p className="text-center text-[11px] leading-relaxed text-[var(--sb-ink-40)]">{t("auth.noAccountNote")}</p>
         </form>
       </div>

@@ -56,9 +56,22 @@ export async function onRenderHtml(pageContext: PageContextServer) {
 
   // 标题与描述复用 i18n 字典里的已审文案（单一事实源，不新造买家可见文案）
   const siteName = "SourcBuy";
+  // V133：关于/联系/法律七页标题=对应 site 键（六语言 UI 键）
+  const STATIC_TITLE_KEY: Record<string, string> = {
+    "/about": "about",
+    "/contact": "contact",
+    "/terms": "terms",
+    "/privacy": "privacy",
+    "/use": "use",
+    "/returns": "returns",
+    "/agreement": "agreement",
+  };
+  const staticKey = STATIC_TITLE_KEY[pageContext.urlPathname.replace(/\/$/, "") || "/"];
   const title = data?.factoryName
     ? `${data.factoryName} | ${siteName}`
-    : (dict?.home?.heroTitle ? `${dict.home.heroTitle} | ${siteName}` : "SourcBuy AI 采购代理平台");
+    : staticKey && dict?.site?.[staticKey]
+      ? `${dict.site[staticKey]} | ${siteName}`
+      : (dict?.home?.heroTitle ? `${dict.home.heroTitle} | ${siteName}` : "SourcBuy AI 采购代理平台");
   const description: string = dict?.home?.slogan ?? "";
 
   // JSON-LD：让搜索引擎/AI 爬虫拿到结构化实体信息（首页）

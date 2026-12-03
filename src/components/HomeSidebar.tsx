@@ -12,8 +12,11 @@ import sbVerify from "@/assets/home/sb-verify.png";
 import sbCalc from "@/assets/home/sb-calc.png";
 import sbMsg from "@/assets/home/sb-msg.png";
 import sbRecent from "@/assets/home/sb-recent.png";
-import sbSettings from "@/assets/home/sb-settings.png";
-import sbInbox from "@/assets/home/sb-inbox.png";
+import icAbout from "@/assets/site/about.svg";
+import icUserCenter from "@/assets/site/user-center.svg";
+import icHelp from "@/assets/site/help.svg";
+import icSettings from "@/assets/site/settings.svg";
+import icInbox from "@/assets/site/inbox.svg";
 import sbUser from "@/assets/home/sb-user.png";
 import sbCollapse from "@/assets/home/sb-collapse.png";
 import sbMore from "@/assets/home/svg/sb-more.svg";
@@ -206,6 +209,7 @@ function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
   const { t } = useT();
   const { me } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   // 点击浮窗外部关闭
@@ -218,6 +222,16 @@ function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
     return () => document.removeEventListener("mousedown", onDoc);
   }, [moreOpen]);
 
+  const itemCls =
+    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#33475f] transition-colors hover:bg-[#f3f7fc]";
+  const helpChildren: Array<{ to: string; label: string }> = [
+    { to: "/contact", label: t("site.contact") },
+    { to: "/terms", label: t("site.terms") },
+    { to: "/privacy", label: t("site.privacy") },
+    { to: "/use", label: t("site.use") },
+    { to: "/returns", label: t("site.returns") },
+  ];
+
   return (
     <div
       ref={wrapRef}
@@ -225,23 +239,53 @@ function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
       onMouseEnter={() => setMoreOpen(true)}
       onMouseLeave={() => setMoreOpen(false)}
     >
-      {/* ···浮窗（默认隐藏；悬停/点击出现）：设置 / 留言箱 */}
+      {/* ···浮窗（默认隐藏；悬停/点击出现）：关于我们 / 用户中心 / 帮助中心（二级）/ 设置 / 留言箱 */}
       {moreOpen && (
         <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-[#e3ecf7] bg-white p-1.5 shadow-[0_8px_24px_-14px_rgba(21,37,49,0.25)]">
-          <Link
-            to="/dashboard"
-            onClick={() => setMoreOpen(false)}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
+          <Link to="/about" onClick={() => setMoreOpen(false)} className={itemCls}>
+            <img src={icAbout} alt="" className="h-5 w-5" />
+            {t("site.about")}
+          </Link>
+          <Link to="/dashboard" onClick={() => setMoreOpen(false)} className={itemCls}>
+            <img src={icUserCenter} alt="" className="h-5 w-5" />
+            {t("site.userCenter")}
+          </Link>
+          <button
+            type="button"
+            aria-expanded={helpOpen}
+            onClick={() => setHelpOpen((v) => !v)}
+            className={`w-full ${itemCls}`}
           >
-            <img src={sbSettings} alt="" className="h-5 w-5" />
+            <img src={icHelp} alt="" className="h-5 w-5" />
+            <span className="flex-1 text-left">{t("site.helpCenter")}</span>
+            <svg
+              className={`h-3.5 w-3.5 text-[#7a8aa0] transition-transform duration-150 ${helpOpen ? "rotate-180" : ""}`}
+              viewBox="0 0 16 16"
+              fill="none"
+            >
+              <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          {helpOpen && (
+            <div className="ml-8 flex flex-col border-l border-[#e3ecf7] pl-1">
+              {helpChildren.map((c) => (
+                <Link
+                  key={c.to}
+                  to={c.to}
+                  onClick={() => setMoreOpen(false)}
+                  className="rounded-lg px-3 py-2 text-[13px] font-medium text-[#4a6280] transition-colors hover:bg-[#f3f7fc]"
+                >
+                  {c.label}
+                </Link>
+              ))}
+            </div>
+          )}
+          <Link to="/dashboard" onClick={() => setMoreOpen(false)} className={itemCls}>
+            <img src={icSettings} alt="" className="h-5 w-5" />
             {t("home.sideSettings")}
           </Link>
-          <Link
-            to="/notifications"
-            onClick={() => setMoreOpen(false)}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
-          >
-            <img src={sbInbox} alt="" className="h-5 w-5" />
+          <Link to="/notifications" onClick={() => setMoreOpen(false)} className={itemCls}>
+            <img src={icInbox} alt="" className="h-5 w-5" />
             {t("home.sideInbox")}
           </Link>
         </div>

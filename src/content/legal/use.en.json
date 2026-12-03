@@ -1,0 +1,646 @@
+{
+ "title": "SourcBuy Terms of Use",
+ "meta": [],
+ "blocks": [
+  {
+   "t": "p",
+   "x": "Important Note: Please read this agreement carefully."
+  },
+  {
+   "t": "p",
+   "x": "This Agreement constitutes a legally binding agreement between you (as the User) and O. G. C. Limited (hereinafter referred to as SourcBuy, we, or the Platform). By accessing, browsing, or using the SourcBuy Platform (including but not limited to the sourcbuyai.com website and related services, hereinafter referred to as the Services), you acknowledge that you have read, understood, and unconditionally accepted all contents of this Agreement, including any modifications we may make from time to time. If you do not agree to any terms of this Agreement, or do not possess the legal qualifications and rights to enter into a contract, please immediately cease using the Services."
+  },
+  {
+   "t": "h2",
+   "x": "1.Agreement Overview"
+  },
+  {
+   "t": "p",
+   "x": "This agreement outlines the terms and conditions for your use of SourcBuy services. SourcBuys core service model is as your AI procurement technology tool, leveraging its self-developed artificial intelligence technologies (Cognitive Engine and Direct Connection Engine) to filter and present information on global third-party suppliers (Factories) and assist you in facilitating transactions between you and the Factories. You hereby understand and irrevocably agree， that SourcBuy is an independent technology service provider, and its actions should not be considered as legal agency, brokerage, or intermediary. The platform is not the seller, buyer, or participant in any transaction, does not hold or control any goods, and provides no express or implied warranties or guarantees regarding the Factorys qualifications, product quality, transaction performance, payment settlement, or ownership of intellectual property. All transaction risks are borne by you and the Factory."
+  },
+  {
+   "t": "h2",
+   "x": "2.definition"
+  },
+  {
+   "t": "p",
+   "x": "For the purposes of this Agreement, the following terms shall have the meanings assigned herein:"
+  },
+  {
+   "t": "h3",
+   "x": "2.1 SourcBuy Platform or Platform: refers to the system operated by O. G. C. Limited that provides global supply chain connectivity and technology services based on artificial intelligence, with its core roles being technology service provider and AI procurement."
+  },
+  {
+   "t": "h3",
+   "x": "2.2 Services or Service Content: refers to all technologies, functions, and information provided by the SourcBuy platform through its Cognitive Engine and Direct Connection Engine, including but not limited to:"
+  },
+  {
+   "t": "p",
+   "x": "(a) All information, text, images, data, lists, software, and code on the website;"
+  },
+  {
+   "t": "p",
+   "x": "(b) Technical services such as product matching, recommendation, order fulfillment coordination, payment and logistics information integration. The services explicitly do not include any physical goods produced, sold, or delivered by third-party suppliers, and the platform assumes no responsibility for the seller or product quality of such goods."
+  },
+  {
+   "t": "h3",
+   "x": "2.3 AI Procurement: This refers to the platforms use of its technology system as a technical tool and information channel for users, assisting them in information processing and order execution. This role should be considered as a technology-enabled intermediary; the platform will never participate in transactions as a seller or buyer in its own name, nor will it assume any obligations under the sales contract."
+  },
+  {
+   "t": "h3",
+   "x": "2.4 User or you: refers to any individual or entity that accesses or uses this service. You represent and warrant that you are using this service for commercial purposes. You are the independent buyer in this transaction and assume all commercial, legal, and product risks independently."
+  },
+  {
+   "t": "h3",
+   "x": "2.5 Factory/Supplier: refers to a third-party producer or seller independent of SourcBuy who displays their product information through this platform. There is no agency, partnership, or joint venture relationship between the platform and the factories. The platform assumes no responsibility for the qualifications, conduct, or products of the factories."
+  },
+  {
+   "t": "h3",
+   "x": "2.6 User Content: refers to any information, data, or materials that users upload, publish, transmit, or display on this platform. Users are solely and fully responsible for the legality, authenticity, and non-infringement of such content."
+  },
+  {
+   "t": "h2",
+   "x": "3.Applicability and Acceptance of the Terms"
+  },
+  {
+   "t": "h3",
+   "x": "3.1 If you access and use this website and SourcBuys services, software, and products (including the platform described in these Terms, collectively referred to below as the Services) through the website, you are subject to the terms and conditions contained in this document, the privacy policy (defined in Section 5.7 below), and other website rules and policies that SourcBuy may publish from time to time. These documents and other such rules and policies of the website are collectively referred to below as the Terms. By accessing and using the website and services, you agree to accept and be bound by these Terms. If you do not accept all the Terms, please do not access or use the Services or the website."
+  },
+  {
+   "t": "h3",
+   "x": "3.2 You may not access or use the Service or Website, nor accept these Terms, if (a) you are not of legal age required to enter into a binding contract with SourcBuy (e.g., if you are under 18 years of age in the European Union (EU) and the European Economic Area (EEA), or (b) you are not authorized to receive any Service under the laws of Hong Kong or other countries (including the country of your residence or the country where you access and use the Service and Website), or (c) you are not using the Website as a business entity/professional. You acknowledge that the Website and Services are not consumer-oriented."
+  },
+  {
+   "t": "h3",
+   "x": "3.3 SourcBuy reserves the right to amend any terms at any time by posting relevant revised and restated terms on the website. SourcBuy will notify you of any material changes to the terms by posting relevant changes on the website. If you continue to access or use the Services or the website, it indicates your consent to the application of the revised and restated terms to you."
+  },
+  {
+   "t": "h3",
+   "x": "3.4 If SourcBuy has published or provided an English translation of these Terms, you agree that such translation is for your convenience only, and the English version will be binding on your access to and use of the Service or website."
+  },
+  {
+   "t": "h3",
+   "x": "3.5 For any Service (or feature within the Service), you may need to enter into a separate online or offline agreement with SourcBuy or one of our affiliates (each agreement being referred to as the Supplemental Agreement). In the event of any conflict or inconsistency between these Terms and Supplemental Agreements, the Supplemental Agreements shall prevail for the purpose of applying only to the Service (or feature within the Service)."
+  },
+  {
+   "t": "h3",
+   "x": "3.6 No changes may be made to these terms without the written consent of an authorized SourcBuy officer."
+  },
+  {
+   "t": "h2",
+   "x": "4.Service Signatory and Scope"
+  },
+  {
+   "t": "h3",
+   "x": "4.1 Contracting Parties"
+  },
+  {
+   "t": "p",
+   "x": "The parties to this agreement are O. G. C. Limited (hereinafter referred to as the Platform). The Platform is an independent technology service platform, whose core function is to provide technology services such as information matching, recommendation, and transaction process assistance for transactions between users and third-party factories (Suppliers) using artificial intelligence technologies. Under no circumstances shall the Platform be construed as an agent, broker, intermediary, seller, or buyer of the user or the supplier. It does not hold title to goods, does not participate in the actual buying and selling relationship, and does not assume any sellers or buyers liability related to the goods."
+  },
+  {
+   "t": "h3",
+   "x": "4.2 Service Description"
+  },
+  {
+   "t": "p",
+   "x": "The Companys core service is to utilize artificial intelligence technologies with independent intellectual property rights (covering the Cognitive Engine and Direct Connect Engine),to match and directly connect you with high-quality factories worldwide. You should understand and acknowledge that some services or features may require you to complete membership registration before use, and the Company reserves the right to provide different ranges of services or features to users in different countries or regions based on business development needs."
+  },
+  {
+   "t": "h3",
+   "x": "4.3 Services (or any feature within a service) may vary depending on the region and country/region. The Company neither guarantees nor represents that it will provide users with specific services, their features or functions, or services of the same type and scope, their features or functions."
+  },
+  {
+   "t": "h3",
+   "x": "4.4 SourcBuy has the right to restrict or deny different users access to and use of any service (or any function within the service) at its own discretion, or to set different levels of access and usage permissions for different users."
+  },
+  {
+   "t": "h3",
+   "x": "4.5 SourcBuy reserves the right to initiate, modify, upgrade, set conditions, suspend, or terminate any service (or any feature within a service) without prior notice. However, for paid services, such changes will not materially and adversely affect the ability of paid users to use the service."
+  },
+  {
+   "t": "h3",
+   "x": "4.6 Some services (or parts of some services) may be provided by SourcBuys affiliated companies on behalf of SourcBuy."
+  },
+  {
+   "t": "h2",
+   "x": "5.User Accounts and Responsibilities"
+  },
+  {
+   "t": "h3",
+   "x": "5.1 Account Registration and Security"
+  },
+  {
+   "t": "p",
+   "x": "To use some of the services on this platform, you need to register an account and agree to provide true, accurate, complete, and up-to-date information. You are solely responsible for the security of your account and all activities conducted under that account. Unless expressly permitted in writing by SourcBuy, each user may only have one account. SourcBuy reserves the right to refuse registration applications or revoke account names for any reason."
+  },
+  {
+   "t": "h3",
+   "x": "5.2 User Behavior Guidelines"
+  },
+  {
+   "t": "p",
+   "x": "When using this service, you must promise to comply with all applicable laws and regulations, and promise not to engage in the following behaviors:"
+  },
+  {
+   "t": "h3",
+   "x": "5.2.1 Endangering national security, leaking state secrets, subverting state power, or undermining national unity and social stability;"
+  },
+  {
+   "t": "h3",
+   "x": "5.2.2 Damaging national honor and interests, or inciting ethnic hatred, ethnic discrimination, and undermining national unity."
+  },
+  {
+   "t": "h3",
+   "x": "5.2.3 Spreading rumors, obscene, pornographic, gambling, violent, or terrorist information, or instigating crimes;"
+  },
+  {
+   "t": "h3",
+   "x": "5.2.4 Insulting or defaming others, or illegally infringing upon others intellectual property rights, trade secrets, privacy rights, or other legitimate rights and interests;"
+  },
+  {
+   "t": "h3",
+   "x": "5.2.6 Damaging or attempting to damage the platforms services or network."
+  },
+  {
+   "t": "h3",
+   "x": "5.2.7 It is forbidden to interfere with the normal operation of the system, or to access any system or data without authorization; or to disseminate any content that is prohibited by laws and administrative regulations or that violates public order and good morals."
+  },
+  {
+   "t": "h3",
+   "x": "5.3 User Content Authorization\nWhen you post, upload, or display any User Content on this platform, you are deemed to have granted SourcBuy a global, royalty-free, irrevocable, perpetual, transferable, and sublicensable license, allowing the Platform and its affiliates to use, copy, modify, create derivative works from, publicly display, publicly perform, distribute, and otherwise exploit the User Content for the purposes of: (a) operating, providing, maintaining, improving, and promoting the Services; (b) developing new products and services; (c) conducting marketing, advertising, and commercial promotion activities; and (d) creating commercial value for the Platform and its affiliates. You shall ensure that you have all rights necessary to grant this license and guarantee that the User Content does not infringe upon any third partys rights."
+  },
+  {
+   "t": "h3",
+   "x": "5.4 ntellectual Property and Platform Use You agree that without the explicit written authorization of SourcBuy, you shall not reproduce, download, scrape, compile, or resell any content of this platform (including but not limited to product information, images, data, listings, etc.) for any commercial purpose. It is strictly prohibited to use any automated tools or manual processes to mass extract website content, or to use the content of this platform to conduct business that competes with SourcBuy."
+  },
+  {
+   "t": "h3",
+   "x": "5.5SourcBuy has the right to independently determine and take measures including but not limited to warnings, content deletion, service suspension or termination, etc., in accordance with laws and regulations, the provisions of these terms, and the needs of the platforms healthy development, to handle users violations. This platform reserves the ultimate decision-making power regarding service targets, functional settings, and service integration methods."
+  },
+  {
+   "t": "h3",
+   "x": "5.6 Third-Party Links and Disclaimer This service may contain links to third-party websites. SourcBuy neither controls, endorses, nor assumes any responsibility for the content, products, services, or privacy policies of such third-party websites. You shall bear all risks arising from your access to any third-party website."
+  },
+  {
+   "t": "h3",
+   "x": "5.7 Privacy and Data Protection: All details regarding our collection, use, and protection of your personal information are explained in the Privacy Policy. When you register and use this service, you are deemed to have agreed that we will process your personal information in accordance with the Privacy Policy."
+  },
+  {
+   "t": "h2",
+   "x": "6.Intellectual Property and Service Authorization"
+  },
+  {
+   "t": "h3",
+   "x": "6.1 Platform Intellectual Property"
+  },
+  {
+   "t": "h3",
+   "x": "6.1.1This website and all its content, including but not limited to text, graphics, logos, interfaces, images, audio clips, digital downloads, data compilations, source code, software, and commercial trademarks such as SourcBuy and 搜源智购 (collectively referred to as Platform Content), are the exclusive property of O. G. C. Limited or its legal licensors and are protected by international copyright laws, trademark laws, anti-unfair competition laws, and other relevant intellectual property laws."
+  },
+  {
+   "t": "h3",
+   "x": "6.1.2 Without our explicit prior written permission, you shall not reproduce, modify, adapt, distribute, transmit, display, publish, create derivative works of, or commercially use the Platform Content in any way. Any unauthorized use shall constitute a serious breach of this Agreement and may result in corresponding legal liability."
+  },
+  {
+   "t": "h3",
+   "x": "6.2 Personal Information Processing"
+  },
+  {
+   "t": "p",
+   "x": "We attach great importance to the protection of your personal information. The specific ways in which we collect, use, store, protect, and share your personal information, as well as the means by which you exercise your rights such as access, correction, and deletion, are all detailed in the separate <Privacy Policy>. By using this service, you are deemed to have consented to our handling of your personal information in accordance with the provisions of the <Privacy Policy>."
+  },
+  {
+   "t": "h3",
+   "x": "6.3 Third-party services and content"
+  },
+  {
+   "t": "h3",
+   "x": "6.3.1 To enhance service functionality, this platform may integrate, link to, or display services or content provided by third parties. You acknowledge and confirm that such third-party services or content each have their own independent terms and privacy policies."
+  },
+  {
+   "t": "h3",
+   "x": "6.3.2 SourcBuy does not provide any warranty for the content, functionality, accuracy, legality, security, and availability of any third-party services or content, nor does it assume any liability related thereto. Any disputes between you and the third-party service provider shall be resolved by you and the third party on your own."
+  },
+  {
+   "t": "h2",
+   "x": "7.Service Modification"
+  },
+  {
+   "t": "h3",
+   "x": "7.1 You have acknowledged and agreed that, in order to provide services and safeguard consumer rights and interests, we may, in accordance with relevant laws and regulations, the provisions of these Terms and their Supplementary Agreement, make changes to the terms and conditions under these Terms."
+  },
+  {
+   "t": "h3",
+   "x": "7.2 To enhance User Experience and improve service content, we may make changes, upgrades, modifications, or transfers to the service and its related functions on an irregular basis, and will develop new features or other services within the service (such updates may take the form of software replacement, modification, function adjustment, version upgrade, etc.)."
+  },
+  {
+   "t": "h2",
+   "x": "8.Member account"
+  },
+  {
+   "t": "h3",
+   "x": "8.1 If users need to access or use certain services, they must register on the website (registered users are also referred to as members in the following text). Unless approved by SourcBuy, each user can only register one member account on the website. If SourcBuy has reasonable grounds to suspect that a user has registered or controlled two or more member accounts at the same time, SourcBuy has the right to cancel or terminate the users member account. In addition, SourcBuy may refuse a users registration application for any reason."
+  },
+  {
+   "t": "h3",
+   "x": "8.2 After a user completes registration on the website, SourcBuy will assign an account to each registered user, and issue a membership ID and password (the password is self-selected by the registered user during registration). Each account may include an internet-based email account, which has a certain storage space limit and is only for members to send and receive emails."
+  },
+  {
+   "t": "h3",
+   "x": "8.3 A set of member ID and password corresponds to only one account. Each member shall be fully responsible for maintaining the confidentiality and security of their member ID and password, and shall be liable for all uses and activities under their account (whether such uses and activities are authorized or not). No member shall share, transfer, or allow others to use their member account, ID, or password, even other individuals within the members own business entity (if applicable). Members agree that they shall immediately notify SourcBuy if they discover any unauthorized use of their password or account, or any other breach of their account security."
+  },
+  {
+   "t": "h3",
+   "x": "8.4 The Member agrees that all uses of the website and services, as well as all activities occurring under their account, are deemed to have been authorized by the Member."
+  },
+  {
+   "t": "h3",
+   "x": "8.5 The Member acknowledges that sharing its account with others or allowing multiple users outside its business entity to use its account (collectively referred to as multiple uses) may cause irreparable harm to SourcBuy or other users of the website. The Member shall indemnify SourcBuy, its affiliates, directors, employees, agents, and representatives for any losses or damages (including but not limited to loss of profits) suffered as a result of multiple uses of the account. The Member further agrees that SourcBuy shall not be liable for any losses or damages caused by such violations if its account is subject to multiple uses or if the Member fails to maintain the security of its account, and SourcBuy shall have the right to suspend or terminate the Members account without any liability to the Member."
+  },
+  {
+   "t": "p",
+   "x": ".Users responsibility"
+  },
+  {
+   "t": "h3",
+   "x": "9.1 User Qualifications and Account Information"
+  },
+  {
+   "t": "p",
+   "x": "You declare and warrant that:"
+  },
+  {
+   "t": "h3",
+   "x": "9.1.1 You have full power and authority to accept these terms and fulfill the relevant obligations."
+  },
+  {
+   "t": "h3",
+   "x": "9.1.2You use this service solely for commercial purposes, not for personal consumer use。"
+  },
+  {
+   "t": "h3",
+   "x": "9.1.3 All information (including business entity information) you provide during the registration and use process is true, accurate, up-to-date, and complete, and will be maintained and updated in a timely manner."
+  },
+  {
+   "t": "h3",
+   "x": "9.2 User Content Responsibility"
+  },
+  {
+   "t": "p",
+   "x": "You are solely and independently responsible for any content (User Content) uploaded, published, or displayed through this Service. You specifically warrant that:"
+  },
+  {
+   "t": "h3",
+   "x": "9.2.1 User content is legal, true, and accurate, and does not contain false, defamatory,  discriminatory content, or information that does not conform to public order and good customs."
+  },
+  {
+   "t": "h3",
+   "x": "9.2.2 User content must be legal, truthful, and accurate, and must not contain false, defamatory, obscene, discriminatory content, or information that does not conform to public order and good morals."
+  },
+  {
+   "t": "h3",
+   "x": "9.2.3 User content does not contain any malicious code intended to damage this platform or user systems and data."
+  },
+  {
+   "t": "h3",
+   "x": "9.3 Compliance Commitment"
+  },
+  {
+   "t": "p",
+   "x": "You promise to strictly comply with all applicable laws and regulations when accessing and using this service, including but not limited to:"
+  },
+  {
+   "t": "h3",
+   "x": "9.3.1  Trade and Business Regulations: Comply with laws regarding export controls, economic sanctions, consumer protection, anti-unfair competition, and anti-commercial bribery."
+  },
+  {
+   "t": "h3",
+   "x": "9.3.2  Product Liability Regulations: Ensure that the goods you purchase and/or sell comply with all relevant national/regional safety, quality, certification, and labor standards for goods (such as the Forced Labour Convention, etc.)."
+  },
+  {
+   "t": "h3",
+   "x": "9.3.3 Platform Rules: You shall comply with these Terms and all additional agreements and policies issued by SourcBuy."
+  },
+  {
+   "t": "h3",
+   "x": "9.3.4 You shall be solely and fully responsible for ensuring that all goods you purchase, sell, and/or use comply with all applicable laws, regulations, standards, and certification requirements in the countries/regions where they are produced, imported, sold, and used, including but not limited to product safety, environmental protection, labeling, intellectual property, and labor standards. You shall conduct all necessary due diligence on your own, and the platform shall not provide any advice or guarantee in this regard."
+  },
+  {
+   "t": "h3",
+   "x": "9.4 Prohibited behaviors"
+  },
+  {
+   "t": "p",
+   "x": "You promise not to engage in the following behaviors："
+  },
+  {
+   "t": "h3",
+   "x": "9.4.1  Use this service for fraud, send spam, or conduct phishing activities."
+  },
+  {
+   "t": "h3",
+   "x": "9.4.2 Impersonate others or falsely state your relationship with any entity."
+  },
+  {
+   "t": "h3",
+   "x": "9.4.3 Unauthorized attempt to access this platform or any users system, data, or network."
+  },
+  {
+   "t": "h3",
+   "x": "9.4.4 Copy, scrape, or misuse platform content or data to conduct business that competes with SourcBuy."
+  },
+  {
+   "t": "h3",
+   "x": "9.4.5 Engage in any activity that may expose SourcBuy to legal liability or damage the platforms reputation."
+  },
+  {
+   "t": "h3",
+   "x": "9.5 Platform Rights and User Assistance"
+  },
+  {
+   "t": "p",
+   "x": "You confirm that SourcBuy has the right (but not the obligation) to monitor user content and, at its sole discretion, take measures such as deleting violating content, suspending or terminating services. You agree to provide all necessary information and reasonable assistance at SourcBuys request to cooperate with the assessment and handling of potential violations."
+  },
+  {
+   "t": "h2",
+   "x": "10.Right to Amend the Agreement"
+  },
+  {
+   "t": "h3",
+   "x": "10.1 Agreement Modification"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuy reserves the absolute and unilateral right to update, modify, replace, or revoke any content of this Agreement (including all policies referenced therein) at any time. Any revised Agreement shall come into effect on the date of its publication on the designated page of the platform website, without the need to issue individual notice to you. You are responsible for regularly reviewing this Agreement. Your continued access to or use of the Services after any such modification takes effect shall constitute your unconditional acceptance and consent to such modification. If you do not agree to the revised Agreement, your sole remedy is to immediately cease using all Services and close your account."
+  },
+  {
+   "t": "h3",
+   "x": "10.2 Service Suspension and Termination"
+  },
+  {
+   "t": "p",
+   "x": "Without prejudice to any other remedies, SourcBuy reserves the right, at its sole and independent discretion, for any reason or no reason, at any time and without prior notice, to take the following measures: (a) suspend or terminate all or part of your rights to access or use the Service; and/or (b) suspend, close, or permanently delete your account and all data within the account. SourcBuy and its affiliates shall not be liable in any form for any damages (including but not limited to data loss, business interruption, or any indirect losses) resulting from any suspension or termination under this Clause."
+  },
+  {
+   "t": "h3",
+   "x": "10.3 Electronic Communication"
+  },
+  {
+   "t": "p",
+   "x": "You hereby expressly and irrevocably agree that all notices, agreements, disclosures, notifications, and other communications sent to you by the Platform in any of the following electronic forms (including but not limited to amendments to this Agreement, updates to the Privacy Policy, transaction confirmations, account alerts, and legal notices) shall meet the requirements of any applicable laws regarding written form, signature, and original document: (i) posting an announcement on the Platforms website; (ii) sending to the email address reserved in your account; or (iii) pushing via in-app messages, SMS, or other instant messaging tools. You acknowledge that the above notices shall be deemed served and received by you upon dispatch."
+  },
+  {
+   "t": "h2",
+   "x": "11.Member default"
+  },
+  {
+   "t": "h3",
+   "x": "11.1 SourcBuy has the right to independently decide to delete, modify, or reject any published or displayed user content (in whole or in part). If SourcBuy has reasonable grounds to believe that such content (i) violates any applicable laws and regulations, (ii) violates these Terms, (iii) may cause SourcBuy or its affiliated companies to assume liability, (iv) infringes on the rights of any third party, (v) may harm the interests of its members, third parties, or SourcBuy and its affiliated companies, or (vi) SourcBuy independently determines that the content is inappropriate."
+  },
+  {
+   "t": "h3",
+   "x": "11.2 If any Member breaches any of the Terms, or if SourcBuy has reasonable grounds to believe that a Member has breached any of the Terms, SourcBuy shall have the right to take such disciplinary actions as it deems appropriate, including but not limited to: (i) suspending or terminating the Members account and any and all accounts related to such account as determined by SourcBuy at its sole discretion, and shall not be liable for any loss or damage arising from or in connection with such suspension or termination; (ii) restricting, downgrading, suspending or terminating the subscription, access or current and future use of any Service; (iii) deleting any User Content submitted, posted or displayed by the Member, or imposing restrictions on the User Content that the Member may post or display; (iv) imposing such other restrictions as SourcBuy deems appropriate at its sole discretion on any feature or function of any Service used by the Member; and (v) any other corrective action, disciplinary measure or penalty that SourcBuy deems necessary or appropriate at its sole discretion."
+  },
+  {
+   "t": "h3",
+   "x": "11.3 SourcBuy reserves the right to fully cooperate with government or regulatory authorities, law enforcement agencies, private investigators, and/or aggrieved third parties to investigate any alleged criminal or civil misconduct. Additionally, to the extent permitted by applicable laws, regulations, and policies, SourcBuy may disclose a members identity, contact information, and/or information regarding the members account, transactions, or activities conducted on or through this website upon request by a government, regulatory authority, law enforcement agency, or aggrieved third party, or as a result of a subpoena or other legal proceedings. SourcBuy shall not be liable for any damages or consequences arising from such disclosures, and members agree not to initiate any legal action or claim against SourcBuy in connection with such disclosures."
+  },
+  {
+   "t": "h3",
+   "x": "11.4If SourcBuy receives notice indicating that a Member has breached any agreement or commitment made with any of its affiliated companies, and such breach involves or, based on reasonable grounds, SourcBuy suspects that the Member is involved in dishonest or fraudulent activities, SourcBuy may, at any time and in its reasonable discretion, restrict, suspend, or terminate the Members use of any service or the website, without any liability to the Member. SourcBuy reserves the right to investigate such breaches or require the Member to confirm, but has no obligation to conduct such investigations or require the Member to confirm."
+  },
+  {
+   "t": "h3",
+   "x": "11.5 Each Member agrees to indemnify and hold harmless SourcBuy, its affiliates, directors, employees, agents, and representatives from all damages, losses, claims, and liabilities (including full indemnity for legal fees) arising out of the Members submission, posting, or display of any User Content, the Members access to or use of the Website or Services, or the Members breach of the Terms or any Additional Agreements."
+  },
+  {
+   "t": "h3",
+   "x": "11.6  Each Member further undertakes that SourcBuy shall not be liable for any User Content or other materials transmitted through the Website or Services, including fraudulent, untrue, misleading, inaccurate, defamatory, offensive, or illegal materials, and shall not be liable to the Member or any other party, and the risk of damage caused by such User Content or other materials shall be borne entirely by the Member."
+  },
+  {
+   "t": "h3",
+   "x": "11.7 SourcBuy reserves the right, at its own expense, to assume the exclusive defense and control of any matter otherwise subject to indemnification by the member. In such event, the member shall cooperate with SourcBuy in asserting any available defenses."
+  },
+  {
+   "t": "h2",
+   "x": "12.Waiver and Limitation of Liability"
+  },
+  {
+   "t": "h3",
+   "x": "12.1  Platform Roles and Responsibilities"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuy is an independent technology service provider and AI procurement. This platform uses technological tools to match, recommend, and facilitate transactions between members and global third-party suppliers (factories). This platform does not engage in production activities, does not hold inventory, does not own the ownership of goods, and is neither the seller nor the buyer in the transaction. Therefore, this platform does not control, guarantee, or assume any responsibility for the quality, safety, legality, authenticity, availability, and intellectual property rights related to any goods or services."
+  },
+  {
+   "t": "h3",
+   "x": "12.2  The service is provided as is"
+  },
+  {
+   "t": "p",
+   "x": "To the fullest extent permitted by law, all website content, information, and services provided by SourcBuy (collectively referred to as Service Content) are provided strictly on an as is and as available basis. The Platform expressly disclaims all warranties, whether express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, non-infringement, accuracy, reliability, and continuous availability of the services. The Platform shall not be liable for the truthfulness, accuracy, legality, or completeness of any information, recommendations, advice, or representations transmitted through the services, as such information originates from third-party suppliers and the Platform does not conduct a substantial review thereof. A Members use of the services shall indicate that the Member alone assumes all risks arising therefrom."
+  },
+  {
+   "t": "h3",
+   "x": "12.3 Risk Assumption and Liability Exemption"
+  },
+  {
+   "t": "p",
+   "x": "Members understand and agree that using this service means that members will independently assume all risks and responsibilities arising from relying on platform information, conducting transactions, and using products. To the fullest extent permitted by law, SourcBuy and its affiliates, directors, employees, agents, and licensors shall not be liable for any damages, claims, losses, costs, expenses (including full legal fees and litigation costs), or business interruptions of any nature directly or indirectly caused by any of the following circumstances, regardless of whether such liability is based on contract, tort (including negligence), strict liability, or other legal theories:"
+  },
+  {
+   "t": "h3",
+   "x": "12.3.1 Transaction and business risks: including price fluctuations, delivery delays, payment defaults, false statements, or business fraud, etc."
+  },
+  {
+   "t": "h3",
+   "x": "12.3.2 Inherent product risks: such as product defects, discrepancies with description, hazardous nature, or non-compliance with specifications;"
+  },
+  {
+   "t": "h3",
+   "x": "12.3.3 Intellectual Property Risks: For example, claims and disputes arising from the purchased goods infringing upon any third partys intellectual property rights ；"
+  },
+  {
+   "t": "h3",
+   "x": "12.3.4  Use and Joint Liability Risks: Claims raised by downstream consumers or third parties who have suffered personal injury or property damage due to the use of the goods."
+  },
+  {
+   "t": "h3",
+   "x": "12.3.5  Service Content Risks: Any indirect, incidental, special, consequential, or punitive damages arising from your use or inability to use the service content, including but not limited to loss of profits, data loss, damage to goodwill, or business interruption."
+  },
+  {
+   "t": "h3",
+   "x": "12.4 Liability Cap"
+  },
+  {
+   "t": "p",
+   "x": "Notwithstanding any contrary provisions in this Agreement, to the maximum extent permitted by law, SourcBuys total cumulative liability (whether based on contract, tort, or any other legal theory) arising out of this Agreement or your use of the Services shall not exceed one hundred dollars (100.00 USD). This limitation of liability is cumulative, exclusive, and the sole remedy for claims."
+  },
+  {
+   "t": "h3",
+   "x": "12.5 Users Compensation Obligation"
+  },
+  {
+   "t": "p",
+   "x": "You agree to fully indemnify and hold harmless SourcBuy, its affiliates, directors, employees, agents, and licensors from any claims, demands, liabilities, damages, losses, and expenses (including but not limited to reasonable attorneysfees, litigation costs, arbitration fees, investigation fees, and the cost of internal resources expended in responding to such claims) arising from (i) your breach of this Agreement, (ii) your uploading of User Content, or (iii) your use of the Services (including but not limited to infringement of third-party intellectual property rights, violation of applicable laws, or fraud or breach of contract against the factory). This indemnity obligation shall not be invalidated by the termination of this Agreement and is independent of any liability limitation or exemption provisions under this Agreement."
+  },
+  {
+   "t": "h3",
+   "x": "12.6 Statute of Limitations for Claims"
+  },
+  {
+   "t": "p",
+   "x": "Any claim or cause of action related to this Agreement or the Services must be brought within one (1) year after the cause of action arises; otherwise, such claim shall be permanently barred."
+  },
+  {
+   "t": "p",
+   "x": ".force majeure"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuy shall not be liable for any losses caused by the unavailability, inconvenience, or malfunction of the service or system due to the following reasons, nor shall it be required to pay any compensation of any nature: (i) system shutdown for maintenance; (ii) malfunction of communication terminals or telecommunications equipment, resulting in the inability to transmit data; (iii) occurrence of force majeure events (including but not limited to typhoons, earthquakes, tsunamis, floods, power outages, fires, storms, wars, political unrest, strikes, shortages of labor or materials, riots, uprisings, civil unrest, terrorist attacks, explosions, natural disasters, government actions, orders of domestic or foreign courts or tribunals, non-performance of obligations by third parties), which in turn lead to system malfunctions and the inability to perform its functions; (iv) suspension, delay, or malfunction of the service or system caused by reasons beyond SourcBuys reasonable control, such as hacker or cyber attacks, technical adjustments or malfunctions by telecommunications departments, website upgrades, third-party issues, or suspension or interruption of transportation or business operations (including but not limited to any delay or interruption of resumption of work or operations ordered by any government agency) due to the spread of national or regional epidemics or pandemics."
+  },
+  {
+   "t": "h2",
+   "x": "14.notify"
+  },
+  {
+   "t": "h3",
+   "x": "14.1 Service of Legal Notices"
+  },
+  {
+   "t": "h3",
+   "x": "14.1.1  Notice to SourcBuy: shall be served by personal delivery or sent by registered mail to the following address:"
+  },
+  {
+   "t": "p",
+   "x": "Recipient: O. G. C. Limited (Legal Department)"
+  },
+  {
+   "t": "p",
+   "x": "Address: ROOM 204C, 2/F., SHIU FAT INDUSTRIAL BUILDING, 139–141 WAI YIP STREET, KWUN TONG, HONG KONG, CHINA"
+  },
+  {
+   "t": "p",
+   "x": "This notice shall take effect from the date of receipt by our company ."
+  },
+  {
+   "t": "h3",
+   "x": "14.1.2  Notice to Users: Our company may send you a notice by any of the following means, and the notice shall be deemed served upon dispatch:"
+  },
+  {
+   "t": "p",
+   "x": "Sent to the email address reserved in your account;"
+  },
+  {
+   "t": "p",
+   "x": "Publish in the website announcement section for a continuous period of not less than fifteen (15) days."
+  },
+  {
+   "t": "p",
+   "x": "You agree that all notices, agreements, and other communications issued by the Company in electronic form (including email and website announcements) meet the legal requirements for written form."
+  },
+  {
+   "t": "h3",
+   "x": "14.2 Reporting and Handling of Illegal Content"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuy is committed to maintaining a legal and healthy trading environment. If you believe that any content on the platform infringes on your legitimate rights and interests or violates laws and regulations, please provide feedback to us through the designated channels."
+  },
+  {
+   "t": "h3",
+   "x": "14.2.1  Requirements for Submission:  Your report needs to be filed in writing and must contain the following components:"
+  },
+  {
+   "t": "p",
+   "x": "A detailed description of the allegedly infringing content and the reasons for the infringement;"
+  },
+  {
+   "t": "p",
+   "x": "Specific information sufficient for our company to locate the content (e.g., the corresponding product link or URL);"
+  },
+  {
+   "t": "p",
+   "x": "Your contact information and proof of ownership (if applicable);"
+  },
+  {
+   "t": "p",
+   "x": "A statement confirming that your belief in good faith that the use of this content is unauthorized."
+  },
+  {
+   "t": "h3",
+   "x": "14.2.2  Handling Process: Upon receipt of a complete and valid report, we will conduct a review and take appropriate actions as required by law. The Company reserves the right to restrict or terminate a users ability to use the reporting function in cases of abuse of the reporting mechanism or repeated submission of false claims."
+  },
+  {
+   "t": "h3",
+   "x": "14.3 Platform Management Permissions"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuy reserves the right to monitor and manage platform content in accordance with laws, regulations, these Terms, and relevant policies. For users or content suspected of violations, the Party may retain the right to take necessary measures such as content deletion, service suspension, or termination, and may conduct comprehensive evaluations based on factors such as the nature of the violation, severity, and user intent."
+  },
+  {
+   "t": "h2",
+   "x": "15.General Provisions"
+  },
+  {
+   "t": "h3",
+   "x": "15.1 Comprehensive Agreement"
+  },
+  {
+   "t": "p",
+   "x": "This Clause (including any additional agreements, policies, or rules it references) constitutes the entire agreement between you and SourcBuy regarding the use of the Services, and completely supersedes all prior oral or written agreements."
+  },
+  {
+   "t": "h3",
+   "x": "15.2 Legal Relationship​"
+  },
+  {
+   "t": "p",
+   "x": "This clause is not intended to, and does not constitute, an agency, partnership, joint venture, or employment relationship between SourcBuy and you. Both parties are independent contracting entities."
+  },
+  {
+   "t": "h3",
+   "x": "15.3 Severability of Clause"
+  },
+  {
+   "t": "p",
+   "x": "If any part of this clause is determined to be invalid or unenforceable by a competent authority, such part shall be severed to the maximum extent permitted by law, and the validity and enforceability of the remaining clauses shall not be affected in any way."
+  },
+  {
+   "t": "h3",
+   "x": "15.4 Continuation of Rights"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuys failure to exercise or delay in exercising any right, power, or privilege under this provision shall not be construed as a waiver of such right. Any single or partial exercise of a right shall not affect its exercise of other rights."
+  },
+  {
+   "t": "h3",
+   "x": "15.5 Contract Assignment"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuy has the right to assign all or part of its rights and obligations under these Terms to any affiliated company or successor entity without obtaining your consent. You shall not assign any of your rights or obligations."
+  },
+  {
+   "t": "h3",
+   "x": "15.6 Governing Law"
+  },
+  {
+   "t": "p",
+   "x": "The formation, validity, interpretation, performance, and settlement of disputes of this Clause shall all be governed by the laws of the Hong Kong Special Administrative Region, and the application of its conflict of laws rules shall be excluded."
+  },
+  {
+   "t": "h3",
+   "x": "15.7 Dispute Resolution​"
+  },
+  {
+   "t": "p",
+   "x": "Any dispute arising out of or in connection with these Terms shall first be resolved through friendly consultation. If consultation fails to reach an agreement, any dispute shall be resolved through separate arbitration conducted by the Hong Kong International Arbitration Centre (HKIAC) in Hong Kong in accordance with the HKIACs then-current effective Institutional Arbitration Rules at the time of the arbitration application. The arbitration tribunal shall consist of one (1) arbitrator, and the language of arbitration shall be English. At the same time, you expressly waive the right to resolve disputes in the form of class action, representative action, or joint complaint. The arbitration tribunal has no power to consolidate multiple claims for joint hearing, nor to award punitive or consequential damages."
+  }
+ ]
+}

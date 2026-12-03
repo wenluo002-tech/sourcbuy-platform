@@ -1,0 +1,460 @@
+{
+ "title": "SourcBuy Cross-Border Shopping Service Terms",
+ "meta": [
+  "Effective Date: October 1, 2025"
+ ],
+ "blocks": [
+  {
+   "t": "p",
+   "x": "Updated: October 1, 2025"
+  },
+  {
+   "t": "p",
+   "x": "Chapter 1 General Provisions"
+  },
+  {
+   "t": "h3",
+   "x": "1.1 Agreement Relationship"
+  },
+  {
+   "t": "p",
+   "x": "These Terms of Service supplement the SourcBuy User Registration Agreement and the SourcBuy Terms of Use, specifying the procedures, rules, and operational details of the cross-border shopping service. These Terms constitute an integral part of the main agreement. In the event of any inconsistency between these Terms and the aforementioned agreements, the SourcBuy Terms of Use shall prevail. The clauses in the SourcBuy Terms of Use regarding the platform's role, limitation of liability, risk assumption, and disclaimers shall not be deemed modified or waived due to the description of specific service procedures in these Terms."
+  },
+  {
+   "t": "h3",
+   "x": "1.2 Platform Role Confirmation"
+  },
+  {
+   "t": "p",
+   "x": "You acknowledge and understand that SourcBuy operates as your \"AI procurement technology tool,\" providing you with technical services such as supplier matching, order assistance, and logistics information integration through its technology systems (including the \"cognitive engine\" and \"direct connection engine\"). The platform is not the seller, buyer, or participant in the transaction of the goods and does not assume any seller's responsibility related to the quality, safety, or legality of the goods."
+  },
+  {
+   "t": "h3",
+   "x": "1.3 Platform Service Process"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuy's platform service is divided into two main stages: \"Purchase Agent\" and \"Cross-border Shipping\". To ensure a clear process and fund security, payment must be made separately for each stage. We strongly recommend that you use the tools provided by the platform to pre-assess international shipping costs before placing your order."
+  },
+  {
+   "t": "h3",
+   "x": "1.3.1 Phase One: Purchasing on behalf of customers and domestic warehousing"
+  },
+  {
+   "t": "p",
+   "x": "Payment and Procurement: You need to pay for the goods and the domestic logistics costs for transporting the goods from the supplier's country to the SourcBuy designated warehouse. After successful payment, we will act as your technical tool to initiate the intelligent purchasing process."
+  },
+  {
+   "t": "li",
+   "x": "Warehousing Service: Successfully purchased goods will be temporarily stored in SourcBuy's forwarding warehouse. The free storage period we provide is subject to the provisions of Article 3.2 of this agreement."
+  },
+  {
+   "t": "p",
+   "x": "Consolidated shipping: You can combine multiple items arriving at the warehouse during this period into one package for subsequent international shipping, thereby effectively saving overall logistics costs."
+  },
+  {
+   "t": "h3",
+   "x": "1.3.2 Second Phase: Cross-border Shipping"
+  },
+  {
+   "t": "p",
+   "x": "Payment and Shipment: When you need to ship goods from the warehouse, you are required to pay the corresponding international shipping fees and other possible charges (such as handling fees, material fees, estimated customs duties, etc.) for this parcel order."
+  },
+  {
+   "t": "li",
+   "x": "Process Initiation: After you complete the payment of all fees for the second stage, the package will enter the cross-border shipping process and be arranged for outbound transportation based on the recipient information you provide."
+  },
+  {
+   "t": "p",
+   "x": "Chapter Two: Pre-sales Service"
+  },
+  {
+   "t": "h3",
+   "x": "2.1 Product Inquiry"
+  },
+  {
+   "t": "p",
+   "x": "We offer product information consultation services. Since product information comes from third-party suppliers, we need to confirm detailed information with the suppliers, including specifications, inventory, etc. We recommend that you fully understand the basic information of the product before purchasing."
+  },
+  {
+   "t": "h3",
+   "x": "2.2 Order Review"
+  },
+  {
+   "t": "p",
+   "x": "After you submit your order, the platform will review it through an intelligent system, including the following:"
+  },
+  {
+   "t": "li",
+   "x": "Goods transshipment"
+  },
+  {
+   "t": "li",
+   "x": "Inventory status"
+  },
+  {
+   "t": "li",
+   "x": "Order information completeness"
+  },
+  {
+   "t": "li",
+   "x": "Price confirmation"
+  },
+  {
+   "t": "li",
+   "x": "Personalized Needs"
+  },
+  {
+   "t": "p",
+   "x": "For orders that fail the review, we will explain the reason and refund the paid goods fee to your platform account."
+  },
+  {
+   "t": "h3",
+   "x": "2.3 Payment Methods"
+  },
+  {
+   "t": "p",
+   "x": "We offer a variety of payment methods, including online payment and offline transfer. All payment transactions may incur third-party transaction fees; the specific amount will be displayed on the payment page."
+  },
+  {
+   "t": "p",
+   "x": "Chapter Three: Sales Service"
+  },
+  {
+   "t": "h3",
+   "x": "3.1 Procurement Execution"
+  },
+  {
+   "t": "p",
+   "x": "After the order is approved, the platform's intelligent system will execute the procurement process. The product price will be based on the amount confirmed by the platform at the time of your order placement and payment. In case of supplier price adjustments:"
+  },
+  {
+   "t": "li",
+   "x": "Price increases require making up the difference"
+  },
+  {
+   "t": "li",
+   "x": "Price drops do not result in a refund of the price difference"
+  },
+  {
+   "t": "h3",
+   "x": "3.2 Warehousing Services"
+  },
+  {
+   "t": "p",
+   "x": "After the goods arrive at the warehouse, we provide:"
+  },
+  {
+   "t": "li",
+   "x": "Professional warehousing environment and storage measures"
+  },
+  {
+   "t": "li",
+   "x": "The initial phase includes 15 days of free storage, which can be extended to a maximum of 30 days."
+  },
+  {
+   "t": "li",
+   "x": "After the free period, charges will be based on actual costs incurred."
+  },
+  {
+   "t": "h3",
+   "x": "3.3 Upon arrival at the warehouse, the packages will be inspected and packaged."
+  },
+  {
+   "t": "h3",
+   "x": "3.3.1 Nature and Purpose of Services"
+  },
+  {
+   "t": "p",
+   "x": "As part of standard operating procedures before international shipping, and based on warehouse security management requirements, SourcBuy will conduct a unified inbound inspection and pre-packaging check (hereinafter referred to as \"Inbound Inspection\") on all goods arriving at the designated warehouse, and will charge a corresponding service fee for this standardized operation. The core purpose of this service is:"
+  },
+  {
+   "t": "li",
+   "x": "Check the number of delivered packages against the Tracking Number;"
+  },
+  {
+   "t": "li",
+   "x": "Conduct a safety inspection of the product's outer packaging to facilitate subsequent shipping operations such as consolidation, reinforcement, and labeling;"
+  },
+  {
+   "t": "li",
+   "x": "Generate operation logs for internal process management."
+  },
+  {
+   "t": "h3",
+   "x": "3.3.2 Service Limitations and Legal Disclaimers"
+  },
+  {
+   "t": "p",
+   "x": "You understand and acknowledge that this incoming inspection is not a quality inspection, performance test, or authenticity verification of the goods. It has the following inherent and explicit limitations:"
+  },
+  {
+   "t": "li",
+   "x": "No functional judgment involved: We do not perform any power-on, power-on, software debugging, functional testing or material identification."
+  },
+  {
+   "t": "li",
+   "x": "No responsibility for verification: We do not determine whether the product matches the description, is genuine, has internal defects, or meets the quality standards of any country/region. The supplier bears ultimate responsibility for product quality."
+  },
+  {
+   "t": "li",
+   "x": "Records are for reference only: Images we may take during the inspection process are only used as operational records of the outer packaging status when the goods arrive at the warehouse, for internal process traceability, and do not constitute an assessment of the overall condition of the goods, nor do they serve as proof or guarantee that they meet your order requirements."
+  },
+  {
+   "t": "h3",
+   "x": "3.3.3 Notification and processing of inspection results"
+  },
+  {
+   "t": "li",
+   "x": "If obvious and serious physical abnormalities are found during the incoming inspection (e.g., severely damaged outer packaging that endangers the contents, the package is completely wet and destroyed, or the label information does not match the product category shown in the order), we will notify you of the abnormality through the platform."
+  },
+  {
+   "t": "li",
+   "x": "You acknowledge and agree that this notification is issued solely to fulfill the platform's obligation to inform you. Whether or not to initiate a return or exchange request with the supplier based on this notification is entirely your decision, and you bear the corresponding responsibility. The platform may provide assistance with the communication process with the supplier based on your decision, but is not responsible for the supplier's response, processing results, or any other problems that may exist with the product itself."
+  },
+  {
+   "t": "li",
+   "x": "If the incoming inspection does not reveal any of the aforementioned serious abnormalities, or if there are only minor issues such as slight packaging damage or stains that do not affect storage and shipping safety, the goods will proceed to the next stage of the process as normal. Your silence regarding the inspection results or subsequent shipping instructions will be deemed as your acceptance that the goods will enter the international shipping process in their current state, and your agreement that the platform has completed the incoming inspection service stipulated in this clause."
+  },
+  {
+   "t": "h3",
+   "x": "3.4 Logistics and Customs Services"
+  },
+  {
+   "t": "h3",
+   "x": "3.4.1 Service Model and Roles"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuy, as the technology service provider, integrates multiple third-party international logistics service providers to offer you diverse logistics solutions (including international express, air freight, and sea freight), and recommends suitable shipping routes based on your package information. You understand and agree that we are not the actual carrier and have no agency or partnership relationship with the logistics service providers. We only provide logistics information integration and recommendation services; the specific transportation services are provided independently by the third-party logistics service provider you select, who also assumes corresponding responsibility."
+  },
+  {
+   "t": "h3",
+   "x": "3.4.2 Logistics Information Inquiry"
+  },
+  {
+   "t": "p",
+   "x": "After your order has been shipped, you can view the tracking number and shipping information in your user center. Please note that shipping information may not be updated promptly due to transit, vessel scheduling, customs clearance, or delays in the service provider's system. If the shipping information has not been updated for more than 5 business days, please contact customer service, and we will assist you in inquiring with the shipping service provider."
+  },
+  {
+   "t": "h3",
+   "x": "3.4.3 Risk Allocation and Liability Waiver"
+  },
+  {
+   "t": "p",
+   "x": "You acknowledge and agree that there are many uncontrollable factors involved in cross-border logistics and customs clearance. Therefore, SourcBuy shall not be liable for any losses (including but not limited to package delays, confiscation, damage, and loss) directly or indirectly caused by the following circumstances, but will provide you with necessary assistance in the process:"
+  },
+  {
+   "t": "li",
+   "x": "Customs policy risks: including but not limited to the parcel being inspected, detained, fined, subject to additional customs duties, returned, or confiscated by the customs of the destination country."
+  },
+  {
+   "t": "li",
+   "x": "Inherent risks in logistics: including transportation delays, damage or loss of packages in complex transportation chains."
+  },
+  {
+   "t": "li",
+   "x": "User-related reasons: including incorrect or incomplete recipient information provided by you, failure to cooperate with customs clearance in a timely manner (such as providing documents or paying customs duties), no one to sign for the package or refusal to sign for the package."
+  },
+  {
+   "t": "li",
+   "x": "Force majeure: This includes unforeseen, unavoidable, and insurmountable events such as natural disasters, wars, riots, strikes, and epidemics."
+  },
+  {
+   "t": "li",
+   "x": "Product Attributes and Compliance Risks: These include, but are not limited to, products being seized, detained, or penalized due to intellectual property disputes, being deemed sensitive or prohibited items by customs or regulatory agencies in the destination country, or failing to meet local safety, quality, labeling, or other regulations and standards. As the importer, you are responsible for ensuring that the purchased goods comply with all laws, regulations, and import requirements of the destination country/region; the platform provides no guarantee in this regard."
+  },
+  {
+   "t": "li",
+   "x": "Any other circumstances that the platform was unable to avoid despite making reasonable efforts."
+  },
+  {
+   "t": "h3",
+   "x": "3.4.4 Package Receipt and Anomaly Handling"
+  },
+  {
+   "t": "p",
+   "x": "Package delivery confirmation marks the end of the shipping process. To protect your rights, we strongly recommend that you:"
+  },
+  {
+   "t": "li",
+   "x": "On-the-spot inspection: Before signing for the package, please check the outer packaging in the presence of the delivery person whenever possible. If you find any obvious damage, tears, or signs of water damage, please immediately take photos as evidence and refuse to sign for the package, or note the abnormal situation on the delivery receipt."
+  },
+  {
+   "t": "li",
+   "x": "Timely Feedback: If you find visible damage to the contents of the package after signing for it, please contact customer service within 24 hours and provide clear photos/video evidence. We will assist you in initiating a claim process with the logistics service provider. If you exceed this time limit or cannot provide valid evidence, we will be unable to assist you."
+  },
+  {
+   "t": "h3",
+   "x": "3.4.5 Package Returns and Destruction"
+  },
+  {
+   "t": "p",
+   "x": "If a package fails to be delivered and is returned due to user-related reasons as described in Section 3.4.3, you will be responsible for all return shipping and processing fees. If you do not pay the relevant fees, the goods may be destroyed by the local service provider. If you still need the goods, you will need to pay the shipping fees again."
+  },
+  {
+   "t": "p",
+   "x": "Chapter Four After-Sales Service"
+  },
+  {
+   "t": "h3",
+   "x": "4.1 After-sales process"
+  },
+  {
+   "t": "p",
+   "x": "We provide a standardized after-sales service process:"
+  },
+  {
+   "t": "li",
+   "x": "7-day return and exchange period, calculated from the time the goods are received at the SourcBuy transit warehouse."
+  },
+  {
+   "t": "li",
+   "x": "Submit your application online through the platform."
+  },
+  {
+   "t": "li",
+   "x": "Customer service specialists will provide support and feedback on the results."
+  },
+  {
+   "t": "h3",
+   "x": "4.2 Signing for and Inspection"
+  },
+  {
+   "t": "p",
+   "x": "When you sign for the package, please make sure to:"
+  },
+  {
+   "t": "li",
+   "x": "Pick up items promptly to avoid loss or damage"
+  },
+  {
+   "t": "li",
+   "x": "Check if the outer box is damaged, torn, or wet"
+  },
+  {
+   "t": "li",
+   "x": "If any abnormalities are found, please take photos/videos within 24 hours and contact customer service"
+  },
+  {
+   "t": "h3",
+   "x": "4.3 Principles of Liability Determination"
+  },
+  {
+   "t": "p",
+   "x": "Based on the roles of each party in the transaction, we provide the following guidelines for the allocation of responsibilities. These guidelines do not affect the fundamental provisions in the main agreement regarding risk assumption:"
+  },
+  {
+   "t": "li",
+   "x": "Supplier responsibility: Quality problems with the product itself, incorrect model or specification, missing accessories, etc., are issues inherent in the product transaction."
+  },
+  {
+   "t": "li",
+   "x": "Logistics responsibility: Damage or loss of goods during transportation."
+  },
+  {
+   "t": "li",
+   "x": "User liability: Losses caused by personal reasons (such as changing intentions, selecting the wrong model), providing incorrect or incomplete information (such as address, ID card information), failure to cooperate with customs clearance in a timely manner, etc."
+  },
+  {
+   "t": "li",
+   "x": "Platform Assistance: For purely physical operational errors not caused by the platform's intentional misconduct or gross negligence (e.g., sending user A's package to user B's address from within the warehouse, with conclusive evidence), the platform's liability will be strictly limited to assisting in correcting the error or handling the matter in accordance with Article 12 (Liability Exemption and Limitation) of the SourcBuy Terms of Use ."
+  },
+  {
+   "t": "h3",
+   "x": "4.4  Cost Undertaking"
+  },
+  {
+   "t": "p",
+   "x": "The allocation of costs shall be determined based on the findings of liability."
+  },
+  {
+   "t": "li",
+   "x": "Supplier responsibility: The platform will assist you in negotiating related costs with the supplier, and the responsible party will bear the costs."
+  },
+  {
+   "t": "p",
+   "x": "Logistics liability: Assist in claiming compensation from the logistics provider, with the platform responsible for handling it"
+  },
+  {
+   "t": "li",
+   "x": "User responsibility: The user shall bear the relevant handling fees, shipping costs, and other expenses."
+  },
+  {
+   "t": "p",
+   "x": "Platform liability: For direct losses caused by the platform's liability, compensation shall be limited to the liability cap stipulated in the SourcBuy Terms of Use."
+  },
+  {
+   "t": "p",
+   "x": "Platform Assistance Circumstances: In the event of the circumstances described in Section 4.3 above where the platform needs to provide assistance, the bearing and handling of related expenses will be in accordance with the provisions of the \" SourcBuy Terms of Use\". The platform's liability for compensation shall be limited to the liability cap stipulated in the \" SourcBuy Terms of Use\"."
+  },
+  {
+   "t": "p",
+   "x": "Important Note: The platform is not liable for losses caused by force majeure (such as customs policies, natural disasters, etc.)."
+  },
+  {
+   "t": "p",
+   "x": "Chapter Five Important Statement"
+  },
+  {
+   "t": "h3",
+   "x": "5.1 Service Positioning"
+  },
+  {
+   "t": "p",
+   "x": "As an intelligent agency procurement service platform, we are not the direct manufacturer or original supplier of the goods. The supplier is responsible for the quality, performance, and warranty service of the goods."
+  },
+  {
+   "t": "h3",
+   "x": "5.2 Intellectual Property"
+  },
+  {
+   "t": "p",
+   "x": "All products purchased on the platform are from third-party channels. SourcBuy assumes no legal responsibility for any intellectual property disputes."
+  },
+  {
+   "t": "h3",
+   "x": "5.3 Transparent Fees"
+  },
+  {
+   "t": "p",
+   "x": "We adhere to the principle of transparent pricing:"
+  },
+  {
+   "t": "p",
+   "x": "All service fees are clearly displayed on the platform ."
+  },
+  {
+   "t": "p",
+   "x": "third -party fees are subject to the amount displayed on the payment page."
+  },
+  {
+   "t": "li",
+   "x": "sales costs are strictly determined according to the principle of liability determination."
+  },
+  {
+   "t": "h3",
+   "x": "5.4 Compliance Statement"
+  },
+  {
+   "t": "p",
+   "x": "We strictly abide by relevant laws and regulations to protect your right to know, right to choose, and right to fair trade, and uphold the business philosophy of honesty and integrity."
+  },
+  {
+   "t": "p",
+   "x": "Chapter Six: Contact Us"
+  },
+  {
+   "t": "p",
+   "x": "If you have any questions about these Terms of Service, please contact us through the following methods:"
+  },
+  {
+   "t": "p",
+   "x": "Customer service email: support@sourcbuy.com"
+  },
+  {
+   "t": "p",
+   "x": "We will process your inquiry as soon as possible."
+  }
+ ]
+}

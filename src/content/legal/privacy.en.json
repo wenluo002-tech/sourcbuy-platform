@@ -1,0 +1,348 @@
+{
+ "title": "SourcBuy Privacy Policy",
+ "meta": [
+  "Effective Date: October 1, 2025"
+ ],
+ "blocks": [
+  {
+   "t": "p",
+   "x": "Updated: October 1, 2025"
+  },
+  {
+   "t": "h2",
+   "x": "introduction"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuy (hereinafter referred to as \"we\" or the \"Platform\") is operated by O. G. C. Limited As your \"AI procurement technology tool,\" we use our self-developed artificial intelligence technologies (including the \"Cognitive Engine\" and \"Direct Connection Engine\") to filter and present information on global third-party suppliers (\"factories\") and assist you in transactions with them. We deeply understand the importance of your personal information and solemnly promise to take appropriate security measures in accordance with applicable laws and regulations to protect your personal information security and controllability to the best of our ability."
+  },
+  {
+   "t": "p",
+   "x": "This policy aims to help you understand the following:"
+  },
+  {
+   "t": "li",
+   "x": "How we collect and use your personal information"
+  },
+  {
+   "t": "li",
+   "x": "How we use cookies and similar technologies"
+  },
+  {
+   "t": "li",
+   "x": "How we share, transfer, and publicly disclose your personal information"
+  },
+  {
+   "t": "li",
+   "x": "How we protect your personal information"
+  },
+  {
+   "t": "li",
+   "x": "How do you exercise your personal information rights"
+  },
+  {
+   "t": "li",
+   "x": "How do we handle children's personal information"
+  },
+  {
+   "t": "li",
+   "x": "How your personal information is transferred globally"
+  },
+  {
+   "t": "p",
+   "x": "Please read and fully understand this policy and our Terms of Use carefully before using our services. By using or continuing to use our services, you agree to our processing of your personal information in accordance with this policy."
+  },
+  {
+   "t": "h2",
+   "x": "I. How We Collect and Use Your Personal Information"
+  },
+  {
+   "t": "h3",
+   "x": "1.1 Account Registration and Identity Information"
+  },
+  {
+   "t": "p",
+   "x": "To complete account creation, you will need to provide the necessary login information, including a mobile phone number or email address, and create a password. To comply with legal and regulatory requirements for real-name registration and to optimize the service experience, you may choose to provide additional information in your profile, such as name, gender, contact number, company name, and business address. Not providing this information will not affect your use of basic browsing functions, but you may not be able to enjoy the full \"AI Procurement\" service."
+  },
+  {
+   "t": "h3",
+   "x": "1.2 Service Use and Transaction Fulfillment"
+  },
+  {
+   "t": "p",
+   "x": "When you use our core services, we collect transaction and behavioral information necessary to enable those services, including:"
+  },
+  {
+   "t": "li",
+   "x": "Procurement requirement information: Your description of product requirements submitted via text, images, etc.;"
+  },
+  {
+   "t": "li",
+   "x": "Search and browsing history: keywords you searched, factory/product pages you visited, watchlist, and transaction records;"
+  },
+  {
+   "t": "li",
+   "x": "Communication information: Records of your communication with the factory and platform customer service;"
+  },
+  {
+   "t": "li",
+   "x": "Payment Information: To complete transactions, we will cooperate with licensed payment institutions to process payment instructions. We do not directly collect or store your sensitive payment information such as bank card numbers;"
+  },
+  {
+   "t": "li",
+   "x": "Logistics Information: To complete delivery, we will provide the logistics service provider with your delivery address, name, and contact number."
+  },
+  {
+   "t": "h3",
+   "x": "1.3 Device and Log Information"
+  },
+  {
+   "t": "p",
+   "x": "To ensure service security and operational quality, we will automatically collect device information (such as device model, operating system version) and log information (such as IP Address, access time, clickstream data). The collection of such information is necessary for the basic functions of the website."
+  },
+  {
+   "t": "h3",
+   "x": "1.4 Legal Basis for Information Use"
+  },
+  {
+   "t": "p",
+   "x": "We process your personal information only on a clear and legal basis, which mainly includes:"
+  },
+  {
+   "t": "li",
+   "x": "Fulfilling your contract: Processing necessary to provide and maintain the \"AI Procurement\" service for you, such as account management, order fulfillment, and customer support."
+  },
+  {
+   "t": "li",
+   "x": "Compliance with legal obligations: Processing necessary to meet applicable laws and regulations such as tax, customs, audit, and cybersecurity requirements."
+  },
+  {
+   "t": "li",
+   "x": "Our legitimate interests: Subject to assessment and confirmation that our interests are not superseded by your data protection rights, we will proceed based on the following legitimate interests:"
+  },
+  {
+   "t": "p",
+   "x": "Service Improvement and Development: Analyze user anonymization patterns to optimize platform functionality and user experience."
+  },
+  {
+   "t": "p",
+   "x": "Security: Monitor and prevent fraud, abuse, and security incidents to protect the safety of the platform, users, and the public."
+  },
+  {
+   "t": "p",
+   "x": "Business operations: Conducting internal management, financial auditing, and sharing data with affiliated companies to provide globally consistent services."
+  },
+  {
+   "t": "p",
+   "x": "Marketing and promotion: We will send you product updates or feature notifications about our services without your objection (not third-party marketing)."
+  },
+  {
+   "t": "p",
+   "x": "Legal claims and defenses: To establish, exercise, or defend legal claims."
+  },
+  {
+   "t": "li",
+   "x": "Your consent: For specific purposes not expressly stated in this policy, based on your voluntary consent (e.g., non-essential use of cookies). You have the right to withdraw your consent at any time, but this will not affect the legality of any processing based on your consent prior to the withdrawal."
+  },
+  {
+   "t": "p",
+   "x": "Explanation of the balance of legitimate interests: Before conducting the above legitimate interest-based processing, we have, through an internal assessment procedure, weighed the necessity of processing your personal information, the potential impact on your privacy rights, and taken safeguard measures such as data minimization and anonymization to ensure that our legitimate business interests do not override your rights and freedoms. You have the right to object to such processing based on your special circumstances."
+  },
+  {
+   "t": "h2",
+   "x": "II. How we use cookies and similar technologie"
+  },
+  {
+   "t": "h3",
+   "x": "2.1 To ensure the website functions properly, improve your browsing experience, and understand how users use our services, we will place small data files called cookies on your device. Cookies typically contain an identifier, a site name, and some numbers and characters."
+  },
+  {
+   "t": "h3",
+   "x": "2.2 The cookies we use are mainly divided into two categories:"
+  },
+  {
+   "t": "p",
+   "x": "Essential cookies: These are crucial for the operation of basic website functions, such as maintaining login status and ensuring transaction security. These cookies are set based on the legal necessity of fulfilling contractual obligations, and you cannot refuse them through your browser settings."
+  },
+  {
+   "t": "p",
+   "x": "Analytics and Preference Cookies: Help us analyze website traffic, understand user preferences, and measure advertising effectiveness, thereby improving our services. The placement of these cookies requires your explicit consent."
+  },
+  {
+   "t": "h3",
+   "x": "2.3 Your Choice: Upon your first visit to the website, you will choose to accept or refuse non-essential cookies through our \"Cookie Consent Management Platform.\" You can also manage or delete cookies through your browser settings. However, please note that disabling essential cookies may prevent you from using the core functions of our services."
+  },
+  {
+   "t": "h2",
+   "x": "III. How We Share, Transfer, and Publicly Disclose Your Personal Information"
+  },
+  {
+   "t": "h3",
+   "x": "3.1 Sharing"
+  },
+  {
+   "t": "p",
+   "x": "We will not share your personal information with any advertiser or third party for their independent marketing purposes. We only share information with the following entities when necessary:"
+  },
+  {
+   "t": "li",
+   "x": "Supplier (Factory): To facilitate transactions, we will share necessary procurement requirements and contact information with the factory you have selected;"
+  },
+  {
+   "t": "li",
+   "x": "Service providers: including cloud hosting, payment processing, logistics and delivery, customer service, etc., can only process data according to our instructions;"
+  },
+  {
+   "t": "li",
+   "x": "Service providers: including cloud hosting, payment processing, logistics and distribution, customer service, etc., who can only process data in accordance with our instructions;"
+  },
+  {
+   "t": "li",
+   "x": "Affiliated Companies: To manage global operations in a unified manner, your information may be shared among our affiliated companies and will always be subject to this Policy;"
+  },
+  {
+   "t": "li",
+   "x": "Legal and law enforcement agencies: to comply with legal obligations, enforce our terms, or protect rights, property, and safety."
+  },
+  {
+   "t": "h3",
+   "x": "3.2 Transfer and Public Disclosure"
+  },
+  {
+   "t": "p",
+   "x": "We will not transfer your personal information to any company, organization, or individual unless there is a merger, acquisition, or bankruptcy liquidation, and the transferee undertakes to continue to be bound by this policy. We will only disclose your personal information with your explicit consent or if required by law."
+  },
+  {
+   "t": "h2",
+   "x": "Ⅳ How We Protect Your Personal Information"
+  },
+  {
+   "t": "p",
+   "x": "We have implemented security protection measures that comply with industry standards, including encryption technology, access control, and security auditing, to prevent information from unauthorized access, use, or disclosure. At the same time, we enhance the security awareness of all employees through training. Please note that although we strive to implement security measures, no security measure is perfect or foolproof."
+  },
+  {
+   "t": "h2",
+   "x": "Ⅴ Your personal information rights"
+  },
+  {
+   "t": "p",
+   "x": "Depending on the applicable data protection laws in your location, you may have the following rights. You may submit requests to us through the contact information provided in Article 9 of this Policy. To ensure security, we may need to verify your identity before processing."
+  },
+  {
+   "t": "h3",
+   "x": "5.1 Right to Access and Copying: You have the right to know whether we process your personal information and to obtain a copy of that information. \n5.2 Right to Correction: You have the right to request correction of inaccurate or incomplete personal information. \n5.3 Right to Erasure (Right to be Forgotten): Under specific circumstances (e.g., when the data is no longer required for the purpose of collection, you withdraw your consent and there is no other legal basis, or the processing is proven to be illegal), you have the right to request the deletion of your personal information."
+  },
+  {
+   "t": "h3",
+   "x": "5.4 Right to Limit Processing: In certain circumstances (e.g., you dispute the accuracy, or the processing is illegal but you do not wish for erasure), you have the right to request a temporary restriction on our processing of your personal information."
+  },
+  {
+   "t": "h3",
+   "x": "5.5 Right to Object: You have the right to object to processing based on our \"legitimate interests\" for reasons relevant to your specific circumstances. Furthermore, you always have the right to object to the processing of your personal information for direct marketing purposes at any time. \n5.6 Right to Data Portability: On the premise that it is technically feasible, you have the right to obtain, in a structured, common, and machine-readable format, the personal information you have actively provided, based on consent or contract performance, and the right to request us to directly transfer this data to another controller."
+  },
+  {
+   "t": "h3",
+   "x": "5.7 Exercise of Rights and Restrictions:"
+  },
+  {
+   "t": "p",
+   "x": "Request Response: We will respond within one month of receiving your clear request. For complex requests, this period may be extended by two months, and we will notify you promptly."
+  },
+  {
+   "t": "p",
+   "x": "Free of Charge and Charges: In most cases, the exercise of rights is free of charge. However, for requests that are clearly unjustified, repetitive, or excessive, we may charge a reasonable administrative fee or decline the request."
+  },
+  {
+   "t": "p",
+   "x": "Request Denied: To the extent permitted by applicable law, we may not be able to fulfill your request, particularly in the following circumstances:"
+  },
+  {
+   "t": "p",
+   "x": "Necessary for fulfilling legal obligations or carrying out tasks in the public interest;"
+  },
+  {
+   "t": "p",
+   "x": "Necessary for establishing, exercising, or defending a legal claim;"
+  },
+  {
+   "t": "p",
+   "x": "Exercising this right will infringe upon the rights and freedoms of others;"
+  },
+  {
+   "t": "p",
+   "x": "Information is stored only to comply with legal retention obligations (such as business and tax records)."
+  },
+  {
+   "t": "p",
+   "x": "Right to complain: If you are not satisfied with our response, you have the right to file a complaint with the data protection regulatory agency in your place of residence, workplace, or the place where the alleged infringement occurred."
+  },
+  {
+   "t": "h2",
+   "x": "Ⅵ How do we handle children's personal information"
+  },
+  {
+   "t": "p",
+   "x": "Our products, website, and services are primarily aimed at businesses and adults. We do not target children under the age of 14. If we discover that we have collected personal information from a child without verifiable guardian consent, we will endeavor to delete the data as soon as possible."
+  },
+  {
+   "t": "h2",
+   "x": "Ⅶ How Your Personal Information Is Transferred Globally"
+  },
+  {
+   "t": "h3",
+   "x": "7.1 As our business spans the globe, your personal information may be processed outside your country/region in order to provide you with services, including but not limited to being transferred to our servers located in Hong Kong, Mainland China, or the United States, or processed by our local service providers."
+  },
+  {
+   "t": "h3",
+   "x": "7.2 We commit to strictly complying with the applicable data protection laws of both the country of origin and the country of destination when conducting such cross-border transfers. Our legal safeguards include, but are not limited to:"
+  },
+  {
+   "t": "p",
+   "x": "EU Standard Contractual Clauses (SCCs): For transfers from the European Economic Area (EEA) to countries that have not received adequate recognition, we use the Standard Contractual Clauses approved by the European Commission."
+  },
+  {
+   "t": "p",
+   "x": "Chinese Standard Contract: For data transmission to mainland China, we will enter into a standard contract with the overseas recipient in accordance with Chinese law and the requirements set forth by the State Internet Information Office."
+  },
+  {
+   "t": "p",
+   "x": "Other effective mechanisms: Where applicable, we may rely on your explicit consent to cross-border transfers or comply with other legally recognized transfer mechanisms."
+  },
+  {
+   "t": "h3",
+   "x": "7.3 You can contact us for more detailed information about the specific safeguards we have taken for cross-border transmissions, including copies of the relevant contractual terms (if applicable)."
+  },
+  {
+   "t": "h2",
+   "x": "Ⅷ How is this policy updated?"
+  },
+  {
+   "t": "p",
+   "x": "We may revise this policy from time to time. When there are significant changes to the terms, we will notify you through one or more methods, such as website announcements, push notifications, or emails. Your continued use of our services after such revisions take effect indicates your acceptance of the updated policy."
+  },
+  {
+   "t": "h2",
+   "x": "Ⅸ How to contact us"
+  },
+  {
+   "t": "p",
+   "x": "If you have any questions, comments, or suggestions regarding this policy or the processing of your personal information, or if you wish to exercise your rights, please contact us through the following methods:"
+  },
+  {
+   "t": "p",
+   "x": "Data Protection Officer's email address: privacy@sourcbuy.com"
+  },
+  {
+   "t": "p",
+   "x": "Company Name: O. G. C. Limited"
+  },
+  {
+   "t": "p",
+   "x": "Registration address: ROOM 204C, 2/F., SHIU FAT INDUSTRIAL BUILDING, 139–141 WAI YIP STREET, KWUN TONG, HONG KONG, CHINA"
+  },
+  {
+   "t": "p",
+   "x": "In general, we will respond within thirty (30) days."
+  }
+ ]
+}

@@ -37,7 +37,15 @@ export default function Layout() {
   // V127 供应商核查页设计包①②条：/verify 与报告详情 /verify/:id 同享侧边栏壳（默认图标态=营销页规则）
   // V132 到手价试算页设计包①条：/calculator 同享侧边栏壳（默认图标态）
   const isHome = pathname === "/";
-  const useSidebar = isHome || pathname === "/radar" || pathname === "/factories" || pathname === "/buyer" || pathname === "/calculator" || pathname.startsWith("/verify");
+  // V133 关于/联系/法律七页同享侧边栏壳（默认图标态=营销页规则）
+  const useSidebar =
+    isHome ||
+    pathname === "/radar" ||
+    pathname === "/factories" ||
+    pathname === "/buyer" ||
+    pathname === "/calculator" ||
+    pathname.startsWith("/verify") ||
+    ["/about", "/contact", "/terms", "/privacy", "/use", "/returns", "/agreement"].includes(pathname);
   const [railCollapsed, setRailCollapsed] = useState(() => {
     // SSR 防护：服务端渲染无 localStorage（V131 GEO/SSR 夹层）
     try {
@@ -238,6 +246,26 @@ export default function Layout() {
               <p className="text-xs text-[var(--sb-ink-60)]">
                 {t("footer.tagline")}
               </p>
+              {/* V133（罗总 12-03 拍板）：底部六个快速入口（关于我们/联系我们/服务条款/隐私政策/使用条款/退换货政策） */}
+              <nav className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1.5 text-xs text-[var(--sb-ink-60)]">
+                {(
+                  [
+                    ["/about", t("site.about")],
+                    ["/contact", t("site.contact")],
+                    ["/terms", t("site.terms")],
+                    ["/privacy", t("site.privacy")],
+                    ["/use", t("site.use")],
+                    ["/returns", t("site.returns")],
+                  ] as Array<[string, string]>
+                ).map(([to, label], i, arr) => (
+                  <span key={to} className="flex items-center">
+                    <Link to={to} className="px-1.5 py-0.5 transition-colors hover:text-[var(--sb-ink)] hover:underline">
+                      {label}
+                    </Link>
+                    {i < arr.length - 1 && <span className="text-[var(--sb-ink-40)]">·</span>}
+                  </span>
+                ))}
+              </nav>
               {/* 版本号页脚锚点：发版必升 src/version.ts，手机上直接核对新旧，平台流水号不作数 */}
               <p className="text-[10px] tracking-[0.08em] text-[var(--sb-ink-40)]">{APP_VERSION}</p>
             </div>

@@ -1,0 +1,236 @@
+{
+ "title": "SourcBuy Return and Exchange Policy",
+ "meta": [
+  "Effective Date: October 1, 2025"
+ ],
+ "blocks": [
+  {
+   "t": "p",
+   "x": "Updated: October 1, 2025"
+  },
+  {
+   "t": "h2",
+   "x": "I. Policy Overview"
+  },
+  {
+   "t": "h2",
+   "x": "1. Definition"
+  },
+  {
+   "t": "p",
+   "x": "\"7-Day No-Questions-Asked Return and Exchange\" refers to a post-sales service that, on the premise of meeting the conditions stipulated in this policy, allows you to apply for return or exchange solely based on personal preference within 7 days from the date the ordered goods are delivered to the designated quality inspection warehouse of SourcBuy."
+  },
+  {
+   "t": "h2",
+   "x": "2. Platform Roles and Responsibilities Limitations"
+  },
+  {
+   "t": "p",
+   "x": "SourcBuy, as an independent technology service platform, is neither a seller of goods nor a participant in transactions. The return and exchange service under this policy is essentially a coordination and process support service provided by the platform, based on existing technological tools, between you and the actual supplier of the goods (the \"Seller\") regarding after-sales matters. The final approval authority, execution standards, and liability determination for return and exchange requests rest with the Seller. The platform will coordinate based on the policies and principles of fairness published by the Seller, but does not guarantee that all requests will be approved by the Seller, nor does it assume any responsibility for the Seller's decisions. All contents of this policy should be understood within the framework of the SourcBuy Terms of Use (especially its clauses regarding limitation of liability and exemption of liability)."
+  },
+  {
+   "t": "h2",
+   "x": "II. Scope of Services"
+  },
+  {
+   "t": "h2",
+   "x": "1. Applicable Goods"
+  },
+  {
+   "t": "p",
+   "x": "This policy applies to products within the platform that are clearly marked or where the seller has committed to supporting \"7-day no-questions-asked return and exchange\"."
+  },
+  {
+   "t": "h3",
+   "x": "2.2 Inapplicable Goods"
+  },
+  {
+   "t": "p",
+   "x": "Based on the nature of the goods and the seller's regulations, the following categories of goods are not subject to this policy:"
+  },
+  {
+   "t": "p",
+   "x": "Exceptions for inapplicable goods"
+  },
+  {
+   "t": "p",
+   "x": "For products listed in Chapter Two of this policy as not eligible for \"7-day no-reason return and exchange,\" if you view images of the goods through the \"Arrival Status Record Service\" provided by the platform after the goods arrive at the SourcBuy designated warehouse, and report any visible and significant quality issues (such as severely damaged outer packaging, obviously broken goods, or the model not matching the order) to the platform's customer service within 24 hours of viewing, the platform can assist you in initiating a return and exchange request based on quality issues with the seller in accordance with Chapter Four of this policy. Your feedback must include clear images of the problem as preliminary evidence. Whether a quality issue exists and whether a return or exchange is agreed upon are ultimately determined by the seller based on their own policy; the platform makes no guarantees or assumes any responsibility for verification."
+  },
+  {
+   "t": "h2",
+   "x": "III. No-reason return and exchange process and fees"
+  },
+  {
+   "t": "h2",
+   "x": "1. Application time limit"
+  },
+  {
+   "t": "p",
+   "x": "From the time your goods arrive at the SourcBuy quality inspection warehouse and are recorded as \"in stock\" by the system, you have 7 days (168 hours) to submit an application in your personal account. The system will automatically close the application portal after the deadline."
+  },
+  {
+   "t": "h2",
+   "x": "2. Prerequisites"
+  },
+  {
+   "t": "p",
+   "x": "For items eligible for no-reason return or exchange, the following must be met:"
+  },
+  {
+   "t": "li",
+   "x": "Keep the product itself, accessories, packaging, tags, and labels intact;"
+  },
+  {
+   "t": "li",
+   "x": "Unused, unwashed, undamaged, or uncontaminated;"
+  },
+  {
+   "t": "li",
+   "x": "It does not affect the seller's resale."
+  },
+  {
+   "t": "h2",
+   "x": "3. Fee Standard"
+  },
+  {
+   "t": "p",
+   "x": "Important Fee Notice:"
+  },
+  {
+   "t": "p",
+   "x": "Even if the product page indicates \"seller pays shipping,\" in a no-reason return/exchange scenario, you will still be responsible for the initial shipping costs incurred by the seller when they ship the item to you (i.e., \"seller's initial shipping cost\"). This fee compensates for the logistics costs incurred by the seller in fulfilling the initial order."
+  },
+  {
+   "t": "p",
+   "x": "For no-reason returns and exchanges initiated due to personal reasons of the user, the relevant fees shall be borne by you."
+  },
+  {
+   "t": "p",
+   "x": "Return fee = Seller's shipping fee + Shipping fee for returning to the seller + Service fee"
+  },
+  {
+   "t": "li",
+   "x": "Exchange fee = Seller's shipping cost for sending out + Shipping cost for returning to the seller + Seller's shipping cost for resending + Service fee"
+  },
+  {
+   "t": "p",
+   "x": "Fee details:"
+  },
+  {
+   "t": "p",
+   "x": "Service Fee: As part of the standard operating procedures before international shipping and based on warehouse security management requirements, SourcBuy will conduct a unified inbound inspection and pre-packaging check on all goods arriving at the designated warehouse and charge a corresponding service fee for this standardized operation, regardless of whether the return or exchange application is ultimately successful."
+  },
+  {
+   "t": "h2",
+   "x": "IV. Returns and exchanges based on quality issues"
+  },
+  {
+   "t": "h2",
+   "x": "1. Applicable Situations"
+  },
+  {
+   "t": "p",
+   "x": "This service applies to all goods (including those listed in Chapter Two that do not support no-reason returns), and is detected upon receipt of the goods:"
+  },
+  {
+   "t": "li",
+   "x": "The product has performance failures or physical damage;"
+  },
+  {
+   "t": "li",
+   "x": "The seller sent the wrong model, color, or specifications;"
+  },
+  {
+   "t": "li",
+   "x": "Items or accessories are missing."
+  },
+  {
+   "t": "h3",
+   "x": "4.2 Liability Determination and Costs"
+  },
+  {
+   "t": "p",
+   "x": "If SourcBuy verifies that the issue is indeed the seller's or logistics company's responsibility, all costs incurred, including but not limited to return shipping costs and service fees, will be borne by the responsible party, and you will not need to pay any fees."
+  },
+  {
+   "t": "h2",
+   "x": "V. Special Terms and Conditions for Returns and Exchanges of International Orders"
+  },
+  {
+   "t": "h3",
+   "x": "5.1 Principles Given the extreme complexity and high costs of cross-border returns in terms of logistics, customs, taxation, and compliance, we generally do not recommend and do not support returns for orders that have already entered the cross-border shipping process (i.e., you have paid international shipping fees) or have arrived in the destination country. Exchange requests will be processed on a case-by-case basis."
+  },
+  {
+   "t": "h3",
+   "x": "5.2 Special Application Process If you insist on a return, you must first submit an \"International Return Assessment Request\" through customer service. The platform will conduct an independent assessment based on factors such as product attributes, value, and the regulations of the destination country, and reserves the right to refuse the request at its sole discretion. If the platform agrees to initiate the return process after assessment, you must:"
+  },
+  {
+   "t": "p",
+   "x": "(1) Sign the “International Return Risk Confirmation” provided by the platform."
+  },
+  {
+   "t": "p",
+   "x": "(2) The exporter shall be responsible for handling the export customs declaration in the destination country and using the logistics channels designated by the platform to send the goods back."
+  },
+  {
+   "t": "h3",
+   "x": "5.3 Risks and Liabilities You understand and agree that once an international return is initiated, you shall assume all risks and liabilities, including but not limited to:"
+  },
+  {
+   "t": "p",
+   "x": "(1) The risk of goods being lost or damaged during return;"
+  },
+  {
+   "t": "p",
+   "x": "(2) The risk that the goods may be detained, confiscated, fined, or required to be destroyed by customs in the destination country or China;"
+  },
+  {
+   "t": "p",
+   "x": "(3) All freight, import/export duties, value-added tax, storage fees and administrative penalties incurred."
+  },
+  {
+   "t": "h3",
+   "x": "5.4 Refund processing will only be initiated by the platform after all of the following conditions are met (after deducting all actual costs incurred):"
+  },
+  {
+   "t": "p",
+   "x": "(1) The goods arrive safely at the warehouse in China designated by the platform."
+  },
+  {
+   "t": "p",
+   "x": "(2) The condition of the goods meets the return conditions stipulated in this policy after inspection."
+  },
+  {
+   "t": "p",
+   "x": "(3) All customs and tax matters have been settled, with no subsequent liabilities."
+  },
+  {
+   "t": "p",
+   "x": "(4) The platform makes no commitment to the refund processing time for international returns."
+  },
+  {
+   "t": "h2",
+   "x": "VI. Refund Process"
+  },
+  {
+   "t": "h2",
+   "x": "1. Refunds will be initiated after the seller confirms receipt of the returned goods and we complete our review. The funds will be refunded to your SourcBuy platform account (wallet). Bank processing of refunds typically takes 7-15 business days; the exact arrival time depends on your bank's processing time."
+  },
+  {
+   "t": "h2",
+   "x": "VII. Supplementary Provisions"
+  },
+  {
+   "t": "h3",
+   "x": "7.1 This policy is an integral part of the SourcBuy User Registration Agreement and the SourcBuy Terms of Use."
+  },
+  {
+   "t": "h3",
+   "x": "7.2 We reserve the right to update this policy in accordance with business developments and changes in laws and regulations. Updated policies will be communicated to you through announcements or other means."
+  },
+  {
+   "t": "h3",
+   "x": "7.3 If you have any questions about this policy , please contact customer service: support@sourcbuy.com."
+  }
+ ]
+}

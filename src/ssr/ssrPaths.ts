@@ -4,6 +4,8 @@
 export const SSR_PATTERNS: RegExp[] = [
   /^\/$/, // 首页
   /^\/factories\/\d+\/?$/, // 工厂详情
+  // V133：关于/联系/法律七页为纯静态页（无预取需求，prefetchForPath 返回 null 不影响 SSR）
+  /^\/(about|contact|terms|privacy|use|returns|agreement)\/?$/,
 ];
 
 export function isSsrPath(urlPathname: string): boolean {

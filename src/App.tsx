@@ -21,6 +21,9 @@ import QcUpload from './pages/QcUpload'
 import OpsOrders from './pages/OpsOrders'
 import OpsInspection from './pages/OpsInspection'
 import NotFound from './pages/NotFound'
+import About from './pages/About'
+import Contact from './pages/Contact'
+import LegalPage from './pages/LegalPage'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminDashboard from './pages/admin/Dashboard'
 import AdminChannels from './pages/admin/Channels'
@@ -79,6 +82,14 @@ export default function App() {
           <Route path="/addresses" element={<Addresses />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/inquiries" element={<Inquiries />} />
+          {/* V133：关于我们/联系我们 + 五个法律页（LegalPage 共享模板，es/fr/pt/ka 正文回落英文版） */}
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/terms" element={<LegalPage kind="terms" />} />
+          <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+          <Route path="/use" element={<LegalPage kind="use" />} />
+          <Route path="/returns" element={<LegalPage kind="returns" />} />
+          <Route path="/agreement" element={<LegalPage kind="agreement" />} />
           {/* 运营质检工作台（白名单闸在服务端 opsQuery，页面只兜展示） */}
           <Route path="/ops" element={<OpsOrders />} />
           <Route path="/ops/qc/:id" element={<OpsInspection />} />
