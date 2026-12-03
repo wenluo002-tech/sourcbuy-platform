@@ -153,7 +153,7 @@ export default function Calculator() {
   const isAuto = submitted?.channel === "auto";
 
   return (
-    <div className="sb-calc mx-auto max-w-3xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
+    <div className="sb-calc mx-auto max-w-[1200px] space-y-8 px-4 py-8 sm:px-6 lg:py-10">
       {/* 页头（V132 设计包③条：四角形icon+蓝色修饰文案 + 32px 大标题 + 副标题，同 V119 工厂库模式） */}
       <div>
         <p className="flex items-center gap-1.5 text-sm font-medium text-[#2F7DED]">
@@ -288,7 +288,7 @@ export default function Calculator() {
               <label className="flex items-center gap-2.5 self-end pb-2.5 text-sm text-black/60">
                 <input type="checkbox" checked={residential}
                   onChange={(e) => setResidential(e.target.checked)}
-                  className="h-4 w-4 accent-[var(--sb-brand)]" />
+                  className="h-4 w-4 accent-[#2F7DED]" />
                 {t("calc.residential")}
               </label>
             </>
@@ -297,13 +297,13 @@ export default function Calculator() {
 
         {/* 渠道不用买家挑：默认自动推荐；行家可展开手选 */}
         {hasReal && !proMode && (
-          <p className="mt-6 rounded-md bg-[var(--sb-brand-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-black/60">
+          <p className="mt-6 rounded-md bg-[#2F7DED]/10 px-3.5 py-2.5 text-xs leading-relaxed text-black/60">
             {t("calc.autoNotePre")}
-            <strong className="text-[var(--sb-brand)]">{t("calc.autoNoteCheapest")}</strong>{t("calc.autoNoteMid")}
-            <strong className="text-[var(--sb-brand)]">{t("calc.autoNoteFastest")}</strong>{t("calc.autoNotePost")}
+            <strong className="text-[#2F7DED]">{t("calc.autoNoteCheapest")}</strong>{t("calc.autoNoteMid")}
+            <strong className="text-[#2F7DED]">{t("calc.autoNoteFastest")}</strong>{t("calc.autoNotePost")}
             {channelsQ.data?.priceVersion && <span className="text-black/35">（{channelsQ.data.priceVersion}）</span>}
             <button type="button" onClick={() => setProMode(true)}
-              className="ml-1.5 font-medium text-[var(--sb-brand)] underline underline-offset-2">
+              className="ml-1.5 font-medium text-[#2F7DED] underline underline-offset-2">
               {t("calc.proEntry")}
             </button>
           </p>
@@ -313,7 +313,7 @@ export default function Calculator() {
             <span className={label}>
               {t("calc.proLabel")}
               <button type="button" onClick={() => { setProMode(false); setChannel("auto"); }}
-                className="ml-2 font-medium text-[var(--sb-brand)] underline underline-offset-2">
+                className="ml-2 font-medium text-[#2F7DED] underline underline-offset-2">
                 {t("calc.proExit")}
               </button>
             </span>
@@ -348,11 +348,11 @@ export default function Calculator() {
           </p>
         )}
 
-        {/* V132 设计包④条：CTA 渐变 #6CA7FE→#317FEE、10px 圆角、右箭头icon */}
+        {/* V132.1：CTA 去渐变，统一纯品牌色 #2F7DED */}
         <button
           type="submit"
           className="sb-pill mt-7 flex w-full items-center justify-center gap-2 !rounded-[10px] px-6 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-          style={{ background: "linear-gradient(90deg, #6CA7FE 0%, #317FEE 100%)" }}
+          style={{ background: "#2F7DED" }}
         >
           {t("calc.submit")}
           <img src={arrowRightIcon} alt="" className="h-3.5 w-3.5" />
@@ -506,7 +506,7 @@ export default function Calculator() {
             </div>
             {/* 方案归属行：明细永远说清自己在算哪张卡（罗总 12-02 圈注） */}
             {currentPlan && (
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--sb-brand-soft)] px-3 py-1 text-xs font-medium text-[var(--sb-brand)]">
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#2F7DED]/10 px-3 py-1 text-xs font-medium text-[#2F7DED]">
                 <img src={checkIcon} alt="" className="h-3.5 w-3.5" />
                 {t("calc.breakdownFor", { label: currentPlan.label, transit: currentPlan.transit })}
               </p>
@@ -520,7 +520,7 @@ export default function Calculator() {
               ))}
               <div className="mt-4 flex items-baseline justify-between gap-4 border-t-2 border-black/80 pt-4">
                 <span className="text-sm font-semibold">{t("calc.grandTotal")}</span>
-                <span className="sb-num shrink-0 text-[28px] font-bold leading-none tracking-tight text-[var(--sb-brand)]">
+                <span className="sb-num shrink-0 text-[28px] font-bold leading-none tracking-tight text-[#2F7DED]">
                   ${q.data.total.toFixed(2)}
                 </span>
               </div>
@@ -599,7 +599,7 @@ export default function Calculator() {
                         key={c.channel}
                         className={`border-t border-black/[0.07] ${
                           c.channel === q.data!.channelAdvice.recommended
-                            ? "font-medium text-[var(--sb-brand)]"
+                            ? "font-medium text-[#2F7DED]"
                             : "text-black/60"
                         }`}
                       >
