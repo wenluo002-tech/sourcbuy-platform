@@ -34,7 +34,9 @@ export default defineConfig(({ command }) => ({
   // 部署环境只有 dist/ 没有 node_modules（见 api/lib/ssrServe.ts）——SSR 包必须全量内联依赖。
   // vike 全局上下文挂 globalThis._vike，entry.mjs 内联的 vike 副本与 boot.js 里 esbuild 打包的
   // vike/server 副本通过 globalThis 共享状态，双打包不冲突。
-  ssr: { noExternal: true },
+  // 注意：noExternal 仅限 build——dev 下 @hono/vite-dev-server 用 Vite SSR runner 加载 api/boot.ts，
+  // 若 noExternal:true 会把 mysql2 等 CJS 依赖强行内联成 ESM，报 "require is not defined"。
+  ...(command === "build" ? { ssr: { noExternal: true } } : {}),
   build: {
     outDir: path.resolve(__dirname, "dist"),
     emptyOutDir: true,
