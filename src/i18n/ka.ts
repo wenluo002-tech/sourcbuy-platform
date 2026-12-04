@@ -116,6 +116,7 @@ export const ka = {
     "sideInbox": "საფოსტო ყუთი",
     "sideLogin": "შესვლა / რეგისტრაცია",
     "sideMore": "მეტი",
+    "sideLang": "ენის შეცვლა",
     "threadDelTitle": "საუბრის სამუდამოდ წაშლა",
     "threadDelBody": "წაშლის შემდეგ ამ საუბრის აღდგენა შეუძლებელი იქნება. ნამდვილად გსურთ წაშლა?",
     "threadDelCancel": "გაუქმება",

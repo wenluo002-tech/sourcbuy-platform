@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useT } from "@/i18n";
+import { useT, LANGS, LANG_PILL_LABEL } from "@/i18n";
 import { useAuth } from "@/auth";
 import { trpc } from "@/providers/trpc";
 import AuthModal from "@/components/AuthModal";
@@ -20,6 +20,7 @@ import icInbox from "@/assets/site/inbox.svg";
 import sbUser from "@/assets/home/sb-user.png";
 import sbCollapse from "@/assets/home/sb-collapse.png";
 import sbMore from "@/assets/home/svg/sb-more.svg";
+import icGlobe from "@/assets/home/globe.png";
 
 // V115 首页侧边栏（设计稿 1.1.1 收起态 / 1.1.2 展开态落地）：仅桌面端（lg+）首页渲染，
 // 移动端保留顶栏。默认收起态（设计稿首屏基态），展开/收起记忆在 localStorage["sb.sidebar"]。
@@ -202,6 +203,187 @@ function SidebarRecent() {
   );
 }
 
+/* V139（罗总 12-04 拍板）：···浮窗内容抽公共卡——关于我们/用户中心/帮助中心(二级)/设置/留言箱/切换语言(二级)。
+   展开态（AccountRow）与收起态（CollapsedMore）共用；语言切换从全站右上 pill 收进此浮窗（pill 只留首页）。
+   onAction=点了会离开/完成动作（跳页或选定语言）时通知外层关浮窗。 */
+function MoreMenuCard({ onAction }: { onAction: () => void }) {
+  const { t, lang, setLang } = useT();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const itemCls =
+    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#33475f] transition-colors hover:bg-[#f3f7fc]";
+  const helpChildren: Array<{ to: string; label: string }> = [
+    { to: "/contact", label: t("site.contact") },
+    { to: "/terms", label: t("site.terms") },
+    { to: "/privacy", label: t("site.privacy") },
+    { to: "/use", label: t("site.use") },
+    { to: "/returns", label: t("site.returns") },
+  ];
+  return (
+    <div className="rounded-xl border border-[#e3ecf7] bg-white p-1.5 shadow-[0_8px_24px_-14px_rgba(21,37,49,0.25)]">
+      <Link to="/about" onClick={onAction} className={itemCls}>
+        <img src={icAbout} alt="" className="h-5 w-5" />
+        {t("site.about")}
+      </Link>
+      <Link to="/dashboard" onClick={onAction} className={itemCls}>
+        <img src={icUserCenter} alt="" className="h-5 w-5" />
+        {t("site.userCenter")}
+      </Link>
+      <button
+        type="button"
+        aria-expanded={helpOpen}
+        onClick={() => setHelpOpen((v) => !v)}
+        className={`w-full ${itemCls}`}
+      >
+        <img src={icHelp} alt="" className="h-5 w-5" />
+        <span className="flex-1 text-left">{t("site.helpCenter")}</span>
+        <svg
+          className={`h-3.5 w-3.5 text-[#7a8aa0] transition-transform duration-150 ${helpOpen ? "rotate-180" : ""}`}
+          viewBox="0 0 16 16"
+          fill="none"
+        >
+          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {helpOpen && (
+        <div className="ml-8 flex flex-col border-l border-[#e3ecf7] pl-1">
+          {helpChildren.map((c) => (
+            <Link
+              key={c.to}
+              to={c.to}
+              onClick={onAction}
+              className="rounded-lg px-3 py-2 text-[13px] font-medium text-[#4a6280] transition-colors hover:bg-[#f3f7fc]"
+            >
+              {c.label}
+            </Link>
+          ))}
+        </div>
+      )}
+      <Link to="/dashboard" onClick={onAction} className={itemCls}>
+        <img src={icSettings} alt="" className="h-5 w-5" />
+        {t("home.sideSettings")}
+      </Link>
+      <Link to="/notifications" onClick={onAction} className={itemCls}>
+        <img src={icInbox} alt="" className="h-5 w-5" />
+        {t("home.sideInbox")}
+      </Link>
+      {/* V139：切换语言手风琴（二级六项，当前语言 ✓；语言名保留原名=国际惯例，data-i18n-skip 巡检跳过） */}
+      <button
+        type="button"
+        aria-expanded={langOpen}
+        onClick={() => setLangOpen((v) => !v)}
+        className={`w-full ${itemCls}`}
+      >
+        <img src={icGlobe} alt="" className="h-5 w-5" />
+        <span className="flex-1 text-left">{t("home.sideLang")}</span>
+        <span data-i18n-skip className="text-xs text-[#9aa9bd]">{LANG_PILL_LABEL[lang]}</span>
+        <svg
+          className={`h-3.5 w-3.5 text-[#7a8aa0] transition-transform duration-150 ${langOpen ? "rotate-180" : ""}`}
+          viewBox="0 0 16 16"
+          fill="none"
+        >
+          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {langOpen && (
+        <div className="ml-8 flex flex-col border-l border-[#e3ecf7] pl-1" role="listbox" aria-label={t("home.sideLang")}>
+          {LANGS.map((l) => (
+            <button
+              key={l}
+              type="button"
+              role="option"
+              aria-selected={l === lang}
+              data-i18n-skip
+              onClick={() => {
+                setLang(l);
+                onAction();
+              }}
+              className={`flex items-center justify-between gap-4 rounded-lg px-3 py-2 text-left text-[13px] transition-colors ${
+                l === lang ? "font-semibold text-[#1f6dff]" : "font-medium text-[#4a6280] hover:bg-[#f3f7fc]"
+              }`}
+            >
+              {LANG_PILL_LABEL[l]}
+              {l === lang && (
+                <svg width="12" height="10" viewBox="0 0 12 10" fill="none" aria-hidden="true">
+                  <path d="m1 5 3.5 3.5L11 1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* V139：侧边栏收起态的 ··· 入口（营销页默认收起，没它语言入口够不着）。
+   交互与 AccountRow 同款：悬停展开+250ms 意图缓冲、点击钉住/取消、点击外部关闭。 */
+function CollapsedMore() {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const clearCloseTimer = () => window.clearTimeout(closeTimer.current);
+  const closeAll = () => {
+    clearCloseTimer();
+    setOpen(false);
+    setPinned(false);
+  };
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) closeAll();
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  return (
+    <div
+      ref={wrapRef}
+      className="relative"
+      onMouseEnter={() => {
+        clearCloseTimer();
+        setOpen(true);
+      }}
+      onMouseLeave={() => {
+        if (pinned) return;
+        clearCloseTimer();
+        closeTimer.current = window.setTimeout(() => setOpen(false), 250);
+      }}
+    >
+      {open && (
+        <div className="absolute bottom-full left-0 w-56 pb-2">
+          <MoreMenuCard onAction={closeAll} />
+        </div>
+      )}
+      <button
+        type="button"
+        aria-label={t("home.sideMore")}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title={t("home.sideMore")}
+        onClick={() => {
+          if (pinned) {
+            setPinned(false);
+            setOpen(false);
+          } else {
+            clearCloseTimer();
+            setPinned(true);
+            setOpen(true);
+          }
+        }}
+        className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
+          open ? "bg-[#eef4fb]" : "hover:bg-[#f3f7fc]"
+        }`}
+      >
+        <img src={sbMore} alt="" className="h-6 w-6" />
+      </button>
+    </div>
+  );
+}
+
 /* V117.2 设计包第②③条：账号区改造——
    账号行（icon+昵称+右侧 ···）：整行 hover 灰底 #F3F7FC；点账号区：已登录进工作台，未登录弹登录/注册弹窗；
    ···：悬停或点击浮出「设置/留言箱」浮窗（默认隐藏，原常驻卡片收进浮窗），点击外部/移出关闭。 */
@@ -210,7 +392,6 @@ function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
   const { me } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
   const [morePinned, setMorePinned] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   // V134 交互修复：悬停展开后延迟关闭（250ms 意图缓冲，鼠标经浮窗桥区不再闪关）；
   // 点击 ··· = 钉住/取消钉住（钉住后移出不关，再点或点外部才关），不再与悬停态打架
@@ -220,7 +401,6 @@ function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
     clearCloseTimer();
     setMoreOpen(false);
     setMorePinned(false);
-    setHelpOpen(false);
   };
 
   // 点击浮窗外部关闭
@@ -233,16 +413,6 @@ function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
     return () => document.removeEventListener("mousedown", onDoc);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moreOpen]);
-
-  const itemCls =
-    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#33475f] transition-colors hover:bg-[#f3f7fc]";
-  const helpChildren: Array<{ to: string; label: string }> = [
-    { to: "/contact", label: t("site.contact") },
-    { to: "/terms", label: t("site.terms") },
-    { to: "/privacy", label: t("site.privacy") },
-    { to: "/use", label: t("site.use") },
-    { to: "/returns", label: t("site.returns") },
-  ];
 
   return (
     <div
@@ -258,58 +428,11 @@ function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
         closeTimer.current = window.setTimeout(() => setMoreOpen(false), 250);
       }}
     >
-      {/* ···浮窗（默认隐藏；悬停/点击出现）：关于我们 / 用户中心 / 帮助中心（二级）/ 设置 / 留言箱。
+      {/* ···浮窗（默认隐藏；悬停/点击出现）：内容=MoreMenuCard（V139 抽公共，收起态同款）。
           V134：mb-2 间隙改为 pb-2 桥区——桥区属于浮窗元素本体，鼠标划过不再触发 mouseleave 闪关 */}
       {moreOpen && (
         <div className="absolute bottom-full left-0 right-0 pb-2">
-          <div className="rounded-xl border border-[#e3ecf7] bg-white p-1.5 shadow-[0_8px_24px_-14px_rgba(21,37,49,0.25)]">
-            <Link to="/about" onClick={closeAll} className={itemCls}>
-              <img src={icAbout} alt="" className="h-5 w-5" />
-              {t("site.about")}
-            </Link>
-            <Link to="/dashboard" onClick={closeAll} className={itemCls}>
-              <img src={icUserCenter} alt="" className="h-5 w-5" />
-              {t("site.userCenter")}
-            </Link>
-            <button
-              type="button"
-              aria-expanded={helpOpen}
-              onClick={() => setHelpOpen((v) => !v)}
-              className={`w-full ${itemCls}`}
-            >
-              <img src={icHelp} alt="" className="h-5 w-5" />
-              <span className="flex-1 text-left">{t("site.helpCenter")}</span>
-              <svg
-                className={`h-3.5 w-3.5 text-[#7a8aa0] transition-transform duration-150 ${helpOpen ? "rotate-180" : ""}`}
-                viewBox="0 0 16 16"
-                fill="none"
-              >
-                <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            {helpOpen && (
-              <div className="ml-8 flex flex-col border-l border-[#e3ecf7] pl-1">
-                {helpChildren.map((c) => (
-                  <Link
-                    key={c.to}
-                    to={c.to}
-                    onClick={closeAll}
-                    className="rounded-lg px-3 py-2 text-[13px] font-medium text-[#4a6280] transition-colors hover:bg-[#f3f7fc]"
-                  >
-                    {c.label}
-                  </Link>
-                ))}
-              </div>
-            )}
-            <Link to="/dashboard" onClick={closeAll} className={itemCls}>
-              <img src={icSettings} alt="" className="h-5 w-5" />
-              {t("home.sideSettings")}
-            </Link>
-            <Link to="/notifications" onClick={closeAll} className={itemCls}>
-              <img src={icInbox} alt="" className="h-5 w-5" />
-              {t("home.sideInbox")}
-            </Link>
-          </div>
+          <MoreMenuCard onAction={closeAll} />
         </div>
       )}
       <div className="flex items-center rounded-lg transition-colors hover:bg-[#f3f7fc]">
@@ -438,27 +561,31 @@ export default function HomeSidebar({ collapsed, onToggle }: { collapsed: boolea
         )}
       </div>
 
-      {/* 底部（V117.2）：账号行（hover 灰底/点击登录弹窗或进工作台）+ ···浮窗（设置/留言箱，默认隐藏） */}
+      {/* 底部（V117.2）：账号行（hover 灰底/点击登录弹窗或进工作台）+ ···浮窗（设置/留言箱，默认隐藏）。
+          V139：收起态补 ··· 入口（语言切换收进浮窗后，收起态必须够得着） */}
       <div className={`mt-auto flex flex-col gap-3 pb-5 ${collapsed ? "items-center" : "px-3"}`}>
         {collapsed ? (
-          me ? (
-            <Link
-              to="/dashboard"
-              title={me.displayName || me.email}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
-            >
-              <img src={sbUser} alt="" className="h-6 w-6" />
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setAuthOpen(true)}
-              title={t("home.sideLogin")}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
-            >
-              <img src={sbUser} alt="" className="h-6 w-6" />
-            </button>
-          )
+          <>
+            {me ? (
+              <Link
+                to="/dashboard"
+                title={me.displayName || me.email}
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
+              >
+                <img src={sbUser} alt="" className="h-6 w-6" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                title={t("home.sideLogin")}
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-[#33475f] transition-colors hover:bg-[#f3f7fc]"
+              >
+                <img src={sbUser} alt="" className="h-6 w-6" />
+              </button>
+            )}
+            <CollapsedMore />
+          </>
         ) : (
           <AccountRow onLoginClick={() => setAuthOpen(true)} />
         )}

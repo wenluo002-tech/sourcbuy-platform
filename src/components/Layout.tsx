@@ -5,15 +5,10 @@ import logoMark from "@/assets/logo-mark.png";
 import logoFooter from "@/assets/home/logo-footer.png";
 import globeIcon from "@/assets/home/globe.png";
 import HomeSidebar from "@/components/HomeSidebar";
-import { useT, LANGS, LANG_LABEL, type Lang } from "@/i18n";
+import { useT, LANGS, LANG_LABEL, LANG_PILL_LABEL, type Lang } from "@/i18n";
 import { APP_VERSION } from "@/version";
 import { useAuth } from "@/auth";
 import { trpc } from "@/providers/trpc";
-
-// 语言 pill 显示名（首页桌面端设计稿样式：「🌐 中文简体」）；语言名按国际惯例保留原名，巡检跳过
-const LANG_PILL_LABEL: Record<Lang, string> = {
-  zh: "中文简体", en: "English", es: "Español", fr: "Français", pt: "Português", ka: "ქართული",
-};
 
 const NAV = [
   { to: "/buyer", key: "nav.sourcing", tag: "SOURCING" },
@@ -30,7 +25,7 @@ export default function Layout() {
   const unreadQ = trpc.notifications.unreadCount.useQuery(undefined, { enabled: !!me, staleTime: 60_000, refetchInterval: 120_000 });
   const unread = unreadQ.data ?? 0;
   // V115 首页壳（设计稿定稿）：桌面端侧边栏替代顶栏（收起=图标栏 / 展开=完整栏，记忆在 localStorage），
-  // 右上语言 pill；移动端与其他页面维持原顶栏不变
+  // 右上语言 pill 仅首页（V139 起）；移动端与其他页面维持原顶栏不变
   // V118 雷达页优化包①②条：雷达页同享侧边栏壳（营销页默认图标态=localStorage 默认收起，已一致）
   // V119 严选工厂库设计包①②条：工厂库页同享侧边栏壳
   // V120 AI 对话页设计包①②条：对话页同享侧边栏壳；无显式记忆时对话页默认展开态、营销页默认图标态
@@ -81,8 +76,9 @@ export default function Layout() {
       {useSidebar && <HomeSidebar collapsed={railCollapsed} onToggle={toggleRail} />}
       {/* 首页桌面端：语言切换 pill 钉在右上（V117.2 设计包第⑤条：自绘下拉卡片——
           卡片内边距 24px、选项间距 12px、当前语言右侧 ✓、点击外部关闭；原生 select 做不到定制边距）。
+          V139（罗总 12-04 拍板）：语言 pill 只在首页保留；其余侧边栏页的入口收进 ···浮窗「切换语言」（HomeSidebar）。
           移动端仍走头部原生 select（系统滚轮可靠性），不在此改动 */}
-      {useSidebar && (
+      {isHome && (
         <div ref={langRef} className="fixed right-6 top-5 z-40 hidden lg:block">
           <button
             type="button"

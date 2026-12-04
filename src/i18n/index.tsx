@@ -19,6 +19,11 @@ export const LANG_LABEL: Record<Lang, string> = {
   pt: "PT",
   ka: "KA",
 };
+// V139：语言全名标签挪到 i18n 单一事实源——首页右上 pill（Layout）与侧边栏 ···浮窗「切换语言」列表（HomeSidebar）共用；
+// 语言名按国际惯例保留原名，使用处一律挂 data-i18n-skip 让巡检跳过
+export const LANG_PILL_LABEL: Record<Lang, string> = {
+  zh: "中文简体", en: "English", es: "Español", fr: "Français", pt: "Português", ka: "ქართული",
+};
 
 const DICTS: Record<Lang, any> = { zh, en, es, fr, pt, ka };
 
