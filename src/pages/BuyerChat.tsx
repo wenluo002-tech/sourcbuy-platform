@@ -1323,20 +1323,16 @@ export default function BuyerChat() {
   // 四态问候语矩阵（罗总拍板）：未登录=自我介绍；首次登录（无任何会话记录）=自我介绍；重复登录=「欢迎回来」；
   // 有称谓变体带称谓（重复登录+昵称定「{name}，欢迎回来！」）；hasAny 加载中默认回头客防跳变
   const isFresh = turns.length === 0 && !threadId;
-  const salName = me ? (me.displayName?.trim() ?? null) : (readStoredSalutation() ?? null);
+  // V136.1（罗总 12-04 截图拍板）：未登录不认 localStorage 称谓——无法确认电脑前坐的是谁，
+  // 共用设备喊出旧称呼=喊错人+隐私尴尬；未登录一律自我介绍，称谓只在登录后以账号档案为准
+  const salName = me ? (me.displayName?.trim() ?? null) : null;
   const isFirstTime = !!me && hasAnyQ.data === false;
-  const heroTitle = isFirstTime
-    ? (salName ? t("chat.heroTitleFirstName", { name: salName }) : t("chat.heroTitleFirst"))
-    : salName
-      ? t("chat.heroTitleBackName", { name: salName })
-      : !me
-        ? t("chat.heroTitleAnon")
-        : t("chat.heroTitleBack");
-  const heroSub = isFirstTime
-    ? t("chat.heroSubFirst")
-    : !me && !salName
-      ? t("chat.heroSubAnon")
-      : t("chat.heroSubBack");
+  const heroTitle = !me
+    ? t("chat.heroTitleAnon")
+    : isFirstTime
+      ? (salName ? t("chat.heroTitleFirstName", { name: salName }) : t("chat.heroTitleFirst"))
+      : (salName ? t("chat.heroTitleBackName", { name: salName }) : t("chat.heroTitleBack"));
+  const heroSub = !me ? t("chat.heroSubAnon") : isFirstTime ? t("chat.heroSubFirst") : t("chat.heroSubBack");
 
   // 图片压缩：最长边 1024、JPEG 0.82——够视觉模型识别，流量友好
   // 两条解码路径：createImageBitmap 优先，失败回退 <img>+canvas（iPhone 拍照默认 HEIC，

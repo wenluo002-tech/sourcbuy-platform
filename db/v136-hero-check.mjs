@@ -55,15 +55,15 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
   await page.screenshot({ path: `/tmp/v136-${vp.name}-anon.png`, fullPage: true });
   await ctx.close();
 
-  // 未登录 + localStorage 称谓（映射「{name}，欢迎回来！」）
+  // V136.1（罗总 12-04 拍板）：未登录+localStorage 称谓也必须显示自我介绍（不认本地称谓）
   const ctx2 = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: "zh-CN" });
   const page2 = await ctx2.newPage();
   await page2.addInitScript(() => { localStorage.setItem("sb.salutation", "老王"); });
   await page2.goto(BASE + "/buyer", { waitUntil: "networkidle" });
   await page2.waitForSelector("h1");
   const d2 = await heroProbe(page2);
-  check(d2.h1 === "老王，欢迎回来！", `${vp.name} 匿名+称谓 heroTitleBackName（实际：${d2.h1}）`);
-  check(d2.sub === "这次想看什么货？品类、数量、目的地报给我，直接开干。", `${vp.name} 匿名+称谓 heroSubBack`);
+  check(d2.h1 === "你好，我是你的 AI 采购买手", `${vp.name} 匿名+本地称谓仍显示自我介绍（V136.1，实际：${d2.h1}）`);
+  check(d2.sub === "找货、比价、验厂、下单，我都在行。说出你要的品、数量和目的地，我直接开干。", `${vp.name} 匿名+本地称谓 heroSubAnon`);
   await ctx2.close();
 }
 
