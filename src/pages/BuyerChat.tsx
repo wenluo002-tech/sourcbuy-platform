@@ -1517,7 +1517,9 @@ export default function BuyerChat() {
               manualQuote: !!(res as any).manualQuote,
               sourcingRequestId: (res as any).sourcingRequestId ?? null,
               // V120：寻源类回合挂完成态六步卡（关键词=本轮买家消息，去掉补充标记前缀）
-              processKw: pendingKindRef.current === "sourcing" ? msg.replace(/^\[(?:补充|跳过补充)\]\s*/, "").slice(0, 60) : undefined,
+              // V137（罗总 12-04 实测「背课文」）：确认卡/补充问题卡轮不挂——那两轮根本没跑寻源，
+              // 挂「已完成 6 步采购分析」=假完成卡（承诺与执行脱节）；有真实回复内容的寻源轮才挂
+              processKw: pendingKindRef.current === "sourcing" && res.reply && !(res as any).confirm && !(res as any).followUp ? msg.replace(/^\[(?:补充|跳过补充)\]\s*/, "").slice(0, 60) : undefined,
             },
           ]);
         },
