@@ -3,6 +3,16 @@ module.exports = {
   darkMode: ["class"],
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
+    // V141（罗总拍板方案A）：md 断点 768→1024——768–1023px 区间（折叠屏展开态/竖持平板）
+    // 一律回落手机版布局，杜绝「半成品桌面布局」无人区；lg 维持 1024 不变，md 与 lg 同点生效。
+    // 已排查：全站无 max-md 反向类、无手写宽度媒体查询、JS 硬编码断点仅 use-mobile.ts（同步改为 1024）。
+    screens: {
+      sm: "640px",
+      md: "1024px",
+      lg: "1024px",
+      xl: "1280px",
+      "2xl": "1536px",
+    },
     extend: {
       colors: {
         border: "hsl(var(--border))",

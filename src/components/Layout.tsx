@@ -159,7 +159,7 @@ export default function Layout() {
                   to={n.to}
                   className="group relative whitespace-nowrap px-2 py-2 leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-brand)] sm:px-3"
                 >
-                  <span className="hidden text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--sb-ink-40)] group-hover:text-[var(--sb-brand)] sm:block">
+                  <span className="hidden text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--sb-ink-40)] group-hover:text-[var(--sb-brand)] lg:block">
                     {n.tag}
                   </span>
                   <span
