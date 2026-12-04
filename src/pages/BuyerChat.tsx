@@ -498,6 +498,15 @@ function LinkRefCard({ link }: { link: LinkRef }) {
    六步语义对齐后端真实管线（解析需求→定策略→匹配货源与厂→核验资质→价值风险→成案推荐）。 */
 const PROC_DELAYS = [500, 1400, 2500, 3800, 5300];
 
+/* V138（罗总 12-04 图3-5）：六步大卡只在「真跑」轮播——缺数量的确认卡轮只是理解需求，
+   播完整流程=承诺与执行脱节（确认前播一遍、开跑又播一遍的观感根因）。
+   判定=消息里有没有数量（数字+量词）；确认卡/补充卡回发的方括号消息=已确认的真跑轮，恒播大卡。
+   预判只驱动 loading 皮肤，不影响后端行为；误排放行（播了大卡出确认卡=现状），误收安静（轻量动画出真结果）。 */
+const QTY_RE = /\d[\d,，.]*\s*(?:件|个|条|台|套|双|瓶|只|箱|批|pcs?|pieces?|units?|sets?|pairs?|boxes?|cartons?)/i;
+
+/* V138（罗总 12-04 图1-2）：买家点名「找工厂」的回合，结果区默认亮「严选工厂库」tab 而不是 AI优选商品墙 */
+const FACTORY_SEEK_RE = /工厂|厂家|厂商|生产商|制造商|源头厂|验厂|factor(?:y|ies)|manufactur|supplier|f[áa]brica|usine|ქარხ/i;
+
 function ProcessStepList({ lit, done }: { lit: number; done?: boolean }) {
   const { t } = useT();
   const steps = t("chat.procSteps") as { label: string; desc: string }[];
@@ -768,9 +777,10 @@ function ProductStrip({
    默认=白底 + 1px #E2E8F0 + 16px #1B2337。全球热销一期置灰（等数据接入排产，罗总拍板）——
    置灰可见但不可点，title 亮「即将上线」，不摆假死按钮。默认选中=AI优选（延续 V117 行为口径）。
    每个回合各自独立 tab 状态。 */
-function ResultTabs({ offers, factories }: { offers: React.ReactNode; factories: React.ReactNode }) {
+function ResultTabs({ offers, factories, defaultTab = "offers" }: { offers: React.ReactNode; factories: React.ReactNode; defaultTab?: "factories" | "offers" }) {
   const { t } = useT();
-  const [tab, setTab] = useState<"factories" | "offers">("offers");
+  // V138：默认 tab 跟买家意图走（点名找工厂→默认亮工厂库）；每回合独立状态，挂载后买家手自切不受影响
+  const [tab, setTab] = useState<"factories" | "offers">(defaultTab);
   const pill = (active: boolean) =>
     active
       ? "rounded-full bg-gradient-to-r from-[#6CA7FE] to-[#317FEE] px-5 py-2 text-base font-bold text-white shadow-[0_4px_4px_rgba(90,155,249,0.3)] transition-all duration-150"
@@ -1273,6 +1283,10 @@ export default function BuyerChat() {
   // V120：六步过程卡完成态要写进答卡 turn——onSuccess 时读 ref 现值（classify 异步升级也能捕到）
   const pendingKindRef = useRef<"sourcing" | "light">("light");
   const setKind = (k: "sourcing" | "light") => { pendingKindRef.current = k; setPendingKind(k); };
+  // V138：loading 皮肤与完成卡解耦——pendingKind 仍驱动完成卡（classify 语义），
+  // 大卡播不播看本轮是否「真跑」：带附件/雷达/确认卡回发恒真跑；纯文字须带数量（缺数量=确认卡轮，只播轻量等待）
+  const pendingMsgRef = useRef("");
+  const pendingSureRef = useRef(false);
   // V106 图2（罗总拍板）：活跃探源单吸顶单卡——会话内同一时刻最多一张钉在对话流顶部，不被新消息顶走；
   // 完结（delivered/failed）后归档回各自回合内嵌。24h 去重复用旧单时吸顶卡自动指向旧单，不重复挂。
   const latestSrId = useMemo(() => {
@@ -1457,6 +1471,9 @@ export default function BuyerChat() {
     const img = pendingImage ?? relay?.image ?? null;
     // V106 图1：附件/雷达直达必是寻源（跳过预判直接四步卡）；纯文字并行预判分流
     const sureSourcing = !!(img || effFile || radarId);
+    // V138：确认卡/补充卡回发的方括号消息=已确认的真跑轮，恒播大卡
+    pendingMsgRef.current = msg;
+    pendingSureRef.current = sureSourcing || msg.startsWith("[补充]") || msg.startsWith("[跳过补充]");
     setKind(sureSourcing ? "sourcing" : "light");
     if (!sureSourcing) {
       // query 用 utils 命令式触发：结果只进本地 state，不占 React Query 缓存位
@@ -2046,10 +2063,13 @@ export default function BuyerChat() {
                 ) : null;
 
                 if ((hasProducts || turn.product) && hasFactories) {
+                  // V138：上一条买家消息点名「工厂」→ 默认亮严选工厂库 tab（去 [补充] 前缀再判，开跑轮原需求内嵌同样命中）
+                  const prevMsg = i > 0 && turns[i - 1].role === "user" ? turns[i - 1].content.replace(/^\[(?:补充|跳过补充)\]\s*/, "") : "";
                   return (
                     <ResultTabs
                       offers={offersBody}
                       factories={factoryBody!}
+                      defaultTab={FACTORY_SEEK_RE.test(prevMsg) ? "factories" : "offers"}
                     />
                   );
                 }
@@ -2063,7 +2083,8 @@ export default function BuyerChat() {
             </div>
           )
         )}
-        {chat.isPending && (pendingKind === "sourcing" ? <SourcingStatus /> : <ThinkingLite />)}
+        {/* V138：六步大卡只在真跑轮播（sureSourcing/方括号回发/消息带数量）；缺数量的确认卡轮播轻量等待，不表演没跑的流程 */}
+        {chat.isPending && (pendingKind === "sourcing" && (pendingSureRef.current || QTY_RE.test(pendingMsgRef.current)) ? <SourcingStatus /> : <ThinkingLite />)}
         <div ref={bottomRef} />
       </div>
       )}
