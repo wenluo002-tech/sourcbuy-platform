@@ -20,12 +20,13 @@ export default function Contact() {
   return (
     <div ref={ref} className="mx-auto w-full max-w-[1200px] px-4 pb-16 pt-8">
       <div className="relative overflow-hidden rounded-2xl">
-        <img src={banner} alt="" className="h-[160px] w-full object-cover sm:h-[220px]" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0b1f3a]/45 px-4">
+        {/* V134：移动端加高到 190px——160px 下标题+副标题挤在下半区、副标题贴底边 */}
+        <img src={banner} alt="" className="h-[190px] w-full object-cover sm:h-[220px]" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#0b1f3a]/45 px-4 sm:gap-2">
           <h1 className="text-center text-[26px] font-bold tracking-wide text-white sm:text-[34px]">
             {t("site.contactTitle")}
           </h1>
-          <p className="max-w-[640px] text-center text-[13px] text-white/85 sm:text-[15px]">
+          <p className="max-w-[640px] text-center text-[12.5px] leading-snug text-white/85 sm:text-[15px]">
             {t("site.contactSub")}
           </p>
         </div>

@@ -209,17 +209,29 @@ function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
   const { t } = useT();
   const { me } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [morePinned, setMorePinned] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  // V134 交互修复：悬停展开后延迟关闭（250ms 意图缓冲，鼠标经浮窗桥区不再闪关）；
+  // 点击 ··· = 钉住/取消钉住（钉住后移出不关，再点或点外部才关），不再与悬停态打架
+  const closeTimer = useRef<number | undefined>(undefined);
+  const clearCloseTimer = () => window.clearTimeout(closeTimer.current);
+  const closeAll = () => {
+    clearCloseTimer();
+    setMoreOpen(false);
+    setMorePinned(false);
+    setHelpOpen(false);
+  };
 
   // 点击浮窗外部关闭
   useEffect(() => {
     if (!moreOpen) return;
     const onDoc = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setMoreOpen(false);
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) closeAll();
     };
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moreOpen]);
 
   const itemCls =
@@ -236,58 +248,68 @@ function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
     <div
       ref={wrapRef}
       className="relative"
-      onMouseEnter={() => setMoreOpen(true)}
-      onMouseLeave={() => setMoreOpen(false)}
+      onMouseEnter={() => {
+        clearCloseTimer();
+        setMoreOpen(true);
+      }}
+      onMouseLeave={() => {
+        if (morePinned) return;
+        clearCloseTimer();
+        closeTimer.current = window.setTimeout(() => setMoreOpen(false), 250);
+      }}
     >
-      {/* ···浮窗（默认隐藏；悬停/点击出现）：关于我们 / 用户中心 / 帮助中心（二级）/ 设置 / 留言箱 */}
+      {/* ···浮窗（默认隐藏；悬停/点击出现）：关于我们 / 用户中心 / 帮助中心（二级）/ 设置 / 留言箱。
+          V134：mb-2 间隙改为 pb-2 桥区——桥区属于浮窗元素本体，鼠标划过不再触发 mouseleave 闪关 */}
       {moreOpen && (
-        <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-[#e3ecf7] bg-white p-1.5 shadow-[0_8px_24px_-14px_rgba(21,37,49,0.25)]">
-          <Link to="/about" onClick={() => setMoreOpen(false)} className={itemCls}>
-            <img src={icAbout} alt="" className="h-5 w-5" />
-            {t("site.about")}
-          </Link>
-          <Link to="/dashboard" onClick={() => setMoreOpen(false)} className={itemCls}>
-            <img src={icUserCenter} alt="" className="h-5 w-5" />
-            {t("site.userCenter")}
-          </Link>
-          <button
-            type="button"
-            aria-expanded={helpOpen}
-            onClick={() => setHelpOpen((v) => !v)}
-            className={`w-full ${itemCls}`}
-          >
-            <img src={icHelp} alt="" className="h-5 w-5" />
-            <span className="flex-1 text-left">{t("site.helpCenter")}</span>
-            <svg
-              className={`h-3.5 w-3.5 text-[#7a8aa0] transition-transform duration-150 ${helpOpen ? "rotate-180" : ""}`}
-              viewBox="0 0 16 16"
-              fill="none"
+        <div className="absolute bottom-full left-0 right-0 pb-2">
+          <div className="rounded-xl border border-[#e3ecf7] bg-white p-1.5 shadow-[0_8px_24px_-14px_rgba(21,37,49,0.25)]">
+            <Link to="/about" onClick={closeAll} className={itemCls}>
+              <img src={icAbout} alt="" className="h-5 w-5" />
+              {t("site.about")}
+            </Link>
+            <Link to="/dashboard" onClick={closeAll} className={itemCls}>
+              <img src={icUserCenter} alt="" className="h-5 w-5" />
+              {t("site.userCenter")}
+            </Link>
+            <button
+              type="button"
+              aria-expanded={helpOpen}
+              onClick={() => setHelpOpen((v) => !v)}
+              className={`w-full ${itemCls}`}
             >
-              <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          {helpOpen && (
-            <div className="ml-8 flex flex-col border-l border-[#e3ecf7] pl-1">
-              {helpChildren.map((c) => (
-                <Link
-                  key={c.to}
-                  to={c.to}
-                  onClick={() => setMoreOpen(false)}
-                  className="rounded-lg px-3 py-2 text-[13px] font-medium text-[#4a6280] transition-colors hover:bg-[#f3f7fc]"
-                >
-                  {c.label}
-                </Link>
-              ))}
-            </div>
-          )}
-          <Link to="/dashboard" onClick={() => setMoreOpen(false)} className={itemCls}>
-            <img src={icSettings} alt="" className="h-5 w-5" />
-            {t("home.sideSettings")}
-          </Link>
-          <Link to="/notifications" onClick={() => setMoreOpen(false)} className={itemCls}>
-            <img src={icInbox} alt="" className="h-5 w-5" />
-            {t("home.sideInbox")}
-          </Link>
+              <img src={icHelp} alt="" className="h-5 w-5" />
+              <span className="flex-1 text-left">{t("site.helpCenter")}</span>
+              <svg
+                className={`h-3.5 w-3.5 text-[#7a8aa0] transition-transform duration-150 ${helpOpen ? "rotate-180" : ""}`}
+                viewBox="0 0 16 16"
+                fill="none"
+              >
+                <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            {helpOpen && (
+              <div className="ml-8 flex flex-col border-l border-[#e3ecf7] pl-1">
+                {helpChildren.map((c) => (
+                  <Link
+                    key={c.to}
+                    to={c.to}
+                    onClick={closeAll}
+                    className="rounded-lg px-3 py-2 text-[13px] font-medium text-[#4a6280] transition-colors hover:bg-[#f3f7fc]"
+                  >
+                    {c.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+            <Link to="/dashboard" onClick={closeAll} className={itemCls}>
+              <img src={icSettings} alt="" className="h-5 w-5" />
+              {t("home.sideSettings")}
+            </Link>
+            <Link to="/notifications" onClick={closeAll} className={itemCls}>
+              <img src={icInbox} alt="" className="h-5 w-5" />
+              {t("home.sideInbox")}
+            </Link>
+          </div>
         </div>
       )}
       <div className="flex items-center rounded-lg transition-colors hover:bg-[#f3f7fc]">
@@ -309,11 +331,22 @@ function AccountRow({ onLoginClick }: { onLoginClick: () => void }) {
             <span className="max-w-36 truncate">{t("home.sideLogin")}</span>
           </button>
         )}
-        {/* ···更多（点击切换浮窗；悬停由外层 onMouseEnter 承担） */}
+        {/* ···更多（点击=钉住/取消钉住浮窗；悬停=展开+250ms 延迟关闭） */}
         <button
           type="button"
           aria-label={t("home.sideMore")}
-          onClick={() => setMoreOpen((v) => !v)}
+          aria-haspopup="menu"
+          aria-expanded={moreOpen}
+          onClick={() => {
+            if (morePinned) {
+              setMorePinned(false);
+              setMoreOpen(false);
+            } else {
+              clearCloseTimer();
+              setMorePinned(true);
+              setMoreOpen(true);
+            }
+          }}
           className={`mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
             moreOpen ? "bg-[#eef4fb]" : "hover:bg-[#eef4fb]"
           }`}
