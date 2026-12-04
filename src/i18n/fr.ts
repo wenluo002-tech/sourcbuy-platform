@@ -231,9 +231,16 @@ export const fr = {
     yearSuffix: "ans"
   },
   chat: {
-    greeting: "Bonjour, je suis votre acheteur IA, plus de dix ans dans le métier. Dites-moi le produit, la quantité et la destination — je trouve les bonnes sources et bons prix ; je connais les usines derrière. Pour chaque recommandation et prix rendu, je montre les preuves ; si la demande est irréaliste, je vous le dis cash.",
-    greetingAsk: "Au fait, comment dois-je vous appeler ? Dites-le-moi, ce sera plus fluide pour la suite.",
-    greetingBack: "{name}, ravi de vous revoir. Qu'est-ce qu'on source cette fois ? Donnez-moi le produit, la quantité et la destination, et je m'y mets.",
+    heroEyebrow: "AI BUYER · SOURCBUY",
+    heroTitleAnon: "Bonjour, je suis votre acheteur IA",
+    heroSubAnon: "Recherche de produits, comparaison de prix, vérification des usines et commandes : je m'en occupe. Donnez-moi le produit, la quantité et la destination, et je m'y mets.",
+    heroTitleFirst: "Bonjour, je suis votre acheteur IA",
+    heroTitleFirstName: "Bonjour {name} ! Je suis votre acheteur IA",
+    heroSubFirst: "Recherche de produits, comparaison de prix, vérification des usines et commandes : je m'en occupe. Donnez-moi le produit, la quantité et la destination, et je m'y mets.",
+    heroTitleBack: "Bon retour",
+    heroTitleBackName: "{name}, bon retour !",
+    heroSubBack: "Qu'est-ce qu'on source cette fois ? Donnez-moi le produit, la quantité et la destination, et je m'y mets.",
+    startCta: "Lancer l'achat IA →",
     aiBuyerTag: "Acheteur chevronné",
     working: "· En cours",
     thinking: "· Un instant…",
@@ -260,7 +267,7 @@ export const fr = {
       "Cherche une usine de sweats à capuche, budget prix rendu ≤ $4",
       "Écouteurs Bluetooth : envoyer d’abord un échantillon pour contrôle qualité"
     ],
-    placeholder: "Dites le produit voulu, collez un lien Amazon / TikTok, ou envoyez une photo…",
+    placeholder: "Dites-moi ce que vous souhaitez acheter, collez un lien produit ou téléchargez une image…",
     placeholderFollow: "Posez une question complémentaire…",
     procTitle: "SourcBuy AI prépare votre plan d’achat",
     procDone: "Analyse d’achat mondial par IA pour « {kw} » terminée",

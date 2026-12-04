@@ -231,9 +231,16 @@ export const pt = {
     yearSuffix: "anos"
   },
   chat: {
-    greeting: "Olá, sou seu comprador de IA com mais de dez anos de estrada. Diga o produto, volume e destino — encontro fonte e preço bons; as fábricas por trás eu já investiguei. Para cada pedido, mostro evidências do porquê e do custo final; se o pedido não fizer sentido, falo direto.",
-    greetingAsk: "Aliás, como devo te chamar? Me diz para a comunicação ficar mais fluida.",
-    greetingBack: "{name}, bom te ver de novo. O que vamos buscar desta vez? Me passa categoria, quantidade e destino, e eu começo agora.",
+    heroEyebrow: "AI BUYER · SOURCBUY",
+    heroTitleAnon: "Olá, sou seu comprador de IA",
+    heroSubAnon: "Busca de produtos, comparação de preços, verificação de fábricas e pedidos: cuido de tudo. Diga o produto, a quantidade e o destino, e eu começo agora.",
+    heroTitleFirst: "Olá, sou seu comprador de IA",
+    heroTitleFirstName: "Olá, {name}! Sou seu comprador de IA",
+    heroSubFirst: "Busca de produtos, comparação de preços, verificação de fábricas e pedidos: cuido de tudo. Diga o produto, a quantidade e o destino, e eu começo agora.",
+    heroTitleBack: "Boas-vindas de volta",
+    heroTitleBackName: "{name}, boas-vindas de volta!",
+    heroSubBack: "O que vamos buscar desta vez? Me passa categoria, quantidade e destino, e eu começo agora.",
+    startCta: "Iniciar compra com IA →",
     aiBuyerTag: "Comprador veterano",
     working: "· em andamento",
     thinking: "· Dando uma olhada…",
@@ -260,7 +267,7 @@ export const pt = {
       "Fábrica de moletons com capuz, custo final até $4",
       "Fones Bluetooth: enviar amostra primeiro para ver a qualidade"
     ],
-    placeholder: "Diga o produto ou cole o link da Amazon / TikTok; também pode enviar imagem…",
+    placeholder: "Diga o que você quer comprar, cole um link de produto ou envie uma imagem…",
     placeholderFollow: "Continue perguntando…",
     procTitle: "SourcBuy AI está preparando seu plano de compra",
     procDone: "Análise global de compras com IA para “{kw}” concluída",

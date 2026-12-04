@@ -2,11 +2,17 @@
 import type { Messages } from "./zh";
 
 const enChat: Messages["chat"] = {
-  greeting:
-    "Hi — I'm your AI sourcing buyer, 15+ years in China supply chains. Tell me what you need, how much, and where it ships. I find source goods at honest prices, and every factory I put forward has been vetted. I'll show you the evidence and the landed cost for every pick — and if the ask doesn't add up, I'll say so.",
-  // V105 salutation (boss-approved: ask once on first contact + use at three moments only; warm, never syrupy)
-  greetingAsk: "One more thing — what should I call you? Makes the back-and-forth smoother.",
-  greetingBack: "{name} — good to see you again. What are we sourcing this time? Product, quantity, destination — give me the three and I'll get to work.",
+  // V136 (design pack 9, boss-approved): empty-state hero, four-state greeting matrix — anonymous = self-intro; first login (zero threads on record) = self-intro; returning = "Welcome back"; named variant carries the salutation
+  heroEyebrow: "AI BUYER · SOURCBUY",
+  heroTitleAnon: "Hi — I'm your AI sourcing buyer",
+  heroSubAnon: "Sourcing, price checks, factory vetting, ordering — I've got you covered. Name the product, quantity and destination, and I'll get to work.",
+  heroTitleFirst: "Hi — I'm your AI sourcing buyer",
+  heroTitleFirstName: "Hi {name}! I'm your AI sourcing buyer",
+  heroSubFirst: "Sourcing, price checks, factory vetting, ordering — I've got you covered. Name the product, quantity and destination, and I'll get to work.",
+  heroTitleBack: "Welcome back",
+  heroTitleBackName: "{name}, welcome back!",
+  heroSubBack: "What are we sourcing this time? Product, quantity, destination — give me the three and I'll get to work.",
+  startCta: "Start AI Sourcing →",
   aiBuyerTag: "Veteran buyer",
   working: "· working",
   // V106: minimal waiting state for light interactions (greetings, names) — no fake pipeline theatre
@@ -22,7 +28,8 @@ const enChat: Messages["chat"] = {
     "Hoodie factories, landed cost under $4",
     "Bluetooth earbuds — samples first",
   ],
-  placeholder: "Name the product, paste an Amazon / TikTok link, or send a photo…",
+  // V136 (design pack 9): placeholder rewritten — no platform brand names, image upload called out
+  placeholder: "Tell me what you want to source, paste a product link, or upload an image…",
   // V120 AI chat design pack: follow-up placeholder + 6-step process card + result tabs + factory card attrs
   placeholderFollow: "Ask a follow-up…",
   procTitle: "SourcBuy AI is tailoring your sourcing plan",

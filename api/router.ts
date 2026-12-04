@@ -22,7 +22,7 @@ import { offerWithFactory } from "./queries/products";
 import { getOfferDetail, searchOffers } from "./sourcing/offerService";
 import { classifyAiError, AiUnavailable } from "./lib/ai-client";
 import { channelsForCountry, CARGO_TYPES, CA_SEA_REGIONS, SUSPENDED_CHANNELS } from "../contracts/freightRates";
-import { registerUser, loginUser, AuthError, claimAnonThreads, ensureThread, appendMessage, listThreads, getThreadMessages, updateUserSalutation, deleteThread } from "./queries/auth";
+import { registerUser, loginUser, AuthError, claimAnonThreads, ensureThread, appendMessage, listThreads, hasAnyThread, getThreadMessages, updateUserSalutation, deleteThread } from "./queries/auth";
 import { sanitizeSalutation } from "../contracts/salutation";
 import { createInquiry, listMyOrders, getOrderDetail, transitionOrder } from "./queries/orders";
 import * as qc from "./queries/inspection";
@@ -382,6 +382,7 @@ export const appRouter = createRouter({
   // ---- M3a 会话记忆：列表要登录；详情允许本人或匿名归属者读 ----
   threads: createRouter({
     list: authedQuery.query(({ ctx }) => listThreads(ctx.user.id)),
+    hasAny: authedQuery.query(({ ctx }) => hasAnyThread(ctx.user.id)),
     detail: publicQuery
       .input(z.object({ threadId: z.number().int().positive(), anonId: z.string().max(36).optional() }))
       .query(({ input, ctx }) => getThreadMessages(input.threadId, ctx.user?.id ?? null, input.anonId)),

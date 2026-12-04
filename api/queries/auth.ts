@@ -96,6 +96,13 @@ export async function appendMessage(threadId: number, role: "user" | "assistant"
   return Number(r[0].insertId);
 }
 
+// V135.5（设计包9）：首次登录判定——名下有任何会话记录（含已归档）即算回头客，与前台列表过滤归档无关
+export async function hasAnyThread(userId: number): Promise<boolean> {
+  const db = getDb();
+  const rows = await db.select({ id: chatThreads.id }).from(chatThreads).where(eq(chatThreads.userId, userId)).limit(1);
+  return rows.length > 0;
+}
+
 export async function listThreads(userId: number) {
   const db = getDb();
   const rows = await db.select({

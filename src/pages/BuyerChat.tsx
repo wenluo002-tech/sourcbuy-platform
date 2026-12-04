@@ -1245,20 +1245,10 @@ function readStoredSalutation(): string | null {
   }
 }
 
-// 开场白三态：已知称呼→"又见面了"熟人口径；未知→标准开场白末尾轻问一次称呼（只此一次，不追问）
-function openingGreeting(t: (key: string, vars?: Record<string, string | number>) => string): string {
-  const sal = readStoredSalutation();
-  return sal ? t("chat.greetingBack", { name: sal }) : `${t("chat.greeting")}\n\n${t("chat.greetingAsk")}`;
-}
-
 export default function BuyerChat() {
   const { lang, t } = useT();
-  const [turns, setTurns] = useState<Turn[]>(() => [
-    {
-      role: "assistant",
-      content: openingGreeting(t),
-    },
-  ]);
+  // V136（设计包9，罗总拍板）：空态不再是合成开场白消息，改居中 hero——初始即空会话
+  const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [inputFocused, setInputFocused] = useState(false); // V120 设计包⑥：聚焦渐变描边驱动
   const [pendingImage, setPendingImage] = useState<string | null>(null); // 待发送商品图（压缩后的 data URL）
@@ -1273,6 +1263,8 @@ export default function BuyerChat() {
   // V117：产品抽屉——点商品墙/大卡详情不离开会话，右侧滑出
   const [drawerOfferId, setDrawerOfferId] = useState<string | null>(null);
   const threadsQ = trpc.threads.list.useQuery(undefined, { enabled: !!me && showHistory, staleTime: 10_000 });
+  // V136（设计包9）：首次登录判定——名下无任何会话记录（含归档）=首次；加载中默认回头客，避免先「你好」后「欢迎回来」的跳变
+  const hasAnyQ = trpc.threads.hasAny.useQuery(undefined, { enabled: !!me, staleTime: 60_000 });
   const utils = trpc.useUtils();
   const chat = trpc.ai.chat.useMutation();
   // V106 图1：loading 分流——发消息时并行预判（零 LLM 纯词库，~10ms）；
@@ -1320,17 +1312,31 @@ export default function BuyerChat() {
   const prefilled = useRef(false);
 
   // V105：登录买家的档案 displayName 异步到达后——同步进 localStorage（匿名期给的称呼以档案为准）；
-  // 若会话还停在开场白（买家还没说话），把开场白换成带称呼的熟人口径
+  // V136：开场白已改 hero 空态，称谓到达后 hero 响应式换「{name}，欢迎回来！」，不再改写会话消息
   useEffect(() => {
     const name = me?.displayName?.trim();
     if (!name || name.length > 20) return;
     try { localStorage.setItem("sb.salutation", name); } catch { /* 隐私模式写不进就算了 */ }
-    setTurns((ts) =>
-      ts.length === 1 && ts[0].role === "assistant"
-        ? [{ role: "assistant", content: t("chat.greetingBack", { name }) }]
-        : ts
-    );
-  }, [me?.displayName]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在称呼到达时换开场白，语言切换不动已有会话
+  }, [me?.displayName]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在称呼到达时同步本地记忆
+
+  // V136（设计包9）：空态判定——无任何回合且未载入既有会话时展示居中 hero；
+  // 四态问候语矩阵（罗总拍板）：未登录=自我介绍；首次登录（无任何会话记录）=自我介绍；重复登录=「欢迎回来」；
+  // 有称谓变体带称谓（重复登录+昵称定「{name}，欢迎回来！」）；hasAny 加载中默认回头客防跳变
+  const isFresh = turns.length === 0 && !threadId;
+  const salName = me ? (me.displayName?.trim() ?? null) : (readStoredSalutation() ?? null);
+  const isFirstTime = !!me && hasAnyQ.data === false;
+  const heroTitle = isFirstTime
+    ? (salName ? t("chat.heroTitleFirstName", { name: salName }) : t("chat.heroTitleFirst"))
+    : salName
+      ? t("chat.heroTitleBackName", { name: salName })
+      : !me
+        ? t("chat.heroTitleAnon")
+        : t("chat.heroTitleBack");
+  const heroSub = isFirstTime
+    ? t("chat.heroSubFirst")
+    : !me && !salName
+      ? t("chat.heroSubAnon")
+      : t("chat.heroSubBack");
 
   // 图片压缩：最长边 1024、JPEG 0.82——够视觉模型识别，流量友好
   // 两条解码路径：createImageBitmap 优先，失败回退 <img>+canvas（iPhone 拍照默认 HEIC，
@@ -1580,7 +1586,8 @@ export default function BuyerChat() {
   }
 
   function newChat() {
-    setTurns([{ role: "assistant", content: openingGreeting(t) }]);
+    // V136：新会话回空态 hero（不再注入合成开场白消息）
+    setTurns([]);
     setThreadId(null);
     try { sessionStorage.removeItem("sb.thread"); } catch { /* 同上 */ }
     // V130（罗总 12-02 问题二）：新会话立刻在侧栏「最近」顶部插占位记录；首条 Prompt 落库后占位换正式记录
@@ -1649,6 +1656,197 @@ export default function BuyerChat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [threadParam]);
 
+  // V136（设计包9）：chips 已并入 hero，输入卡抽变量——空态 hero（居中）与会话流（钉底）两种布局复用同一份
+  const inputForm = (
+    <form
+      className={isFresh ? "" : "mt-3"}
+      onSubmit={(e) => {
+        e.preventDefault();
+        send(input);
+      }}
+    >
+      {/* 附件/相机入口：真实 input 全尺寸覆盖在图标上（opacity-0），指尖直接点在文件控件本体——
+          htmlFor 转发和 JS click 在部分 WebView 都会被吞，这是兼容性最强的形态（v81） */}
+      {imgProcessing && !pendingImage && (
+        <div className="mb-2 flex items-center gap-2 rounded-xl border border-[var(--sb-line)] bg-white px-2.5 py-2">
+          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--sb-brand)] border-t-transparent" />
+          <span className="text-xs text-[var(--sb-ink-60)]">{t("chat.processingImage")}</span>
+        </div>
+      )}
+      {pickerBlocked && (
+        <div className="mb-2">
+          <PickerBlockedHint />
+        </div>
+      )}
+      {/* V120：待发图片/图纸预览已收进输入卡内顶部（缩略图+×），卡外不再摆横条 */}
+      {imgError && (
+        <div className="mb-2 flex items-center gap-2 rounded-xl border border-[#e9d5a1] bg-[#fdf6e3] px-3 py-2">
+          <span className="text-xs leading-relaxed text-[#92610a]">{imgError}</span>
+          <button
+            type="button"
+            onClick={() => setImgError(null)}
+            className="ml-auto shrink-0 rounded-md px-2 py-1 text-xs text-[#92610a]/70 hover:text-[#92610a]"
+          >
+            {t("chat.remove")}
+          </button>
+        </div>
+      )}
+      {/* V120 设计包⑥：输入卡圆角 20px、内边距 24px、聚焦蓝色渐变描边（#9BCAF4~#36A0FF 2px 实现——
+          标注 5px 视觉过粗，按参考图比例收敛）；图标 32px/间距 12px；发送钮空输入灰禁用、有内容品牌蓝；
+          占位按轮次（首轮=完整引导 / 追问=「继续询问后续…」罗总拍板）。看门狗/压缩/粘贴逻辑不变 */}
+      <div
+        className={`rounded-[22px] p-[2px] transition-all duration-150 ${
+          inputFocused ? "bg-gradient-to-r from-[#9BCAF4] to-[#36A0FF] shadow-[0_10px_32px_rgba(54,160,255,0.18)]" : "bg-[#E2E8F0]"
+        }`}
+      >
+      <div className="rounded-[20px] bg-white px-4 pb-3 pt-1.5 shadow-[0_10px_32px_rgba(11,30,50,0.10)]">
+        {/* 待发附件内嵌预览（设计稿：输入卡内左上缩略图+×删除） */}
+        {(pendingImage || pendingFile) && (
+          <div className="flex items-center gap-2 border-b border-[#F0F4F9] py-2">
+            {pendingImage && (
+              <span className="relative inline-block">
+                <img src={pendingImage} alt={t("chat.imageAlt")} className="h-[60px] w-[60px] rounded-lg border border-[var(--sb-line)] object-cover" />
+                <button
+                  type="button"
+                  onClick={() => setPendingImage(null)}
+                  aria-label={t("chat.remove")}
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B2337] text-white shadow"
+                >
+                  <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                </button>
+              </span>
+            )}
+            {pendingFile && (
+              <span className="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--sb-line)] px-2.5 py-1.5">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0 text-[var(--sb-ink-60)]">
+                  <path d="M4 1.5h5.5L12.5 4.5v10H4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                  <path d="M9.5 1.5v3h3" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                </svg>
+                <span className="truncate text-xs text-[var(--sb-ink-60)]">{t("chat.docReady", { name: pendingFile })}</span>
+                <button
+                  type="button"
+                  onClick={() => setPendingFile(null)}
+                  aria-label={t("chat.remove")}
+                  className="shrink-0 text-[var(--sb-ink-40)] hover:text-[var(--sb-ink)]"
+                >
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+                </button>
+              </span>
+            )}
+            {pendingImage && <span className="min-w-0 flex-1 text-xs text-[#8693AB]">{t("chat.imageReady")}</span>}
+          </div>
+        )}
+        <textarea
+          ref={inputRef}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onFocus={() => setInputFocused(true)}
+          onBlur={() => setInputFocused(false)}
+          onPaste={(e) => {
+            const f = e.clipboardData?.files?.[0];
+            if (f) { e.preventDefault(); onPickFile(f); }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
+          enterKeyHint="send"
+          rows={1}
+          placeholder={isFresh ? t("chat.placeholder") : t("chat.placeholderFollow")}
+          className="max-h-40 w-full resize-none bg-transparent px-1.5 py-2.5 text-[15px] leading-relaxed placeholder:text-[#8693AB] focus-visible:outline-none"
+        />
+        {/* 图标行：上传（图纸/文件）/图片/拍照 + 语音（浏览器支持才渲染）——32px 图标、12px 间距 */}
+        <div className="flex items-center gap-3">
+          <AttachButton
+            title={t("chat.attachTitle")}
+            accept="image/*,application/pdf"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[#eef4fb]"
+            onFile={onPickFile}
+            onChooserBlocked={() => setPickerBlocked(true)}
+          >
+            <img src={iconUploadFile} alt="" className="h-8 w-8" />
+          </AttachButton>
+          {/* 图片寻源：从相册选商品图 */}
+          <AttachButton
+            title={t("chat.imageBtnTitle")}
+            accept="image/*"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[#eef4fb]"
+            onFile={onPickFile}
+            onChooserBlocked={() => setPickerBlocked(true)}
+          >
+            <img src={iconUploadImage} alt="" className="h-8 w-8" />
+          </AttachButton>
+          {/* 拍照寻源：capture=environment 直唤后置相机（桌面回落文件选择） */}
+          <AttachButton
+            title={t("chat.cameraTitle")}
+            accept="image/*"
+            capture="environment"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[#eef4fb]"
+            onFile={onPickFile}
+            onChooserBlocked={() => setPickerBlocked(true)}
+          >
+            <img src={iconCamera} alt="" className="h-8 w-8" />
+          </AttachButton>
+          {SpeechRec && (
+            <button
+              type="button"
+              onClick={toggleVoice}
+              title={t(listening ? "chat.voiceStop" : "chat.voiceStart")}
+              aria-pressed={listening}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                listening ? "bg-[#2F7DED]" : "hover:bg-[#eef4fb]"
+              }`}
+            >
+              <img src={iconMic} alt="" className="h-8 w-8" />
+            </button>
+          )}
+          <div className="flex-1" />
+          {/* V136（设计包9）：空态 hero 内 CTA=「开始AI采购 →」胶囊，恒品牌蓝——空输入点击=聚焦输入框，
+              有内容=发送（罗总拍板）；会话中沿用圆形发送钮双态（灰禁用/品牌蓝） */}
+          {isFresh ? (
+            <button
+              type="button"
+              title={t("chat.startCta")}
+              aria-label={t("chat.startCta")}
+              disabled={chat.isPending}
+              onClick={() => {
+                if (input.trim() || pendingImage || pendingFile) {
+                  send(input);
+                } else {
+                  inputRef.current?.focus();
+                }
+              }}
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#2F7DED] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1d6ae0] active:scale-95 disabled:opacity-60"
+            >
+              {t("chat.startCta")}
+            </button>
+          ) : (
+          <button
+            type="submit"
+            title={t("chat.send")}
+            aria-label={t("chat.send")}
+            disabled={chat.isPending || (!input.trim() && !pendingImage && !pendingFile)}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
+              chat.isPending || (!input.trim() && !pendingImage && !pendingFile)
+                ? "bg-[#EBEFF5] text-[#8693AB]"
+                : "bg-[#2F7DED] text-white hover:bg-[#1d6ae0] active:scale-95"
+            }`}
+          >
+            <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 12.5v-9M3.5 7 8 2.5 12.5 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          )}
+        </div>
+      </div>
+      </div>
+
+    </form>
+  );
+
+
   return (
     <div className="w-full bg-[#F3F8FC]">
     {/* V120 设计包③：对话区取消大卡片、内容直接铺在渐变主区，宽度控制 1200px；
@@ -1708,6 +1906,8 @@ export default function BuyerChat() {
       )}
       {/* 对话区（V120 设计包③：取消大卡片，内容直接铺在渐变主区）
           V126：探源卡吸顶时顶 padding 加高至 24px，首条内容起点避开渐变尾 */}
+      {/* V136（设计包9）：空态不渲染会话滚动区，hero 占据 flex-1 */}
+      {!isFresh && (
       <div ref={scrollRef} className={`sb-scroll flex-1 space-y-6 overflow-y-auto px-1 pb-2 md:px-2 ${srPinned && latestSrId != null ? "pt-6" : "pt-2"}`}>
         {turns.map((turn, i) =>
           turn.role === "user" ? (
@@ -1868,190 +2068,38 @@ export default function BuyerChat() {
         {chat.isPending && (pendingKind === "sourcing" ? <SourcingStatus /> : <ThinkingLite />)}
         <div ref={bottomRef} />
       </div>
-
-      {/* 建议问题（仅首轮展示） */}
-      {turns.length <= 1 && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {(t("chat.suggestions") as string[]).map((s) => (
-            <button
-              key={s}
-              onClick={() => send(s)}
-              className="rounded-full border border-[var(--sb-line)] bg-white px-3.5 py-1.5 text-xs text-[var(--sb-ink-60)] transition-colors hover:border-[var(--sb-brand)] hover:text-[var(--sb-brand)]"
-            >
-              {s} →
-            </button>
-          ))}
-        </div>
       )}
 
-      {/* 输入框 */}
-      <form
-        className="mt-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(input);
-        }}
-      >
-        {/* 附件/相机入口：真实 input 全尺寸覆盖在图标上（opacity-0），指尖直接点在文件控件本体——
-            htmlFor 转发和 JS click 在部分 WebView 都会被吞，这是兼容性最强的形态（v81） */}
-        {imgProcessing && !pendingImage && (
-          <div className="mb-2 flex items-center gap-2 rounded-xl border border-[var(--sb-line)] bg-white px-2.5 py-2">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--sb-brand)] border-t-transparent" />
-            <span className="text-xs text-[var(--sb-ink-60)]">{t("chat.processingImage")}</span>
-          </div>
-        )}
-        {pickerBlocked && (
-          <div className="mb-2">
-            <PickerBlockedHint />
-          </div>
-        )}
-        {/* V120：待发图片/图纸预览已收进输入卡内顶部（缩略图+×），卡外不再摆横条 */}
-        {imgError && (
-          <div className="mb-2 flex items-center gap-2 rounded-xl border border-[#e9d5a1] bg-[#fdf6e3] px-3 py-2">
-            <span className="text-xs leading-relaxed text-[#92610a]">{imgError}</span>
-            <button
-              type="button"
-              onClick={() => setImgError(null)}
-              className="ml-auto shrink-0 rounded-md px-2 py-1 text-xs text-[#92610a]/70 hover:text-[#92610a]"
-            >
-              {t("chat.remove")}
-            </button>
-          </div>
-        )}
-        {/* V120 设计包⑥：输入卡圆角 20px、内边距 24px、聚焦蓝色渐变描边（#9BCAF4~#36A0FF 2px 实现——
-            标注 5px 视觉过粗，按参考图比例收敛）；图标 32px/间距 12px；发送钮空输入灰禁用、有内容品牌蓝；
-            占位按轮次（首轮=完整引导 / 追问=「继续询问后续…」罗总拍板）。看门狗/压缩/粘贴逻辑不变 */}
-        <div
-          className={`rounded-[22px] p-[2px] transition-all duration-150 ${
-            inputFocused ? "bg-gradient-to-r from-[#9BCAF4] to-[#36A0FF] shadow-[0_10px_32px_rgba(54,160,255,0.18)]" : "bg-[#E2E8F0]"
-          }`}
-        >
-        <div className="rounded-[20px] bg-white px-4 pb-3 pt-1.5 shadow-[0_10px_32px_rgba(11,30,50,0.10)]">
-          {/* 待发附件内嵌预览（设计稿：输入卡内左上缩略图+×删除） */}
-          {(pendingImage || pendingFile) && (
-            <div className="flex items-center gap-2 border-b border-[#F0F4F9] py-2">
-              {pendingImage && (
-                <span className="relative inline-block">
-                  <img src={pendingImage} alt={t("chat.imageAlt")} className="h-[60px] w-[60px] rounded-lg border border-[var(--sb-line)] object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => setPendingImage(null)}
-                    aria-label={t("chat.remove")}
-                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B2337] text-white shadow"
-                  >
-                    <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-                  </button>
-                </span>
-              )}
-              {pendingFile && (
-                <span className="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--sb-line)] px-2.5 py-1.5">
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0 text-[var(--sb-ink-60)]">
-                    <path d="M4 1.5h5.5L12.5 4.5v10H4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-                    <path d="M9.5 1.5v3h3" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-                  </svg>
-                  <span className="truncate text-xs text-[var(--sb-ink-60)]">{t("chat.docReady", { name: pendingFile })}</span>
-                  <button
-                    type="button"
-                    onClick={() => setPendingFile(null)}
-                    aria-label={t("chat.remove")}
-                    className="shrink-0 text-[var(--sb-ink-40)] hover:text-[var(--sb-ink)]"
-                  >
-                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
-                  </button>
-                </span>
-              )}
-              {pendingImage && <span className="min-w-0 flex-1 text-xs text-[#8693AB]">{t("chat.imageReady")}</span>}
+      {/* V136（设计包9）：空态 hero——眉题 + 四态问候语 + 建议 chips + 输入卡居中复用 */}
+      {isFresh && (
+        <div className="sb-scroll flex flex-1 items-center justify-center overflow-y-auto px-1 py-6 md:px-2">
+          <div className="mx-auto w-full max-w-[640px]">
+            <p className="text-center text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--sb-brand)]">
+              {t("chat.heroEyebrow")}
+            </p>
+            <h1 className="mt-3 text-center text-[26px] font-bold leading-snug text-[var(--sb-ink)] sm:text-[32px]">
+              {heroTitle}
+            </h1>
+            <p className="mx-auto mt-3 max-w-[520px] text-center text-sm leading-relaxed text-[var(--sb-ink-60)]">
+              {heroSub}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {(t("chat.suggestions") as string[]).map((s) => (
+                <button
+                  key={s}
+                  onClick={() => send(s)}
+                  className="rounded-full border border-[var(--sb-line)] bg-white px-3.5 py-1.5 text-xs text-[var(--sb-ink-60)] transition-colors hover:border-[var(--sb-brand)] hover:text-[var(--sb-brand)]"
+                >
+                  {s} →
+                </button>
+              ))}
             </div>
-          )}
-          <textarea
-            ref={inputRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onFocus={() => setInputFocused(true)}
-            onBlur={() => setInputFocused(false)}
-            onPaste={(e) => {
-              const f = e.clipboardData?.files?.[0];
-              if (f) { e.preventDefault(); onPickFile(f); }
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                e.currentTarget.form?.requestSubmit();
-              }
-            }}
-            enterKeyHint="send"
-            rows={1}
-            placeholder={turns.length <= 1 ? t("chat.placeholder") : t("chat.placeholderFollow")}
-            className="max-h-40 w-full resize-none bg-transparent px-1.5 py-2.5 text-[15px] leading-relaxed placeholder:text-[#8693AB] focus-visible:outline-none"
-          />
-          {/* 图标行：上传（图纸/文件）/图片/拍照 + 语音（浏览器支持才渲染）——32px 图标、12px 间距 */}
-          <div className="flex items-center gap-3">
-            <AttachButton
-              title={t("chat.attachTitle")}
-              accept="image/*,application/pdf"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[#eef4fb]"
-              onFile={onPickFile}
-              onChooserBlocked={() => setPickerBlocked(true)}
-            >
-              <img src={iconUploadFile} alt="" className="h-8 w-8" />
-            </AttachButton>
-            {/* 图片寻源：从相册选商品图 */}
-            <AttachButton
-              title={t("chat.imageBtnTitle")}
-              accept="image/*"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[#eef4fb]"
-              onFile={onPickFile}
-              onChooserBlocked={() => setPickerBlocked(true)}
-            >
-              <img src={iconUploadImage} alt="" className="h-8 w-8" />
-            </AttachButton>
-            {/* 拍照寻源：capture=environment 直唤后置相机（桌面回落文件选择） */}
-            <AttachButton
-              title={t("chat.cameraTitle")}
-              accept="image/*"
-              capture="environment"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[#eef4fb]"
-              onFile={onPickFile}
-              onChooserBlocked={() => setPickerBlocked(true)}
-            >
-              <img src={iconCamera} alt="" className="h-8 w-8" />
-            </AttachButton>
-            {SpeechRec && (
-              <button
-                type="button"
-                onClick={toggleVoice}
-                title={t(listening ? "chat.voiceStop" : "chat.voiceStart")}
-                aria-pressed={listening}
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                  listening ? "bg-[#2F7DED]" : "hover:bg-[#eef4fb]"
-                }`}
-              >
-                <img src={iconMic} alt="" className="h-8 w-8" />
-              </button>
-            )}
-            <div className="flex-1" />
-            {/* 发送钮双态（设计稿：空输入 #EBEFF5 灰禁用 / 有内容 #2F7DED 品牌蓝）。
-                40px 可点面积（标注 24px 移动端点不中，按参考图比例收敛） */}
-            <button
-              type="submit"
-              title={t("chat.send")}
-              aria-label={t("chat.send")}
-              disabled={chat.isPending || (!input.trim() && !pendingImage && !pendingFile)}
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
-                chat.isPending || (!input.trim() && !pendingImage && !pendingFile)
-                  ? "bg-[#EBEFF5] text-[#8693AB]"
-                  : "bg-[#2F7DED] text-white hover:bg-[#1d6ae0] active:scale-95"
-              }`}
-            >
-              <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M8 12.5v-9M3.5 7 8 2.5 12.5 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
+            <div className="mt-5">{inputForm}</div>
           </div>
         </div>
-        </div>
+      )}
+      {!isFresh && inputForm}
 
-      </form>
 
       {/* V117 产品抽屉：商品墙/大卡点详情右侧滑出，不离开会话 */}
       {drawerOfferId && (

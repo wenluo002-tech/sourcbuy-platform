@@ -231,9 +231,16 @@ export const es = {
     yearSuffix: "años"
   },
   chat: {
-    greeting: "Hola, soy tu comprador IA. Llevo más de diez años en esto. Dime qué producto quieres, qué cantidad y a dónde lo envías; yo busco el mejor producto al mejor precio directo de fábrica — todas las fábricas están verificadas. Te explico con evidencia por qué recomiendo cada opción y cuánto cuesta de verdad; y si tu pedido no es viable, te lo digo claro.",
-    greetingAsk: "Por cierto, ¿cómo te llamo? Dímelo y la comunicación será más fluida.",
-    greetingBack: "{name}, qué bueno verte de nuevo. ¿Qué buscamos esta vez? Dame categoría, cantidad y destino, y me pongo manos a la obra.",
+    heroEyebrow: "AI BUYER · SOURCBUY",
+    heroTitleAnon: "Hola, soy tu comprador IA",
+    heroSubAnon: "Búsqueda de productos, comparación de precios, verificación de fábricas y pedidos: me encargo de todo. Dime el producto, la cantidad y el destino, y me pongo manos a la obra.",
+    heroTitleFirst: "Hola, soy tu comprador IA",
+    heroTitleFirstName: "¡Hola, {name}! Soy tu comprador IA",
+    heroSubFirst: "Búsqueda de productos, comparación de precios, verificación de fábricas y pedidos: me encargo de todo. Dime el producto, la cantidad y el destino, y me pongo manos a la obra.",
+    heroTitleBack: "Bienvenido de nuevo",
+    heroTitleBackName: "¡{name}, bienvenido de nuevo!",
+    heroSubBack: "¿Qué buscamos esta vez? Dame categoría, cantidad y destino, y me pongo manos a la obra.",
+    startCta: "Empezar compra IA →",
     aiBuyerTag: "Comprador veterano",
     working: "· Trabajando",
     thinking: "· Echando un vistazo…",
@@ -260,7 +267,7 @@ export const es = {
       "Busco fábricas de sudaderas con capucha, presupuesto final ≤ $4",
       "Auriculares Bluetooth: primero enviar muestra para revisar calidad"
     ],
-    placeholder: "Dime qué producto buscas, o pega un enlace de Amazon / TikTok, o envía una foto…",
+    placeholder: "Cuéntame qué quieres comprar, pega un enlace de producto o sube una imagen…",
     placeholderFollow: "Sigue preguntando…",
     procTitle: "SourcBuy AI está preparando tu plan de compra",
     procDone: "Análisis de compra global con IA para «{kw}» completado",
