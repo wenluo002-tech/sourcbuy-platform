@@ -22,10 +22,10 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
         onClick={(e) => e.stopPropagation()}
       >
         {/* 左栏品牌插画：移动端隐藏，塌为纯表单单列。
-            object-contain 完整显示不裁切（V143.1，罗总反馈 object-cover 把机器人底部裁掉），
-            上下补色用渐变 from 图片顶部蓝 #99d6fe to 底部白，与插画自带底色无缝 */}
+            V143.3 罗总要求填充满：V143.2 统一 600px 高后容器呈竖向，object-cover 只左右各裁 ~22px
+            纯渐变背景（逐列像素验证零内容损失），机器人全高完整；渐变底兜底防加载缝隙 */}
         <div className="relative hidden w-[46%] bg-gradient-to-b from-[#99d6fe] to-white sm:block">
-          <img src={bgImg} alt="" className="absolute inset-0 h-full w-full object-contain" />
+          <img src={bgImg} alt="" className="absolute inset-0 h-full w-full object-cover" />
         </div>
 
         {/* 关闭按钮：弹窗面板最右上角（设计稿口径，脱离内容流） */}
