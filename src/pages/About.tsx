@@ -37,6 +37,8 @@ export default function About() {
 
   return (
     <div ref={ref} className="mx-auto w-full max-w-[1200px] px-4 pb-16 pt-8">
+      {/* V142（罗总拍板）：banner 与各区块统一收 1020px 内层容器，消除宽度割裂（对齐 V135 法律页收口模式） */}
+      <div className="mx-auto max-w-[1020px]">
       {/* Hero */}
       <div className="relative overflow-hidden rounded-2xl">
         <img src={heroBanner} alt="" className="h-[180px] w-full object-cover sm:h-[260px]" />
@@ -51,7 +53,7 @@ export default function About() {
       </div>
 
       {/* Lead */}
-      <section className="mx-auto mt-12 max-w-[960px] text-center">
+      <section className="mt-12 text-center">
         <h1 className="sb-reveal text-[20px] font-bold leading-snug text-[#152536] sm:text-[26px]">
           {t("site.aboutLeadTitle")}
         </h1>
@@ -68,7 +70,7 @@ export default function About() {
       </section>
 
       {/* Mission */}
-      <section className="mx-auto mt-16 grid max-w-[1020px] items-center gap-8 sm:grid-cols-2">
+      <section className="mt-16 grid items-center gap-8 sm:grid-cols-2">
         <div className="sb-reveal">
           <div className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#2F7DED]">
             {t("site.missionTag")}
@@ -84,7 +86,7 @@ export default function About() {
       </section>
 
       {/* How we serve */}
-      <section className="mx-auto mt-16 max-w-[960px] text-center">
+      <section className="mt-16 text-center">
         <h2 className="sb-reveal text-[22px] font-bold text-[#152536] sm:text-[28px]">
           {t("site.howTitle")}
         </h2>
@@ -114,7 +116,7 @@ export default function About() {
       </section>
 
       {/* Promises */}
-      <section className="mx-auto mt-16 max-w-[1020px]">
+      <section className="mt-16">
         <h2 className="sb-reveal text-center text-[22px] font-bold text-[#152536] sm:text-[28px]">
           {t("site.promiseTitle")}
         </h2>
@@ -134,7 +136,7 @@ export default function About() {
       </section>
 
       {/* Contact */}
-      <section className="mx-auto mt-16 max-w-[960px]">
+      <section className="mt-16">
         <h2 className="sb-reveal text-center text-[22px] font-bold text-[#152536] sm:text-[28px]">
           {t("site.contactTitle")}
         </h2>
@@ -172,6 +174,7 @@ export default function About() {
         <p className="text-[15px] font-semibold leading-relaxed text-white sm:text-[17px]">
           {t("site.bandTitle")}
         </p>
+      </div>
       </div>
     </div>
   );

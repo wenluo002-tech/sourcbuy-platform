@@ -19,6 +19,8 @@ export default function Contact() {
 
   return (
     <div ref={ref} className="mx-auto w-full max-w-[1200px] px-4 pb-16 pt-8">
+      {/* V142（罗总拍板）：banner 与卡片统一收 960px 内层容器，消除宽度割裂（对齐 V135 法律页收口模式） */}
+      <div className="mx-auto max-w-[960px]">
       <div className="relative overflow-hidden rounded-2xl">
         {/* V134：移动端加高到 190px——160px 下标题+副标题挤在下半区、副标题贴底边 */}
         <img src={banner} alt="" className="h-[190px] w-full object-cover sm:h-[220px]" />
@@ -32,7 +34,7 @@ export default function Contact() {
         </div>
       </div>
 
-      <div className="mx-auto mt-10 grid max-w-[960px] gap-5 sm:grid-cols-3">
+      <div className="mt-10 grid gap-5 sm:grid-cols-3">
         {cards.map((c, i) => (
           <div
             key={i}
@@ -55,6 +57,7 @@ export default function Contact() {
             )}
           </div>
         ))}
+      </div>
       </div>
     </div>
   );
