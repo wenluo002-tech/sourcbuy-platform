@@ -5,6 +5,9 @@ import logoMark from "@/assets/logo-mark.png";
 import logoFooter from "@/assets/home/logo-footer.png";
 import globeIcon from "@/assets/home/globe.png";
 import HomeSidebar from "@/components/HomeSidebar";
+import MobileDrawer from "@/components/MobileDrawer";
+import newChatIcon from "@/assets/mobile/new-chat.svg";
+import globeLangIcon from "@/assets/mobile/globe-lang.svg";
 import { useT, LANGS, LANG_LABEL, LANG_PILL_LABEL, type Lang } from "@/i18n";
 import { APP_VERSION } from "@/version";
 import { useAuth } from "@/auth";
@@ -71,9 +74,23 @@ export default function Layout() {
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, [langOpen]);
+  // V144：移动端侧边抽屉（useSidebar 页移动端顶栏汉堡触发）
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  // V144：移动端顶栏地球语言下拉（与桌面首页 pill 独立状态，避免一态两控互相干扰）
+  const [mobileLangOpen, setMobileLangOpen] = useState(false);
+  const mobileLangRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!mobileLangOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      if (mobileLangRef.current && !mobileLangRef.current.contains(e.target as Node)) setMobileLangOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [mobileLangOpen]);
   return (
     <div className="min-h-dvh bg-[var(--sb-paper)] text-[var(--sb-ink)]">
       {useSidebar && <HomeSidebar collapsed={railCollapsed} onToggle={toggleRail} />}
+      {useSidebar && <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />}
       {/* 首页桌面端：语言切换 pill 钉在右上（V117.2 设计包第⑤条：自绘下拉卡片——
           卡片内边距 24px、选项间距 12px、当前语言右侧 ✓、点击外部关闭；原生 select 做不到定制边距）。
           V139（罗总 12-04 拍板）：语言 pill 只在首页保留；其余侧边栏页的入口收进 ···浮窗「切换语言」（HomeSidebar）。
@@ -128,7 +145,77 @@ export default function Layout() {
           )}
         </div>
       )}
-      <header className={`sticky top-0 z-40 border-b border-[var(--sb-rule)] bg-[var(--sb-paper)] ${useSidebar ? "lg:hidden" : ""}`}>
+      {useSidebar ? (
+        /* V144（设计包11 H5页面）：useSidebar 页移动端顶栏改侧边栏——左汉堡开 MobileDrawer、
+           右侧 ⊕新需求对话 + 地球语言下拉；原 NAV 横滑/登录入口/原生 select 只保留在非侧边栏页 */
+        <header className="sticky top-0 z-40 border-b border-[var(--sb-rule)] bg-[var(--sb-paper)] lg:hidden">
+          <div className="flex h-14 items-center justify-between px-3">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label={t("home.drawerOpen")}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--sb-ink)] transition-colors hover:bg-[#f3f7fc]"
+            >
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+            <div className="flex items-center gap-1">
+              {/* ⊕新需求对话：对话页内=开新会话（与侧边栏「新采购需求」同口径），其余页进对话页 */}
+              <Link
+                to={pathname === "/buyer" ? `/buyer?new=${Date.now()}` : "/buyer"}
+                aria-label={t("home.sideNew")}
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--sb-ink)] transition-colors hover:bg-[#f3f7fc]"
+              >
+                <img src={newChatIcon} alt="" className="h-6 w-6" />
+              </Link>
+              {/* 地球切语言：自绘下拉（桌面首页 pill 同款交互）。data-i18n-skip：语言名按国际惯例保留原名，巡检跳过 */}
+              <div ref={mobileLangRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMobileLangOpen((v) => !v)}
+                  aria-haspopup="listbox"
+                  aria-expanded={mobileLangOpen}
+                  aria-label="Switch language"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--sb-ink)] transition-colors hover:bg-[#f3f7fc]"
+                >
+                  <img src={globeLangIcon} alt="" className="h-6 w-6" />
+                </button>
+                {mobileLangOpen && (
+                  <div
+                    role="listbox"
+                    className="absolute right-0 top-full mt-1.5 min-w-40 rounded-xl border border-[#e3ecf7] bg-white p-4 shadow-[0_16px_40px_-16px_rgba(21,37,49,0.35)]"
+                  >
+                    <div className="flex flex-col gap-2.5">
+                      {LANGS.map((l) => (
+                        <button
+                          key={l}
+                          type="button"
+                          role="option"
+                          aria-selected={l === lang}
+                          data-i18n-skip
+                          onClick={() => { setLang(l); setMobileLangOpen(false); }}
+                          className={`flex items-center justify-between gap-6 text-left text-[13px] transition-colors ${
+                            l === lang ? "font-semibold text-[#1f6dff]" : "font-medium text-[#33475f] hover:text-[#1f6dff]"
+                          }`}
+                        >
+                          {LANG_PILL_LABEL[l]}
+                          {l === lang && (
+                            <svg width="12" height="10" viewBox="0 0 12 10" fill="none" aria-hidden="true">
+                              <path d="m1 5 3.5 3.5L11 1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </header>
+      ) : (
+      <header className="sticky top-0 z-40 border-b border-[var(--sb-rule)] bg-[var(--sb-paper)]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="group flex shrink-0 items-center gap-2.5">
             <img
@@ -228,6 +315,7 @@ export default function Layout() {
           </div>
         </div>
       </header>
+      )}
       {/* 首页桌面端为侧边栏让位（收起 16 / 展开 60）；首页版面通栏（hero/规模带满宽出血），容器在 Home 内自控 */}
       <div className={useSidebar ? `${railCollapsed ? "lg:pl-16" : "lg:pl-60"} transition-[padding] duration-200` : ""}>
         <main className={useSidebar ? "py-0" : "mx-auto max-w-6xl px-4 py-8"}>

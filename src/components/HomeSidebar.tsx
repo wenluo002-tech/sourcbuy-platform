@@ -28,7 +28,7 @@ import icGlobe from "@/assets/home/globe.png";
 // V117.2（设计包 1、首页页面优化）：①最近每条 ×删除+确认弹窗 ②账号行 hover 灰底+点击弹登录/注册弹窗
 // ③账号行右侧 ···浮窗（设置/留言箱，默认隐藏，原常驻卡片收进浮窗）。
 
-const ITEMS = [
+export const ITEMS = [
   { key: "sideNew", icon: sbNew, to: "/buyer" },
   { key: "sideVerify", icon: sbVerify, to: "/verify" },
   { key: "sideCalc", icon: sbCalc, to: "/calculator" },
@@ -37,7 +37,7 @@ const ITEMS = [
 
 /* V117.2 设计包第①条：永久删除确认弹窗（遮罩+警示 icon+标题/正文+取消/确定）。
    软删铁律：用户视角永久删除，后台归档留痕（archived_at），不做物理删除。 */
-function ThreadDeleteModal({
+export function ThreadDeleteModal({
   open,
   pending,
   onCancel,
@@ -206,7 +206,7 @@ function SidebarRecent() {
 /* V139（罗总 12-04 拍板）：···浮窗内容抽公共卡——关于我们/用户中心/帮助中心(二级)/设置/留言箱/切换语言(二级)。
    展开态（AccountRow）与收起态（CollapsedMore）共用；语言切换从全站右上 pill 收进此浮窗（pill 只留首页）。
    onAction=点了会离开/完成动作（跳页或选定语言）时通知外层关浮窗。 */
-function MoreMenuCard({ onAction }: { onAction: () => void }) {
+export function MoreMenuCard({ onAction }: { onAction: () => void }) {
   const { t, lang, setLang } = useT();
   const [helpOpen, setHelpOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);

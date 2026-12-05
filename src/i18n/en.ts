@@ -953,6 +953,8 @@ export const en: Messages = {
     sideInbox: "Inbox",
     sideLogin: "Sign in / Sign up",
     sideMore: "More",
+    drawerOpen: "Open menu",
+    drawerClose: "Collapse sidebar",
     sideLang: "Switch language",
     threadDelTitle: "Delete conversation permanently",
     threadDelBody: "Once deleted, this conversation cannot be recovered. Are you sure you want to delete it?",

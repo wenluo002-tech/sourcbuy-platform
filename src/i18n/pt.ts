@@ -122,6 +122,8 @@ export const pt = {
     sideInbox: "Caixa de mensagens",
     sideLogin: "Entrar / Registrar",
     sideMore: "Mais",
+    drawerOpen: "Abrir menu",
+    drawerClose: "Recolher barra lateral",
     sideLang: "Mudar idioma",
     threadDelTitle: "Excluir conversa permanentemente",
     threadDelBody: "Depois de excluída, esta conversa não poderá ser recuperada. Tem certeza de que deseja excluí-la?",

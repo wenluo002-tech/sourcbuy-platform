@@ -122,6 +122,8 @@ export const fr = {
     sideInbox: "Boîte de messages",
     sideLogin: "Connexion / Inscription",
     sideMore: "Plus",
+    drawerOpen: "Ouvrir le menu",
+    drawerClose: "Réduire la barre latérale",
     sideLang: "Changer de langue",
     threadDelTitle: "Supprimer définitivement la conversation",
     threadDelBody: "Une fois supprimée, cette conversation ne pourra pas être récupérée. Voulez-vous vraiment la supprimer ?",

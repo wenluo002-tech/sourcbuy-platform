@@ -122,6 +122,8 @@ export const es = {
     sideInbox: "Buzón",
     sideLogin: "Entrar / Registrarse",
     sideMore: "Más",
+    drawerOpen: "Abrir menú",
+    drawerClose: "Cerrar barra lateral",
     sideLang: "Cambiar idioma",
     threadDelTitle: "Eliminar conversación definitivamente",
     threadDelBody: "Una vez eliminada, esta conversación no se podrá recuperar. ¿Seguro que deseas eliminarla?",

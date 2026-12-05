@@ -953,6 +953,8 @@ export const zh = {
     sideInbox: "留言箱",
     sideLogin: "登录/注册",
     sideMore: "更多",
+    drawerOpen: "打开菜单",
+    drawerClose: "收起侧边栏",
     sideLang: "切换语言",
     threadDelTitle: "永久删除对话",
     threadDelBody: "删除后，此对话将无法恢复。您确定要删除它吗？",
