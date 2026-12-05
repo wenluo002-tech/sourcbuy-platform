@@ -331,11 +331,13 @@ export const appRouter = createRouter({
         displayName: z.string().max(64).optional(),
         locale: z.enum(["zh", "en", "es", "fr", "pt", "ka"]).optional(),
         anonId: z.string().max(36).optional(),
+        inviteCode: z.string().max(32).optional(), // V143 邀请码（选填）
+        salesmanCode: z.string().max(32).optional(), // V143 业务员编号（选填）
       }))
       .mutation(async ({ input, ctx }) => {
         let r: Awaited<ReturnType<typeof registerUser>>;
         try {
-          r = await registerUser(input.email, input.password, input.displayName, input.locale);
+          r = await registerUser(input.email, input.password, input.displayName, input.locale, input.inviteCode, input.salesmanCode);
         } catch (e) {
           if (e instanceof AuthError) throw new TRPCError({ code: "BAD_REQUEST", message: e.code });
           throw e;

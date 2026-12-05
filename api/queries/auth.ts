@@ -16,7 +16,7 @@ export class AuthError extends Error {
   }
 }
 
-export async function registerUser(email: string, password: string, displayName?: string, locale?: string) {
+export async function registerUser(email: string, password: string, displayName?: string, locale?: string, inviteCode?: string, salesmanCode?: string) {
   const db = getDb();
   const em = normEmail(email);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) || em.length > 191) throw new AuthError("INVALID_INPUT", "invalid email");
@@ -27,6 +27,9 @@ export async function registerUser(email: string, password: string, displayName?
     email: em, passwordHash: hashPassword(password),
     displayName: displayName?.trim().slice(0, 64) || null,
     locale: ["zh", "en", "es", "fr", "pt", "ka"].includes(locale ?? "") ? locale! : null,
+    // V143 邀请码/业务员编号：trim 截断，空串落 null；只在注册时写入，后续不提供改口（一个用户只绑一个邀请人）
+    inviteCode: inviteCode?.trim().slice(0, 32) || null,
+    salesmanCode: salesmanCode?.trim().slice(0, 32) || null,
   });
   const userId = Number(r[0].insertId);
   await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, userId));

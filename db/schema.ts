@@ -366,6 +366,8 @@ export const users = mysqlTable(
     locale: varchar("locale", { length: 8 }), // 显式选择的语言，登录后跨设备跟随
     role: varchar("role", { length: 16 }).default("buyer"), // M5：buyer/ops，ops 白名单见 middleware.isOpsEmail
     attr: json("attr"), // M5 首次接触归因快照 {source,medium,campaign,referrer,landing,at}，注册时只写一次
+    inviteCode: varchar("invite_code", { length: 32 }), // V143 邀请码（选填）：注册绑定邀请人，一个用户只绑一个，只写一次不可改
+    salesmanCode: varchar("salesman_code", { length: 32 }), // V143 业务员编号（选填）：客户归属业务员，或由后台分配
     createdAt: timestamp("created_at").notNull().defaultNow(),
     lastLoginAt: timestamp("last_login_at"),
   },
