@@ -18,7 +18,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
       aria-modal="true"
     >
       <div
-        className="relative flex max-h-[92vh] w-full max-w-[880px] overflow-hidden rounded-2xl bg-white shadow-[0_24px_64px_-16px_rgba(21,37,49,0.45)]"
+        className="relative flex max-h-[92vh] w-full max-w-[880px] overflow-hidden rounded-2xl bg-white shadow-[0_24px_64px_-16px_rgba(21,37,49,0.45)] sm:min-h-[600px]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 左栏品牌插画：移动端隐藏，塌为纯表单单列。
@@ -38,8 +38,12 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
           <img src={closeIcon} alt="" className="h-5 w-5" />
         </button>
 
-        <div className="flex-1 overflow-y-auto p-6 sm:p-9">
-          <AuthForm afterOk={onClose} />
+        {/* 右栏表单：V143.2 桌面端最小高 600px 与注册 tab 统一弹窗大小（罗总反馈登录 tab 矮弹窗视觉差），
+            my-auto 垂直居中避免 justify-center+overflow 裁顶 */}
+        <div className="flex flex-1 flex-col overflow-y-auto p-6 sm:p-9">
+          <div className="my-auto">
+            <AuthForm afterOk={onClose} />
+          </div>
         </div>
       </div>
     </div>,
