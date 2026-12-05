@@ -21,9 +21,11 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
         className="relative flex max-h-[92vh] w-full max-w-[880px] overflow-hidden rounded-2xl bg-white shadow-[0_24px_64px_-16px_rgba(21,37,49,0.45)]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 左栏品牌插画：移动端隐藏，塌为纯表单单列 */}
-        <div className="relative hidden w-[46%] sm:block">
-          <img src={bgImg} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        {/* 左栏品牌插画：移动端隐藏，塌为纯表单单列。
+            object-contain 完整显示不裁切（V143.1，罗总反馈 object-cover 把机器人底部裁掉），
+            上下补色用渐变 from 图片顶部蓝 #99d6fe to 底部白，与插画自带底色无缝 */}
+        <div className="relative hidden w-[46%] bg-gradient-to-b from-[#99d6fe] to-white sm:block">
+          <img src={bgImg} alt="" className="absolute inset-0 h-full w-full object-contain" />
         </div>
 
         {/* 关闭按钮：弹窗面板最右上角（设计稿口径，脱离内容流） */}
