@@ -5,7 +5,7 @@ import { listModels } from "../lib/ai-client";
 import { matchFactories } from "./factories";
 import { recordGap } from "./gapRadar";
 import { extractOfferId, offerWithFactory } from "./products";
-import { searchOffers, linkTopOffersToFactories, poolSearch, legacyLinkedFactories } from "../sourcing/offerService";
+import { searchOffers, linkTopOffersToFactories, poolSearch, legacyLinkedFactories, attachReasons } from "../sourcing/offerService";
 import { expandQuery, LEXICON } from "../../contracts/lexicon";
 import { looksLikeAccessory, mentionIsAccessoryCompound, queryWantsAccessory } from "../../contracts/productForm";
 import { sanitizeSalutation } from "../../contracts/salutation";
@@ -770,7 +770,11 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
       log.warn("工厂匹配失败，本轮不带厂卡", { error: fRes.reason instanceof Error ? fRes.reason.message : String(fRes.reason) });
     }
     if (sRes.status === "fulfilled" && sRes.value) {
-      searchProducts = sRes.value.items.slice(0, 8).map((p) => ({ ...p, image: proxyImageUrl(p.image) }));
+      // V145：理由拼装先行（按未代理的原始条目算组内统计），再做图片代理——两步顺序无关但保持字段纯净
+      searchProducts = (await attachReasons(sRes.value.items.slice(0, 8)).catch(() => sRes.value.items.slice(0, 8))).map((p) => ({
+        ...p,
+        image: proxyImageUrl(p.image),
+      }));
     }
   }
 

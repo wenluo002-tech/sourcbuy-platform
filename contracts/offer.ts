@@ -32,6 +32,18 @@ export interface OfferDetail {
   fetchedAt: string; // ISO 时间
 }
 
+/* V145 AI优选卡推荐理由（罗总拍板：规则拼装，顶回 LLM）——每条理由指回一条真实字段，
+   结构化 code+参数透出，前端按 i18n 六语言模板渲染；绝不编数据，无命中字段就落 onSale 兜底 */
+export interface OfferReason {
+  code: "linked" | "topSales" | "belowMedian" | "promo" | "hot" | "onSale";
+  tier?: string | null; // linked：档位定性枚举（金标/银标/铜标/优选/培育，不抛分数，CO-001 口径）
+  years?: number | null; // linked：厂龄
+  sales?: number; // topSales：组内最大销量
+  price?: number; // belowMedian：本款价格
+  promoPrice?: number; // promo：促销价
+  hits?: number; // hot：被不同采购词命中次数
+}
+
 export interface OfferSearchItem {
   offerId: string;
   title: string;
@@ -39,6 +51,7 @@ export interface OfferSearchItem {
   price: number;
   promotionPrice: number | null;
   sales: number;
+  reason?: OfferReason | null; // V145：attachReasons 拼装后挂载
 }
 
 export interface OfferSearchResult {

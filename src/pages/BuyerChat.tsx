@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { trpc } from "@/providers/trpc";
 import { SCORING_FORMULA } from "@contracts/scoring";
 import { FX_SETTLEMENT } from "@contracts/fx";
+import type { OfferReason } from "@contracts/offer";
 import { useT } from "@/i18n";
 import { unitLabel } from "@/lib/unit";
 import { getAnonId, useAuth } from "@/auth";
@@ -87,6 +88,7 @@ interface SearchProduct {
   price: number;
   promotionPrice: number | null;
   sales: number;
+  reason?: OfferReason | null; // V145 推荐理由（规则拼装结构化 code+参数）
 }
 
 interface LinkRef {
@@ -678,6 +680,29 @@ function fmtSales(n: number, lang: string = "zh"): string {
   return String(n);
 }
 
+/* V145：推荐理由 code → 六语言文案（结构化参数拼装；档位走 home.tierName 枚举映射与工厂卡同口径）。
+   linked 徽章=「档位 · 年限」拼接，两个字段都缺时回落无徽章版，绝不拼出「——老厂直供」的空头话术 */
+function reasonText(r: OfferReason, t: (k: string, p?: Record<string, unknown>) => string, lang: string): string {
+  switch (r.code) {
+    case "linked": {
+      const badge = [r.tier ? t(`home.tierName.${r.tier}`) : null, r.years ? t("chat.yearsShort", { n: r.years }) : null]
+        .filter(Boolean)
+        .join(" · ");
+      return badge ? t("chat.reasonLinked", { badge }) : t("chat.reasonLinkedBare");
+    }
+    case "topSales":
+      return t("chat.reasonTopSales", { n: fmtSales(r.sales ?? 0, lang) });
+    case "belowMedian":
+      return t("chat.reasonBelowMedian", { n: r.price ?? 0 });
+    case "promo":
+      return t("chat.reasonPromo", { n: r.promoPrice ?? 0 });
+    case "hot":
+      return t("chat.reasonHot");
+    default:
+      return t("chat.reasonOnSale");
+  }
+}
+
 /* V120 设计包⑥：AI优选 2×4 平铺商品卡——图 / 标题 / 出厂价（¥ 主展示，与 ProductCard 同口径）/
    销量（offer_pool 自有采集真实值，没有就不显示）+ 详情 / 算到手价双按钮。
    口径变更报备：V106「种草位不抛价格」被本设计包覆盖（罗总已审设计稿并拍板施工），价格显示与
@@ -736,6 +761,16 @@ function ProductStrip({
                     {p.sales > 0 ? t("chat.sold", { n: fmtSales(p.sales, lang) }) : t("chat.onSale")}
                   </span>
                 </div>
+                {/* V145（罗总拍板：规则拼装顶回 LLM）：推荐理由行——每条指回真实字段，把数据翻译成买家利益点 */}
+                {p.reason && (
+                  <p data-testid="offer-reason" className="mt-1 flex items-start gap-1 text-[11px] leading-snug text-[#2F7DED]">
+                    <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="mt-0.5 shrink-0">
+                      <circle cx="7" cy="7" r="6" stroke="currentColor" strokeWidth="1.4" />
+                      <path d="m4.4 7.2 1.8 1.8 3.4-3.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span className="line-clamp-2">{reasonText(p.reason, t, lang)}</span>
+                  </p>
+                )}
                 {manualQuote && (
                   // 建材工业桶：不抛价格≠不留核价方式说明——人工核价 48h 是服务承诺不是价格
                   <p className="mt-1 text-[10px] leading-snug text-[#8693AB]">

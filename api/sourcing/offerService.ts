@@ -126,6 +126,57 @@ async function joinFactoriesBatch(rows: { offerId: string; memberId: string | nu
   return hitByOffer;
 }
 
+/* V145 AI优选卡推荐理由（罗总拍板：规则拼装，顶回 LLM）——零 API 成本：
+   offerId → offer_pool（member_id 三键 + hit_count 热度）→ joinFactoriesBatch 严选库比对，
+   每条卡按优先级出 1 条主理由：严选厂在售 > 组内销量王 > 低于组内中位价 > 有促销价 > 多次被命中 > 在册兜底。
+   每条理由都指回真实字段，无命中不落假理由；组内统计（中位价/最大销量）只在传入的这批卡内计算。 */
+export async function attachReasons(items: OfferSearchItem[]): Promise<OfferSearchItem[]> {
+  if (!items.length) return items;
+  let poolRows: { offerId: string; memberId: string | null; sellerLoginId: string | null; sellerUserId: string | null; hitCount: number }[] = [];
+  try {
+    const rows = await getDb()
+      .select({
+        offerId: offerPool.offerId,
+        memberId: offerPool.memberId,
+        sellerLoginId: offerPool.sellerLoginId,
+        sellerUserId: offerPool.sellerUserId,
+        hitCount: offerPool.hitCount,
+      })
+      .from(offerPool)
+      .where(inArray(offerPool.offerId, items.map((p) => p.offerId)));
+    poolRows = rows.map((r) => ({ ...r, hitCount: r.hitCount ?? 1 }));
+  } catch { /* 池子查询失败按无池数据处理——理由降级为价格/销量口径，绝不阻塞主流程 */ }
+  let linked = new Map<string, { tier: string | null; years: string | null }>();
+  try {
+    const hits = await joinFactoriesBatch(poolRows);
+    for (const [oid, f] of hits) linked.set(oid, { tier: f.tier, years: f.years });
+  } catch { /* 严选比对失败同上降级 */ }
+  const hitByOffer = new Map(poolRows.map((r) => [r.offerId, r]));
+  const prices = items.map((p) => p.promotionPrice ?? p.price).filter((n) => n > 0).sort((a, b) => a - b);
+  const median = prices.length ? (prices.length % 2 ? prices[(prices.length - 1) / 2] : (prices[prices.length / 2 - 1] + prices[prices.length / 2]) / 2) : 0;
+  const maxSales = Math.max(0, ...items.map((p) => p.sales));
+  // 销量王只在唯一最大值时授予——并列同喊「走量最大」观感假话（实测保温杯组 4 张并列），并列降级后续规则
+  const maxCount = maxSales > 0 ? items.filter((p) => p.sales === maxSales).length : 0;
+  for (const p of items) {
+    const price = p.promotionPrice ?? p.price;
+    const f = linked.get(p.offerId);
+    if (f) {
+      p.reason = { code: "linked", tier: f.tier, years: f.years != null ? Number(f.years) : null };
+    } else if (maxCount === 1 && p.sales === maxSales) {
+      p.reason = { code: "topSales", sales: p.sales };
+    } else if (price > 0 && median > 0 && price < median) {
+      p.reason = { code: "belowMedian", price };
+    } else if (p.promotionPrice != null && p.price > 0 && p.promotionPrice < p.price) {
+      p.reason = { code: "promo", promoPrice: p.promotionPrice };
+    } else if ((hitByOffer.get(p.offerId)?.hitCount ?? 0) >= 2) {
+      p.reason = { code: "hot", hits: hitByOffer.get(p.offerId)!.hitCount };
+    } else {
+      p.reason = { code: "onSale" };
+    }
+  }
+  return items;
+}
+
 // 详情接口没有平台总销量时，从搜索缓存里捞回该商品的搜索级销量（本地查询，零成本）
 async function salesFromSearchCache(offerId: string): Promise<number | null> {
   try {
