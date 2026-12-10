@@ -58,6 +58,20 @@ export const factories = mysqlTable(
     tags: json("tags").$type<string[]>(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     syncedAt: timestamp("synced_at").notNull().defaultNow(),
+    sellerUserId: varchar("seller_user_id", { length: 32 }), // 1688 卖家用户 ID（offer_pool join 键之一）
+    cardsCheckedAt: datetime("cards_checked_at"), // 工厂名片采集时间（防重采断点）
+    shopinfoCheckedAt: datetime("shopinfo_checked_at"), // 万邦店铺信息回填断点
+    orders30d: int("orders_30d"), // 30 天订单数原值（2026-11-18 拍板新增，monthly_buyers 永不编造）
+    // ===== 2026-12-10 验厂补采批次新增（1,685 家已入库，audit_checked_at 为入库时间戳）=====
+    foundYear: varchar("found_year", { length: 8 }), // 成立年份（页面原文，与店龄矛盾时原样记录不修正）
+    serviceScore: decimal("service_score", { precision: 3, scale: 1 }), // 1688 服务分
+    fans: varchar("fans", { length: 16 }), // 粉丝数原文（含「万」），绝不换算
+    factoryAuth: varchar("factory_auth", { length: 255 }), // 验厂认证原文（如「已通过SGS验厂认证」）
+    factoryAuthOrg: varchar("factory_auth_org", { length: 32 }), // 验厂机构（TUV/SGS/INTERTEK/CTI/BV）
+    patentCount: int("patent_count"), // 专利数
+    guoshang: varchar("guoshang", { length: 16 }), // 规上企业标识
+    rankingTags: varchar("ranking_tags", { length: 255 }), // 榜单标签原文（如「2026上榜一钻工厂」）
+    auditCheckedAt: datetime("audit_checked_at"), // 验厂补采入库时间（幂等断点：非空=本批已写）
   },
   (t) => [
     uniqueIndex("uq_factories_member").on(t.memberId),
