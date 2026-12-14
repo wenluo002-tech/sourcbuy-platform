@@ -41,3 +41,9 @@ coverage/
 .nyc_output/
 .1688-session.json
 uploads/
+# 水印清洗资产与缓存
+.torch_cache/
+db/__pycache__/
+db/wm_assets/samples/
+db/wm_assets/alicdn_urls_*.txt
+uploads/img_test*/
