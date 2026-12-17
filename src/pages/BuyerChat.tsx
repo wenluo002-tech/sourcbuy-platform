@@ -1902,7 +1902,8 @@ export default function BuyerChat() {
     {/* V120 设计包③：对话区取消大卡片、内容直接铺在渐变主区，宽度控制 1200px；
         lg 下侧边栏壳无顶栏，对话区占满视口高 */}
     <div className="mx-auto flex h-[calc(100dvh-4rem)] w-full max-w-[1200px] flex-col px-4 py-4 lg:h-dvh lg:py-6">
-      {/* M3a 会话工具条：历史回放 + 新对话（V120：桌面端由侧边栏「最近」承担，本工具条仅移动端可见） */}
+      {/* M3a 会话工具条：历史回放 + 新对话（V120：桌面端由侧边栏「最近」承担，本工具条仅移动端可见）。
+          CS-M3a：右侧补弱化「联系客服」入口——采购页只有 AI 采购顾问，人工统一收口客服中心（拍板口径） */}
       <div className="mb-2 flex items-center justify-between lg:hidden">
         <button
           onClick={() => setShowHistory((v) => !v)}
@@ -1910,12 +1911,20 @@ export default function BuyerChat() {
         >
           {t("history.title")}
         </button>
-        <button
-          onClick={newChat}
-          className="text-xs font-medium text-[var(--sb-ink-60)] underline-offset-4 hover:text-[var(--sb-brand)] hover:underline"
-        >
-          {t("history.newChat")}
-        </button>
+        <div className="flex items-center gap-4">
+          <Link
+            to="/support"
+            className="text-xs font-medium text-[var(--sb-ink-40)] underline-offset-4 hover:text-[var(--sb-brand)] hover:underline"
+          >
+            {t("cs.askService")}
+          </Link>
+          <button
+            onClick={newChat}
+            className="text-xs font-medium text-[var(--sb-ink-60)] underline-offset-4 hover:text-[var(--sb-brand)] hover:underline"
+          >
+            {t("history.newChat")}
+          </button>
+        </div>
       </div>
       {showHistory && (
         <div className="mb-2 max-h-56 overflow-y-auto rounded-xl border border-[var(--sb-line)] bg-white p-2 lg:hidden">

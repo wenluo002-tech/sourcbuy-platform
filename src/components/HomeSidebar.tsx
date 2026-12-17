@@ -562,8 +562,21 @@ export default function HomeSidebar({ collapsed, onToggle }: { collapsed: boolea
       </div>
 
       {/* 底部（V117.2）：账号行（hover 灰底/点击登录弹窗或进工作台）+ ···浮窗（设置/留言箱，默认隐藏）。
-          V139：收起态补 ··· 入口（语言切换收进浮窗后，收起态必须够得着） */}
+          V139：收起态补 ··· 入口（语言切换收进浮窗后，收起态必须够得着）
+          CS-M3a：账号行上方补弱化「联系客服」入口——人工统一收口客服中心，采购页本体只有 AI 顾问（拍板口径） */}
       <div className={`mt-auto flex flex-col gap-3 pb-5 ${collapsed ? "items-center" : "px-3"}`}>
+        {!collapsed && (
+          <Link
+            to="/support"
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-[#8693AB] transition-colors hover:bg-[#f3f7fc] hover:text-[#1f6dff]"
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
+              <path d="M14 10.2c0 .9-.8 1.6-1.7 1.6H4.6L2 13.6V3.6c0-.9.7-1.6 1.6-1.6h8.7c.9 0 1.7.7 1.7 1.6v6.6Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+              <path d="M5 6h6M5 8.4h3.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+            </svg>
+            {t("cs.askService")}
+          </Link>
+        )}
         {collapsed ? (
           <>
             {me ? (
