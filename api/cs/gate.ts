@@ -17,7 +17,14 @@ export interface GateResult {
   ungrounded: string[]; // 单位锚定数字在注册表中找不到（疑似编造）
 }
 
-const CITE_RE = /\(ref:([a-zA-Z0-9_.]+)\)/g;
+/** 从任意文本提数值（用户提问中的诱饵数字允许被引用反驳，不算编造） */
+export function numbersInText(text: string): Set<number> {
+  const s = new Set<number>();
+  for (const m of text.matchAll(/-?\d[\d,]*(?:\.\d+)?/g)) s.add(parseFloat(m[0].replace(/,/g, "")));
+  return s;
+}
+
+const CITE_RE = /[（(]\s*ref[:：]\s*([a-zA-Z0-9_.]+)\s*[）)]/g;
 /** 金额：¥3.8 / $12.5 / USD 99 */
 const MONEY_RE = /(?:¥|￥|USD\s?\$?|\$)\s?(\d[\d,]*(?:\.\d+)?)/g;
 /** 量词锚定：100 件 / 48 小时 / 0.22 kg / 6000 ㎡ / 8 年 / 500 pcs / 120 人 */
@@ -48,11 +55,12 @@ function unanchoredNumbers(text: string): { raw: string; num: number }[] {
   return out;
 }
 
-export function validateCitations(text: string, registry: EvidenceEntry[]): GateResult {
+export function validateCitations(text: string, registry: EvidenceEntry[], extraNumbers?: Set<number>): GateResult {
   const cited = extractCitations(text);
   const fields = new Set(registry.map((e) => e.field));
   const missing = cited.filter((f) => !fields.has(f));
   const grounded = groundedNumbers(registry);
+  if (extraNumbers) for (const n of extraNumbers) grounded.add(n);
   const body = text.replace(CITE_RE, "");
   const ungrounded = unanchoredNumbers(body)
     .filter((x) => !grounded.has(x.num))
@@ -61,8 +69,9 @@ export function validateCitations(text: string, registry: EvidenceEntry[]): Gate
 }
 
 /** 兜底：答案里注册表覆盖不了的金额（保守拦，供无引用场景用） */
-export function findUngroundedPrices(text: string, registry: EvidenceEntry[]): string[] {
+export function findUngroundedPrices(text: string, registry: EvidenceEntry[], extraNumbers?: Set<number>): string[] {
   const grounded = groundedNumbers(registry);
+  if (extraNumbers) for (const n of extraNumbers) grounded.add(n);
   const body = text.replace(CITE_RE, "");
   const out: string[] = [];
   for (const m of body.matchAll(MONEY_RE)) {

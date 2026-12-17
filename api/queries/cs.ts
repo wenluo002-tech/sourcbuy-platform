@@ -7,6 +7,8 @@ import { getDb } from "./connection";
 import { csThreads, csMessages, csTickets } from "../../db/schema";
 import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { buildProductContext, suggestQuestions } from "../cs/context";
+import type { ProductContext } from "../cs/context";
+import { runCsTurn } from "../cs/pipeline";
 import { makeTicketNo, slaDueFrom } from "../cs/ticketNo";
 
 export { buildProductContext, suggestQuestions };
@@ -166,6 +168,56 @@ export async function resolveTicket(a: CsActor, ticketId: number, solved: boolea
   } else {
     await db.update(csTickets).set({ status: "verifying", resolvedByBuyer: false }).where(eq(csTickets.id, t.id));
   }
+  return { ok: true };
+}
+
+// ---------- M2 对话端点：buyer 发消息 → 编排 → ai 回复落库 ----------
+
+/**
+ * 发送一条买家消息并取得 AI 回复（M2 主端点）。
+ * 硬纪律：agentOnline=true（人工已接管）时 AI 退居幕后，只落库买家消息不出声（拍板口径）。
+ */
+export async function sendMessage(a: CsActor, input: { threadId: number; text: string; lang?: string }) {
+  const db = getDb();
+  const text = input.text.trim().slice(0, 2000);
+  if (!text) throw new Error("empty_message");
+  const [thread] = await db.select().from(csThreads).where(and(eq(csThreads.id, input.threadId), actorWhere(a))).limit(1);
+  if (!thread) throw new Error("thread_not_found");
+
+  await db.insert(csMessages).values({ threadId: thread.id, role: "buyer", content: text });
+
+  // 人工接管中：AI 静默，专员在后台看到买家消息（M4 工单后台消费）
+  if (thread.agentOnline) {
+    await db.update(csThreads).set({ lastMessageAt: new Date() }).where(eq(csThreads.id, thread.id));
+    return { agentOnline: true as const, ai: null };
+  }
+
+  const ctx: ProductContext = thread.offerId
+    ? await buildProductContext(thread.offerId)
+    : { found: false, offerId: "", product: null, factory: null, evidence: [], gaps: [] };
+  const turn = await runCsTurn({ question: text, ctx, lang: input.lang });
+
+  await db.insert(csMessages).values({
+    threadId: thread.id,
+    role: "ai",
+    intent: turn.intent,
+    content: turn.aiText,
+    payload: turn.payload,
+  });
+  await db.update(csThreads).set({ lastMessageAt: new Date() }).where(eq(csThreads.id, thread.id));
+  return { agentOnline: false as const, ai: { intent: turn.intent, route: turn.route, text: turn.aiText, payload: turn.payload } };
+}
+
+/** 专员接管/交还（M4 后台用）：接管后 AI 退居幕后 */
+export async function setAgentOnline(threadId: number, online: boolean) {
+  const db = getDb();
+  await db.update(csThreads).set({ agentOnline: online }).where(eq(csThreads.id, threadId));
+  await db.insert(csMessages).values({
+    threadId,
+    role: "system",
+    content: online ? "agent_joined" : "agent_left",
+    payload: { agentOnline: online },
+  });
   return { ok: true };
 }
 

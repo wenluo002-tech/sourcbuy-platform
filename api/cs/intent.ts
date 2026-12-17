@@ -11,10 +11,10 @@ const FACTORY_CONFIRM_RE =
   /定制|定做|订制|贴牌|印(logo|刷|字)|OEM|ODM|OBM|现货|库存够|有货吗|几天发|多久发|交期|交货期|样品|打样|customi[sz]e|custom|private label|in stock|lead time|sample/i;
 
 const POLICY_RE =
-  /退款|退货|退单|取消订单|物流|运费|邮费|快递|清关|关税|支付|付款|发票|账号|密码|积分|优惠券|refund|return|cancel|shipping|freight|delivery|customs|tariff|payment|\bpay(?:ing|ment)?\b|\bpaid\b|invoice|account|password|coupon|points/i;
+  /退款|退货|退单|取消订单|物流|运费|邮费|快递|清关|关税|支付|付款|发票|账号|密码|积分|优惠券|靠谱|可信|保证|骗|refund|return|cancel|shipping|freight|delivery|customs|tariff|payment|\bpay(?:ing|ment)?\b|\bpaid\b|invoice|account|password|coupon|points|trust|safe|reliable|scam|guarantee/i;
 
 const ORDER_RE =
-  /我的(订单|货|包裹)|货到哪|订单号|运单|包裹|签收|发货了吗|到哪了|my order|where.{0,20}(order|package|parcel)|tracking|order status|shipment/i;
+  /我的(订单|货|包裹)|货到哪|订单号|运单|包裹|签收|发货了吗|到哪了|我(要|想)(退款|退货)|帮我退|my order|where.{0,20}(order|package|parcel)|tracking|order status|shipment|cancel my order|i want a refund/i;
 
 /** 一级规则：命中即返回，优先级 order > factory > policy（订单语境最具体） */
 export function classifyLevel1(text: string): CsIntent | null {
@@ -37,6 +37,14 @@ export interface PolicySnippet {
 }
 
 export const POLICY_SNIPPETS: PolicySnippet[] = [
+  {
+    topic: "trust",
+    keywords: /靠谱|可信|安全|骗|出问题|保证|100%|trust|safe|reliable|scam|guarantee/i,
+    ref: "policy.trust",
+    label: "平台保障",
+    textZh: "平台不做绝对化承诺，但提供全程订单保障：货款托管、按履约节点结算，货不对板、损坏、丢失由平台先行赔付。以服务条款为准。",
+    textEn: "We don't make absolute promises, but every order is protected end-to-end: funds are held in escrow and settled at fulfillment milestones; goods not as described, damaged or lost are compensated first by the platform. Subject to the Terms of Service.",
+  },
   {
     topic: "payment",
     keywords: /支付|付款|payment|pay/i,

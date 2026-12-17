@@ -713,6 +713,16 @@ export const appRouter = createRouter({
     myTickets: publicQuery
       .input(z.object({ anonKey: z.string().max(64).optional() }))
       .query(({ input, ctx }) => cs.listMyTickets({ userId: ctx.user?.id ?? null, anonKey: input.anonKey ?? null })),
+    send: publicQuery
+      .input(z.object({
+        threadId: z.number().int().positive(),
+        anonKey: z.string().max(64).optional(),
+        text: z.string().min(1).max(2000),
+        lang: z.string().max(8).optional(),
+      }))
+      .mutation(({ input, ctx }) =>
+        cs.sendMessage({ userId: ctx.user?.id ?? null, anonKey: input.anonKey ?? null }, input)
+      ),
     resolveTicket: publicQuery
       .input(z.object({ ticketId: z.number().int().positive(), anonKey: z.string().max(64).optional(), solved: z.boolean() }))
       .mutation(({ input, ctx }) =>
@@ -730,6 +740,9 @@ export const appRouter = createRouter({
     reply: opsQuery
       .input(z.object({ ticketId: z.number().int().positive(), text: z.string().min(1).max(5000) }))
       .mutation(({ input, ctx }) => cs.adminReplyTicket(input.ticketId, ctx.user.id, input.text)),
+    takeover: opsQuery
+      .input(z.object({ threadId: z.number().int().positive(), online: z.boolean() }))
+      .mutation(({ input }) => cs.setAgentOnline(input.threadId, input.online)),
     stats: opsQuery.query(() => cs.adminCsStats()),
   }),
 });
