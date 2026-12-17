@@ -47,3 +47,4 @@ db/__pycache__/
 db/wm_assets/samples/
 db/wm_assets/alicdn_urls_*.txt
 uploads/img_test*/
+.pylibs*/

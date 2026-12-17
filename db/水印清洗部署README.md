@@ -8,7 +8,9 @@
 
 ```bash
 # Python 3.10+，torch 用 CPU 版即可（LaMa CPU 实测 ~6 秒/张 @1024 窗口）
-pip install --index-url https://download.pytorch.org/whl/cpu torch
+# 必须锁定 torch<2.16：2.16 起 torch.jit.load 被移除，模型加载直接崩
+# （2.15 仅有 FutureWarning 可用；沙箱 12-16 实测踩坑，工人初始化崩溃主进程挂死）
+pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0"
 pip install opencv-python-headless numpy pillow simple-lama-inpainting
 ```
 
