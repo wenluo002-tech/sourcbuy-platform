@@ -183,6 +183,19 @@ export default function ProductDrawer({
                   {t("chat.calcLink")}
                 </Link>
               </div>
+              {/* 咨询客服入口（拍板：商品/工厂弹窗首屏右下角，跳客服中心并自动携带该商品上下文，无需重复描述） */}
+              <div className="mt-2.5 flex justify-end">
+                <Link
+                  to={`/support?offerId=${offer.offerId}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--sb-line)] bg-white px-3 py-1.5 text-[12px] font-medium text-[var(--sb-ink-60)] transition-colors hover:border-[var(--sb-brand)]/50 hover:text-[var(--sb-brand)]"
+                >
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M14 10.2c0 .9-.8 1.6-1.7 1.6H4.6L2 13.6V3.6c0-.9.7-1.6 1.6-1.6h8.7c.9 0 1.7.7 1.7 1.6v6.6Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                    <path d="M5 6h6M5 8.4h3.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                  </svg>
+                  {t("cs.askService")}
+                </Link>
+              </div>
 
               {/* 履约链路（复用 product.chain 六语言现成文案） */}
               <section className="mt-7">

@@ -4,7 +4,7 @@
  * 防重复建单（leaveContact 幂等：同 thread 同问题摘要未结工单直接返回原工单）。
  */
 import { getDb } from "./connection";
-import { csThreads, csMessages, csTickets } from "../../db/schema";
+import { csThreads, csMessages, csTickets, factories } from "../../db/schema";
 import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { buildProductContext, suggestQuestions } from "../cs/context";
 import type { ProductContext } from "../cs/context";
@@ -22,9 +22,16 @@ function actorWhere(a: CsActor) {
   return a.userId != null ? eq(csThreads.userId, a.userId) : and(isNull(csThreads.userId), eq(csThreads.anonKey, a.anonKey ?? ""))!;
 }
 
-/** 打开会话（幂等）：product=每(人,商品)一条；support=每人一条长期会话 */
-export async function openThread(a: CsActor, input: { source: "product" | "support"; offerId?: string }) {
+/** 打开会话（幂等）：product=每(人,商品)一条；support=每人一条长期会话。
+ *  support 长期会话带 offerId/memberId 且与现值不同 → 切换"当前咨询对象"（拍板：关联对象一期三种，商品随问随换），
+ *  落系统消息 context_switched，前端渲染"已切换到 XX，无需重复描述"。 */
+export async function openThread(a: CsActor, input: { source: "product" | "support"; offerId?: string; memberId?: string; factoryId?: number }) {
   const db = getDb();
+  // factoryId（内部主键，不暴露上游 join 键）→ memberId 服务端解析
+  if (input.factoryId != null && !input.memberId) {
+    const [f] = await db.select({ memberId: factories.memberId }).from(factories).where(eq(factories.id, input.factoryId)).limit(1);
+    if (f?.memberId) input = { ...input, memberId: f.memberId };
+  }
   const conds = [actorWhere(a), eq(csThreads.source, input.source), eq(csThreads.status, "open")];
   if (input.source === "product") conds.push(eq(csThreads.offerId, input.offerId ?? ""));
   const [existing] = await db
@@ -40,7 +47,7 @@ export async function openThread(a: CsActor, input: { source: "product" | "suppo
       anonKey: a.anonKey,
       source: input.source,
       offerId: input.offerId ?? null,
-      memberId: null,
+      memberId: input.memberId ?? null,
     });
     const [created] = await db
       .select()
@@ -53,11 +60,33 @@ export async function openThread(a: CsActor, input: { source: "product" | "suppo
 
   let productSnapshot: Awaited<ReturnType<typeof buildProductContext>> | null = null;
   let suggestions: ReturnType<typeof suggestQuestions> = [];
-  if (input.source === "product" && input.offerId) {
-    productSnapshot = await buildProductContext(input.offerId);
+  const wantOffer = input.offerId ?? null;
+  const wantMember = input.memberId ?? null;
+  // support 长期会话：咨询对象切换（商品/工厂入口带参跳入时）
+  if (thread && input.source === "support" && (wantOffer || wantMember)) {
+    const changed = (wantOffer && thread.offerId !== wantOffer) || (wantMember && thread.memberId !== wantMember);
+    if (changed) {
+      await db
+        .update(csThreads)
+        .set({ offerId: wantOffer ?? thread.offerId, memberId: wantMember ?? thread.memberId })
+        .where(eq(csThreads.id, thread.id));
+      await db.insert(csMessages).values({
+        threadId: thread.id,
+        role: "system",
+        intent: null,
+        content: "context_switched",
+        payload: { offerId: wantOffer ?? thread.offerId, memberId: wantMember ?? thread.memberId },
+      });
+      thread = { ...thread, offerId: wantOffer ?? thread.offerId, memberId: wantMember ?? thread.memberId };
+    }
+  }
+  const ctxOfferId = input.source === "product" ? input.offerId : (wantOffer ?? thread?.offerId ?? undefined);
+  if (ctxOfferId) {
+    productSnapshot = await buildProductContext(ctxOfferId);
     suggestions = suggestQuestions(productSnapshot);
-    if (productSnapshot.factory && !thread.memberId) {
+    if (productSnapshot.factory && thread && !thread.memberId) {
       await db.update(csThreads).set({ memberId: productSnapshot.factory.memberId }).where(eq(csThreads.id, thread.id));
+      thread = { ...thread, memberId: productSnapshot.factory.memberId };
     }
   }
   return { thread, productSnapshot, suggestions };

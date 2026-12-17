@@ -674,6 +674,8 @@ export const appRouter = createRouter({
       .input(z.object({
         source: z.enum(["product", "support"]),
         offerId: z.string().max(32).optional(),
+        memberId: z.string().max(64).optional(),
+        factoryId: z.number().int().positive().optional(),
         anonKey: z.string().max(64).optional(),
       }))
       .mutation(({ input, ctx }) =>

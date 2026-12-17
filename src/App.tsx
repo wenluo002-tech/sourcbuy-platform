@@ -21,6 +21,7 @@ import QcUpload from './pages/QcUpload'
 import OpsOrders from './pages/OpsOrders'
 import OpsInspection from './pages/OpsInspection'
 import NotFound from './pages/NotFound'
+import CsSupport from './pages/CsSupport'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import LegalPage from './pages/LegalPage'
@@ -85,6 +86,7 @@ export default function App() {
           {/* V133：关于我们/联系我们 + 五个法律页（LegalPage 共享模板，es/fr/pt/ka 正文回落英文版） */}
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/support" element={<CsSupport />} />
           <Route path="/terms" element={<LegalPage kind="terms" />} />
           <Route path="/privacy" element={<LegalPage kind="privacy" />} />
           <Route path="/use" element={<LegalPage kind="use" />} />
