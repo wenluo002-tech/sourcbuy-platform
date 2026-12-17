@@ -1,0 +1,237 @@
+/**
+ * cs.ts — AI 客服查询层（M1：会话/消息/工单/后台）
+ * 拍板口径：采购页只有 AI 顾问、人工统一客服中心；客服中心一个长期会话关联多工单；
+ * 防重复建单（leaveContact 幂等：同 thread 同问题摘要未结工单直接返回原工单）。
+ */
+import { getDb } from "./connection";
+import { csThreads, csMessages, csTickets } from "../../db/schema";
+import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { buildProductContext, suggestQuestions } from "../cs/context";
+import { makeTicketNo, slaDueFrom } from "../cs/ticketNo";
+
+export { buildProductContext, suggestQuestions };
+
+export interface CsActor {
+  userId: number | null;
+  anonKey: string | null;
+}
+
+function actorWhere(a: CsActor) {
+  return a.userId != null ? eq(csThreads.userId, a.userId) : and(isNull(csThreads.userId), eq(csThreads.anonKey, a.anonKey ?? ""))!;
+}
+
+/** 打开会话（幂等）：product=每(人,商品)一条；support=每人一条长期会话 */
+export async function openThread(a: CsActor, input: { source: "product" | "support"; offerId?: string }) {
+  const db = getDb();
+  const conds = [actorWhere(a), eq(csThreads.source, input.source), eq(csThreads.status, "open")];
+  if (input.source === "product") conds.push(eq(csThreads.offerId, input.offerId ?? ""));
+  const [existing] = await db
+    .select()
+    .from(csThreads)
+    .where(and(...conds))
+    .orderBy(desc(csThreads.lastMessageAt))
+    .limit(1);
+  let thread = existing;
+  if (!thread) {
+    await db.insert(csThreads).values({
+      userId: a.userId,
+      anonKey: a.anonKey,
+      source: input.source,
+      offerId: input.offerId ?? null,
+      memberId: null,
+    });
+    const [created] = await db
+      .select()
+      .from(csThreads)
+      .where(and(...conds))
+      .orderBy(desc(csThreads.id))
+      .limit(1);
+    thread = created;
+  }
+
+  let productSnapshot: Awaited<ReturnType<typeof buildProductContext>> | null = null;
+  let suggestions: ReturnType<typeof suggestQuestions> = [];
+  if (input.source === "product" && input.offerId) {
+    productSnapshot = await buildProductContext(input.offerId);
+    suggestions = suggestQuestions(productSnapshot);
+    if (productSnapshot.factory && !thread.memberId) {
+      await db.update(csThreads).set({ memberId: productSnapshot.factory.memberId }).where(eq(csThreads.id, thread.id));
+    }
+  }
+  return { thread, productSnapshot, suggestions };
+}
+
+/** 会话历史（含消息 payload 里的证据/卡片快照） */
+export async function threadHistory(a: CsActor, threadId: number) {
+  const db = getDb();
+  const [thread] = await db.select().from(csThreads).where(and(eq(csThreads.id, threadId), actorWhere(a))).limit(1);
+  if (!thread) return null;
+  const messages = await db.select().from(csMessages).where(eq(csMessages.threadId, threadId)).orderBy(csMessages.createdAt);
+  const tickets = await db.select().from(csTickets).where(eq(csTickets.threadId, threadId)).orderBy(desc(csTickets.createdAt));
+  return { thread, messages, tickets };
+}
+
+export interface LeaveContactInput {
+  threadId: number;
+  type: "verify" | "handoff" | "message";
+  question: string;
+  summary?: string;
+  offerId?: string;
+  memberId?: string;
+  orderId?: string;
+  threadRefId?: number;
+  whatsapp?: string;
+  email?: string;
+  notifyChannel?: "site" | "email" | "whatsapp";
+  whatsappConsent?: boolean;
+  context?: Record<string, unknown>;
+}
+
+/** 留资建工单（幂等防重：同会话同类型未结工单存在则直接返回，连点不重复建单——拍板硬卡点） */
+export async function leaveContact(a: CsActor, input: LeaveContactInput) {
+  const db = getDb();
+  const [thread] = await db.select().from(csThreads).where(and(eq(csThreads.id, input.threadId), actorWhere(a))).limit(1);
+  if (!thread) throw new Error("thread_not_found");
+
+  const [dup] = await db
+    .select()
+    .from(csTickets)
+    .where(
+      and(
+        eq(csTickets.threadId, thread.id),
+        eq(csTickets.type, input.type),
+        eq(csTickets.question, input.question),
+        sql`${csTickets.status} IN ('pending_platform','pending_buyer','verifying')`
+      )
+    )
+    .orderBy(desc(csTickets.id))
+    .limit(1);
+  if (dup) return { ticket: dup, duplicated: true };
+
+  const now = new Date();
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const [{ cnt }] = await db
+    .select({ cnt: sql<number>`COUNT(*)` })
+    .from(csTickets)
+    .where(gte(csTickets.createdAt, dayStart));
+  const ticketNo = makeTicketNo(now, Number(cnt) + 1);
+  const summary = (input.summary ?? input.question).slice(0, 120);
+
+  await db.insert(csTickets).values({
+    ticketNo,
+    threadId: thread.id,
+    userId: a.userId,
+    anonKey: a.anonKey,
+    type: input.type,
+    offerId: input.offerId ?? thread.offerId,
+    memberId: input.memberId ?? thread.memberId,
+    orderId: input.orderId ?? null,
+    threadRefId: input.threadRefId ?? null,
+    question: input.question,
+    summary,
+    context: input.context ?? null,
+    contactWhatsapp: input.whatsapp ?? null,
+    contactEmail: input.email ?? null,
+    notifyChannel: input.notifyChannel ?? "site",
+    whatsappConsent: input.whatsappConsent ?? false,
+    slaDue: slaDueFrom(now),
+  });
+  await db.update(csThreads).set({ status: "ticketed", lastMessageAt: now }).where(eq(csThreads.id, thread.id));
+  await db.insert(csMessages).values({
+    threadId: thread.id,
+    role: "system",
+    intent: null,
+    content: `ticket_created:${ticketNo}`,
+    payload: { ticketNo, type: input.type, status: "pending_platform", summary },
+  });
+  const [ticket] = await db.select().from(csTickets).where(eq(csTickets.ticketNo, ticketNo)).limit(1);
+  return { ticket, duplicated: false };
+}
+
+/** 买家自己的工单列表（工单记录页） */
+export async function listMyTickets(a: CsActor) {
+  const db = getDb();
+  const cond = a.userId != null ? eq(csTickets.userId, a.userId) : and(isNull(csTickets.userId), eq(csTickets.anonKey, a.anonKey ?? ""))!;
+  return db.select().from(csTickets).where(cond).orderBy(desc(csTickets.createdAt)).limit(50);
+}
+
+/** 买家确认「已解决/仍需帮助」：仍需帮助回到原工单不新建（拍板） */
+export async function resolveTicket(a: CsActor, ticketId: number, solved: boolean) {
+  const db = getDb();
+  const cond = a.userId != null ? eq(csTickets.userId, a.userId) : eq(csTickets.anonKey, a.anonKey ?? "");
+  const [t] = await db.select().from(csTickets).where(and(eq(csTickets.id, ticketId), cond)).limit(1);
+  if (!t) throw new Error("ticket_not_found");
+  if (solved) {
+    await db.update(csTickets).set({ status: "resolved", resolvedByBuyer: true }).where(eq(csTickets.id, t.id));
+  } else {
+    await db.update(csTickets).set({ status: "verifying", resolvedByBuyer: false }).where(eq(csTickets.id, t.id));
+  }
+  return { ok: true };
+}
+
+// ---------- 后台（ops）----------
+
+/** 工单队列：SLA 倒计时排序，超时红标由前端按 slaDue 判定 */
+export async function adminListTickets(input: { status?: string; page?: number; pageSize?: number }) {
+  const db = getDb();
+  const page = input.page ?? 1;
+  const size = input.pageSize ?? 20;
+  const conds = [];
+  if (input.status) conds.push(eq(csTickets.status, input.status as typeof csTickets.$inferSelect.status));
+  const rows = await db
+    .select()
+    .from(csTickets)
+    .where(conds.length ? and(...conds) : undefined)
+    .orderBy(csTickets.slaDue)
+    .limit(size)
+    .offset((page - 1) * size);
+  const [{ cnt }] = await db
+    .select({ cnt: sql<number>`COUNT(*)` })
+    .from(csTickets)
+    .where(conds.length ? and(...conds) : undefined);
+  return { rows, total: Number(cnt) };
+}
+
+/** 专员一键回复：写 agent 消息 + 工单 answered + 会话系统消息 */
+export async function adminReplyTicket(ticketId: number, agentId: number, text: string) {
+  const db = getDb();
+  const [t] = await db.select().from(csTickets).where(eq(csTickets.id, ticketId)).limit(1);
+  if (!t) throw new Error("ticket_not_found");
+  const now = new Date();
+  await db.update(csTickets).set({ status: "answered", repliedBy: agentId, repliedAt: now }).where(eq(csTickets.id, t.id));
+  await db.insert(csMessages).values({ threadId: t.threadId, role: "agent", content: text, payload: { ticketNo: t.ticketNo } });
+  await db.insert(csMessages).values({
+    threadId: t.threadId,
+    role: "system",
+    content: `ticket_answered:${t.ticketNo}`,
+    payload: { ticketNo: t.ticketNo, status: "answered" },
+  });
+  return { ok: true };
+}
+
+/** 指标看板：自动化率/留资率/SLA（M5 验收数据源） */
+export async function adminCsStats() {
+  const db = getDb();
+  const [msg] = await db
+    .select({
+      buyer: sql<number>`SUM(role='buyer')`,
+      ai: sql<number>`SUM(role='ai')`,
+      agent: sql<number>`SUM(role='agent')`,
+    })
+    .from(csMessages);
+  const [tk] = await db
+    .select({
+      total: sql<number>`COUNT(*)`,
+      resolved: sql<number>`SUM(status='resolved')`,
+      overdue: sql<number>`SUM(status NOT IN ('answered','resolved') AND sla_due < NOW())`,
+    })
+    .from(csTickets);
+  return {
+    buyerMessages: Number(msg?.buyer ?? 0),
+    aiMessages: Number(msg?.ai ?? 0),
+    agentMessages: Number(msg?.agent ?? 0),
+    ticketsTotal: Number(tk?.total ?? 0),
+    ticketsResolved: Number(tk?.resolved ?? 0),
+    ticketsOverdue: Number(tk?.overdue ?? 0),
+  };
+}

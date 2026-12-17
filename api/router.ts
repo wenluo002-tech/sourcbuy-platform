@@ -29,6 +29,7 @@ import * as qc from "./queries/inspection";
 import { opsListGaps, opsGapCandidates, opsGapDeepdive } from "./queries/gapRadar";
 import { requestReport, getReportForUser, listMyReports, REPORT_COST } from "./queries/verification";
 import { balanceOf, ledgerOf } from "./lib/points";
+import * as cs from "./queries/cs";
 import {
   listAddresses, createAddress, updateAddress, removeAddress, setDefaultAddress,
   listNotifications, unreadCount, markRead, markAllRead, dashboardSummary,
@@ -664,6 +665,72 @@ export const appRouter = createRouter({
   points: createRouter({
     balance: authedQuery.query(({ ctx }) => balanceOf(ctx.user.id).then((balance) => ({ balance, reportCost: REPORT_COST, exempt: isOpsEmail(ctx.user.email) }))),
     ledger: authedQuery.query(({ ctx }) => ledgerOf(ctx.user.id, 50)),
+  }),
+
+  // ---- AI 客服系统（2026-12-17 罗总拍板，V2.0 2027-01-10 上线）----
+  // 采购页只有 AI 顾问、人工统一客服中心；未登录凭 anonKey，登录后自动归并。
+  cs: createRouter({
+    openThread: publicQuery
+      .input(z.object({
+        source: z.enum(["product", "support"]),
+        offerId: z.string().max(32).optional(),
+        anonKey: z.string().max(64).optional(),
+      }))
+      .mutation(({ input, ctx }) =>
+        cs.openThread({ userId: ctx.user?.id ?? null, anonKey: input.anonKey ?? null }, input)
+      ),
+    suggest: publicQuery
+      .input(z.object({ offerId: z.string().max(32) }))
+      .query(async ({ input }) => {
+        const snap = await cs.buildProductContext(input.offerId);
+        return { suggestions: cs.suggestQuestions(snap), found: snap.found };
+      }),
+    history: publicQuery
+      .input(z.object({ threadId: z.number().int().positive(), anonKey: z.string().max(64).optional() }))
+      .query(({ input, ctx }) =>
+        cs.threadHistory({ userId: ctx.user?.id ?? null, anonKey: input.anonKey ?? null }, input.threadId)
+      ),
+    leaveContact: publicQuery
+      .input(z.object({
+        threadId: z.number().int().positive(),
+        anonKey: z.string().max(64).optional(),
+        type: z.enum(["verify", "handoff", "message"]),
+        question: z.string().min(1).max(5000),
+        summary: z.string().max(255).optional(),
+        offerId: z.string().max(32).optional(),
+        memberId: z.string().max(64).optional(),
+        orderId: z.string().max(32).optional(),
+        threadRefId: z.number().int().positive().optional(),
+        whatsapp: z.string().max(32).optional(),
+        email: z.string().email().max(128).optional(),
+        notifyChannel: z.enum(["site", "email", "whatsapp"]).optional(),
+        whatsappConsent: z.boolean().optional(),
+        context: z.record(z.string(), z.unknown()).optional(),
+      }))
+      .mutation(({ input, ctx }) =>
+        cs.leaveContact({ userId: ctx.user?.id ?? null, anonKey: input.anonKey ?? null }, input)
+      ),
+    myTickets: publicQuery
+      .input(z.object({ anonKey: z.string().max(64).optional() }))
+      .query(({ input, ctx }) => cs.listMyTickets({ userId: ctx.user?.id ?? null, anonKey: input.anonKey ?? null })),
+    resolveTicket: publicQuery
+      .input(z.object({ ticketId: z.number().int().positive(), anonKey: z.string().max(64).optional(), solved: z.boolean() }))
+      .mutation(({ input, ctx }) =>
+        cs.resolveTicket({ userId: ctx.user?.id ?? null, anonKey: input.anonKey ?? null }, input.ticketId, input.solved)
+      ),
+  }),
+  csAdmin: createRouter({
+    tickets: opsQuery
+      .input(z.object({
+        status: z.enum(["pending_platform", "pending_buyer", "verifying", "answered", "resolved"]).optional(),
+        page: z.number().int().positive().optional(),
+        pageSize: z.number().int().positive().max(100).optional(),
+      }))
+      .query(({ input }) => cs.adminListTickets(input)),
+    reply: opsQuery
+      .input(z.object({ ticketId: z.number().int().positive(), text: z.string().min(1).max(5000) }))
+      .mutation(({ input, ctx }) => cs.adminReplyTicket(input.ticketId, ctx.user.id, input.text)),
+    stats: opsQuery.query(() => cs.adminCsStats()),
   }),
 });
 

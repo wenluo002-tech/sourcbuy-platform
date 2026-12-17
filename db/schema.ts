@@ -651,3 +651,106 @@ export const analyticsEvents = mysqlTable(
     index("idx_ts").on(t.ts),
   ]
 );
+
+// ============ AI 客服系统（2026-12-17 罗总拍板，随 V2.0 于 2027-01-10 上线）============
+// 拍板口径：采购页只有 AI 采购顾问、人工统一客服中心；事实红线（每个事实必须指回抓取字段）；
+// 人工状态只上"在线/休息"两态；关联对象一期三种（采购需求/商品/订单）；X=24 小时。
+
+// 客服会话：商品详情页发起=每（人,商品）一条；客服中心=每人一条长期会话（可关联多工单）
+export const csThreads = mysqlTable(
+  "cs_threads",
+  {
+    id: serial("id").primaryKey(),
+    userId: bigint("user_id", { mode: "number", unsigned: true }),
+    anonKey: varchar("anon_key", { length: 64 }), // 未登录设备标识（localStorage）
+    offerId: varchar("offer_id", { length: 32 }), // 绑定商品（source=product 必填）
+    memberId: varchar("member_id", { length: 64 }), // 冗余工厂 join 键
+    source: mysqlEnum("source", ["product", "support"]).notNull(),
+    status: mysqlEnum("status", ["open", "resolved", "ticketed"]).notNull().default("open"),
+    agentOnline: boolean("agent_online").notNull().default(false), // 人工是否已接管（接管后 AI 退居幕后只出草稿）
+    lastMessageAt: timestamp("last_message_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("ix_cs_threads_user").on(t.userId, t.updatedAt),
+    index("ix_cs_threads_anon").on(t.anonKey),
+    index("ix_cs_threads_offer").on(t.offerId),
+  ]
+);
+
+// 客服消息：四类身份 buyer/ai/agent/system 必须带文字标识（拍板口径）
+export const csMessages = mysqlTable(
+  "cs_messages",
+  {
+    id: serial("id").primaryKey(),
+    threadId: bigint("thread_id", { mode: "number", unsigned: true }).notNull(),
+    role: mysqlEnum("role", ["buyer", "ai", "agent", "system"]).notNull(),
+    intent: varchar("intent", { length: 16 }), // 路由结果：product_q/policy_q/factory_q/out_q/order_q
+    content: text("content").notNull(),
+    payload: json("payload"), // {evidence:[{field,label,value,source,updatedAt}], cards, ticketRef, suggestions}
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("ix_cs_msg_thread").on(t.threadId, t.createdAt)]
+);
+
+// 统一工单：verify=AI无法确认提交核实 / handoff=转人工 / message=离线留言
+// 买家可见五状态（拍板）：pending_platform/pending_buyer/verifying/answered/resolved；内部状态不外露
+export const csTickets = mysqlTable(
+  "cs_tickets",
+  {
+    id: serial("id").primaryKey(),
+    ticketNo: varchar("ticket_no", { length: 20 }).notNull(), // CS20261217001（日期+当日序号）
+    threadId: bigint("thread_id", { mode: "number", unsigned: true }).notNull(),
+    userId: bigint("user_id", { mode: "number", unsigned: true }),
+    anonKey: varchar("anon_key", { length: 64 }),
+    type: mysqlEnum("type", ["verify", "handoff", "message"]).notNull(),
+    offerId: varchar("offer_id", { length: 32 }),
+    memberId: varchar("member_id", { length: 64 }),
+    orderId: varchar("order_id", { length: 32 }), // 关联订单（一期三种关联对象之一）
+    threadRefId: bigint("thread_ref_id", { mode: "number", unsigned: true }), // 关联采购需求（chat_threads.id）
+    question: text("question").notNull(), // 买家原始问题
+    summary: varchar("summary", { length: 255 }).notNull(), // AI 一句话摘要（工单列表用）
+    aiDraft: text("ai_draft"), // AI 预填回复草稿（含引用数据），员工审核一键发
+    context: json("context"), // 提交时上下文快照（商品/需求/最近对话/规格数量目的地）
+    contactWhatsapp: varchar("contact_whatsapp", { length: 32 }), // PIPL：仅采购团队可见
+    contactEmail: varchar("contact_email", { length: 128 }),
+    notifyChannel: mysqlEnum("notify_channel", ["site", "email", "whatsapp"]).notNull().default("site"),
+    whatsappConsent: boolean("whatsapp_consent").notNull().default(false), // 通知授权（一期只收集不发送）
+    status: mysqlEnum("status", ["pending_platform", "pending_buyer", "verifying", "answered", "resolved"])
+      .notNull()
+      .default("pending_platform"),
+    internalStatus: varchar("internal_status", { length: 32 }), // 内部：pending_factory/factory_replied/escalated 等，不对买家展示
+    agentNote: text("agent_note"), // 内部备注
+    repliedBy: bigint("replied_by", { mode: "number", unsigned: true }), // 专员 user id
+    repliedAt: timestamp("replied_at"),
+    slaDue: timestamp("sla_due").notNull(), // created + 24h（拍板：工作时间口径展示）
+    resolvedByBuyer: boolean("resolved_by_buyer"), // 「这个问题是否已解决」买家确认
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("uq_cs_ticket_no").on(t.ticketNo),
+    index("ix_cs_ticket_status").on(t.status, t.slaDue),
+    index("ix_cs_ticket_thread").on(t.threadId),
+    index("ix_cs_ticket_user").on(t.userId),
+  ]
+);
+
+// FAQ 知识库（二期飞轮：人工答复沉淀为问答喂回 AI；一期建表+人工维护）
+export const csFaq = mysqlTable(
+  "cs_faq",
+  {
+    id: serial("id").primaryKey(),
+    category: varchar("category", { length: 64 }).notNull(), // 类目（猜你想问生成用）
+    offerId: varchar("offer_id", { length: 32 }), // NULL=通用问答，否则商品级
+    question: text("question").notNull(),
+    answer: text("answer").notNull(),
+    sourceTicket: bigint("source_ticket", { mode: "number", unsigned: true }), // 来源工单可追溯
+    hitCount: int("hit_count").notNull().default(0),
+    status: mysqlEnum("status", ["review", "active"]).notNull().default("review"), // 人工答复默认 review，抽检后 active
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("ix_cs_faq_cat").on(t.category, t.status)]
+);
