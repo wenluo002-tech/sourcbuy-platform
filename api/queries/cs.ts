@@ -252,6 +252,35 @@ export async function setAgentOnline(threadId: number, online: boolean) {
 
 // ---------- 后台（ops）----------
 
+/** 工单详情（后台）：工单 + 会话消息上下文 + 商品档案快照（AI 预填的数据源） */
+export async function adminTicketDetail(ticketId: number) {
+  const db = getDb();
+  const [t] = await db.select().from(csTickets).where(eq(csTickets.id, ticketId)).limit(1);
+  if (!t) throw new Error("ticket_not_found");
+  const messages = await db
+    .select()
+    .from(csMessages)
+    .where(eq(csMessages.threadId, t.threadId))
+    .orderBy(desc(csMessages.createdAt))
+    .limit(20);
+  const productSnapshot = t.offerId ? await buildProductContext(t.offerId) : null;
+  return { ticket: t, messages: messages.reverse(), productSnapshot };
+}
+
+/** AI 预填回复草稿（拍板：AI 起草、人工过目一键发——发出去的是人定的稿）。
+ *  走同一套 runCsTurn 编排+置信闸：闸不过的题不产草稿（返回 verify 口径），防止 AI 草稿把幻觉递给专员。 */
+export async function adminDraftReply(ticketId: number) {
+  const db = getDb();
+  const [t] = await db.select().from(csTickets).where(eq(csTickets.id, ticketId)).limit(1);
+  if (!t) throw new Error("ticket_not_found");
+  const ctx: ProductContext = t.offerId
+    ? await buildProductContext(t.offerId)
+    : { found: false, offerId: "", product: null, factory: null, evidence: [], gaps: [] };
+  const turn = await runCsTurn({ question: t.question, ctx });
+  const gated = !!turn.payload.verifyCard;
+  return { draft: gated ? "" : turn.aiText, gated, evidence: turn.payload.evidence ?? [] };
+}
+
 /** 工单队列：SLA 倒计时排序，超时红标由前端按 slaDue 判定 */
 export async function adminListTickets(input: { status?: string; page?: number; pageSize?: number }) {
   const db = getDb();

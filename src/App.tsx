@@ -31,6 +31,7 @@ import AdminChannels from './pages/admin/Channels'
 import AdminBuyers from './pages/admin/Buyers'
 import AdminBuyerDetail from './pages/admin/BuyerDetail'
 import AdminOrders from './pages/admin/Orders'
+import AdminTickets from './pages/admin/Tickets'
 import AdminHealth from './pages/admin/Health'
 import Layout from './components/Layout'
 import { captureTouch, trackPageView } from './lib/track'
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="buyers" element={<AdminBuyers />} />
           <Route path="buyers/:id" element={<AdminBuyerDetail />} />
           <Route path="orders" element={<AdminOrders />} />
+          <Route path="tickets" element={<AdminTickets />} />
           <Route path="health" element={<AdminHealth />} />
         </Route>
         <Route element={<Layout />}>

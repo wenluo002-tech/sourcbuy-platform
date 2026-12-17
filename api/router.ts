@@ -742,6 +742,12 @@ export const appRouter = createRouter({
     reply: opsQuery
       .input(z.object({ ticketId: z.number().int().positive(), text: z.string().min(1).max(5000) }))
       .mutation(({ input, ctx }) => cs.adminReplyTicket(input.ticketId, ctx.user.id, input.text)),
+    detail: opsQuery
+      .input(z.object({ ticketId: z.number().int().positive() }))
+      .query(({ input }) => cs.adminTicketDetail(input.ticketId)),
+    draft: opsQuery
+      .input(z.object({ ticketId: z.number().int().positive() }))
+      .mutation(({ input }) => cs.adminDraftReply(input.ticketId)),
     takeover: opsQuery
       .input(z.object({ threadId: z.number().int().positive(), online: z.boolean() }))
       .mutation(({ input }) => cs.setAgentOnline(input.threadId, input.online)),

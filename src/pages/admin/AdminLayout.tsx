@@ -8,6 +8,7 @@ const NAV = [
   { to: "/admin/channels", zh: "渠道归因", en: "CHANNELS" },
   { to: "/admin/buyers", zh: "买家管理", en: "BUYERS" },
   { to: "/admin/orders", zh: "订单管理", en: "ORDERS" },
+  { to: "/admin/tickets", zh: "客服工单", en: "CS" },
   { to: "/admin/health", zh: "货源与成本", en: "HEALTH" },
 ];
 
