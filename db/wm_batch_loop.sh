@@ -9,7 +9,7 @@ if ps aux | grep -F "wm_batch_loop.sh" | grep -v grep | grep -v $$ > /dev/null; 
 fi
 echo "[loop] 启动 $(date '+%F %T')" >> "$LOG"
 while true; do
-  OUT=$(python3 db/wm_batch_driver.py 2000 2>&1)
+  OUT=$(python3 db/wm_batch_driver.py 500 2>&1)
   echo "$OUT" >> "$LOG"
   echo "$OUT" | grep -q "ALL_DONE" && { echo "[loop] 全部完成 $(date '+%F %T')" >> "$LOG"; break; }
   sleep 5
