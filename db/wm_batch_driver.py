@@ -49,7 +49,7 @@ def main():
     env = dict(os.environ, TORCH_HOME="/mnt/agents/output/app/.torch_cache", OMP_NUM_THREADS="1")
     r = subprocess.run(
         [sys.executable, "db/wm_clean.py", "--urls", str(BATCH_URLS),
-         "--execute", "--concur", "2", "--out", str(TMP), "--qa-every", "48"],
+         "--execute", "--concur", "1", "--out", str(TMP), "--qa-every", "48"],
         cwd=ROOT, env=env)
     print(f"[driver] wm_clean 退出码 {r.returncode}，耗时 {(time.time()-t0)/60:.1f}min", flush=True)
     # 合并台账（download_fail 不入主台账，下轮自动重试）
