@@ -20,6 +20,8 @@ import { getDb } from "./connection";
 import { sql as dsql } from "drizzle-orm";
 import { getBuyerProfile } from "./context";
 import { tagIntentSources } from "../../contracts/sourceNote";
+import { gateByFloor, statsCheck, priceOrNull } from "../lib/dataGate";
+import { scrubOutboundText } from "../lib/textGate";
 
 // 买家在打听某家具体工厂底细（人数/规模/成立年份/验厂/靠不靠谱）的识别词
 const FACTORY_QA_RE = /(多少人|员工|工人|规模|面积|厂房|成立|哪年|哪一年|验厂|实力|靠不靠谱|靠谱吗|怎么样|底细|可信|真实|employees|workers|staff|how big|factory size|established|founded|audit|audited|reliable|trust|legit)/i;
@@ -301,7 +303,7 @@ function buildFallbackReply(
     `${intent.product ?? ""} ${linkCtx?.title ?? ""}`,
   );
   if (brandHit) {
-    parts.push("先说个要紧的：这是品牌货。仿牌我不碰——海关和平台都有法律风险，这个没得谈。但正路有三条：量小要正品，走品牌官方海外渠道或官网最稳，有保修、清关没风险；量大可以谈授权定制，我让采购团队 48 小时内去探品牌方的可行性，不打包票，但值得探；要是您要的是这个品质而不是这个牌子，我给您找同品质的 OEM 厂，打您自己的品牌，价格能下来一大截。您大概是什么量？");
+    parts.push("先说个要紧的：这是品牌货。仿牌我不碰——海关和平台都有法律风险，这个没得谈。但正路有三条：量小要正品，走品牌官方海外渠道或官网最稳，有保修、清关更规范；量大可以谈授权定制，我让采购团队 48 小时内去探品牌方的可行性，不打包票，但值得探；要是您要的是这个品质而不是这个牌子，我给您找同品质的 OEM 厂，打您自己的品牌，价格能下来一大截。您大概是什么量？");
   }
   if (imageNote) {
     if (imageNote.failed) {
@@ -334,9 +336,15 @@ function buildFallbackReply(
         : "";
   if (linkedCount > 0) {
     const l0 = factories.find((f) => f.matchBasis === "productLinked" && f.linkedOffer);
-    const sample = l0?.linkedOffer ? `——这款它正在卖，出厂 ¥${l0.linkedOffer.price} 起${l0.linkedOffer.sales > 0 ? `、上游销量 ${l0.linkedOffer.sales.toLocaleString()}，在售数据我刚核过` : "，在册档案货源"}` : "";
+    // 闸 1：引用单价前过常识阈值——异常价（¥0.92 羽绒服类）省略价格表述，证据保留
+    const gatedPrice = l0?.linkedOffer ? priceOrNull(l0.linkedOffer.price, intent.product ?? "") : null;
+    const sample = l0?.linkedOffer
+      ? gatedPrice != null
+        ? `——这款它正在卖，出厂 ¥${gatedPrice} 起${l0.linkedOffer.sales > 0 ? `、上游销量 ${l0.linkedOffer.sales.toLocaleString()}，来自在册档案` : "，在册档案货源"}`
+        : "——这款它正在卖，在册档案货源（价格以下单时确认为准）"
+      : "";
     parts.push(
-      `${what}有个硬证据：${linkedCount} 家严选厂就在卖这款，在售链接、出厂价、销量我都逐一核对过。清单最前面那张大卡是我最推荐的${l0 ? `（${l0.name}）` : ""}${sample}。${altTail}`,
+      `${what}有个硬证据：${linkedCount} 家严选厂就在卖这款，在售链接、出厂价、销量都来自在册档案，页面可核对。清单最前面那张大卡是我最推荐的${l0 ? `（${l0.name}）` : ""}${sample}。${altTail}`,
     );
   } else if (factories.length > 0 && directCount > 0) {
     parts.push(
@@ -351,14 +359,13 @@ function buildFallbackReply(
   }
   if (searchProducts.length > 0) {
     const prices = searchProducts.map((p) => p.promotionPrice ?? p.price).filter((n) => n > 0);
-    const band = prices.length ? `主流出厂价带在 ¥${Math.min(...prices)} 到 ¥${Math.max(...prices)}` : "";
+    const band = prices.length ? `主流出厂价带在 ¥${Math.min(...prices)} 到 ¥${Math.max(...prices)}（数据来自在册档案，以下单时确认为准）` : "";
     parts.push(`在售货源给你列在下面了，${band ? band + "，" : ""}看中哪款点进去，规格、阶梯价、到手价都能算。`);
   }
   // V111 三段式收尾：工厂背书之后一句兜底（双检+先行赔付），一句即可不展开
   if (factories.length > 0) parts.push("下单走平台：出厂一检、入仓二检我盯着，货不对板我先行赔付——你不用自己找工厂扯皮。");
   if (!intent.quantity) parts.push("你打算拿多少量？量不同，我谈的价和选的厂都不一样。");
   else if (!intent.destination) parts.push("发往哪个国家？目的地定了，到手价我给你算到个位数。");
-  parts.push("（刚才话术生成有点慢，我先把真数据给你，细节咱接着聊。）");
   if (shouldAskSalutation) parts.push("对了，怎么称呼你方便？告诉我一声，后面沟通更顺畅。");
   // 三节点口径在兜底路径同样生效：已知称呼且非"刚告知"时，开场段带一次（一轮只此一次）
   if (salutation && !salutationJustGiven && parts.length) parts[0] = `${salutation}，` + parts[0];
@@ -388,7 +395,7 @@ function buildFallbackReplyEn(
     `${intent.product ?? ""} ${linkCtx?.title ?? ""}`,
   );
   if (brandHit) {
-    parts.push("First things first: that's a branded item. Counterfeits are off the table — legal risk at customs and on marketplaces, non-negotiable. But there are three straight roads: small volume of genuine units — the brand's official overseas store or website is your safest bet, with warranty and zero customs risk; large volume — an authorized custom run is worth exploring, and our sourcing team will sound out the brand within 48 hours (no promises, but worth the shot); and if it's the quality you're after rather than the logo, I'll find you OEM factories at the same tier under your own brand, at a fraction of the price. Roughly what quantity are we talking?");
+    parts.push("First things first: that's a branded item. Counterfeits are off the table — legal risk at customs and on marketplaces, non-negotiable. But there are three straight roads: small volume of genuine units — the brand's official overseas store or website is your safest bet, with warranty and cleaner customs handling; large volume — an authorized custom run is worth exploring, and our sourcing team will sound out the brand within 48 hours (no promises, but worth the shot); and if it's the quality you're after rather than the logo, I'll find you OEM factories at the same tier under your own brand, at a fraction of the price. Roughly what quantity are we talking?");
   }
   if (imageNote) {
     if (imageNote.failed) {
@@ -423,9 +430,15 @@ function buildFallbackReplyEn(
         : "";
   if (linkedCount > 0) {
     const l0 = factories.find((f) => f.matchBasis === "productLinked" && f.linkedOffer);
-    const sample = l0?.linkedOffer ? ` — from ¥${l0.linkedOffer.price}${l0.linkedOffer.sales > 0 ? `, upstream sales ${l0.linkedOffer.sales.toLocaleString()}, verified live just now` : ", a vetted-archive listing"}.` : "";
+    // Gate 1: sanity-floor the quoted unit price before surfacing it — absurd prices (¥0.92 down jackets) get omitted, evidence stays
+    const gatedPrice = l0?.linkedOffer ? priceOrNull(l0.linkedOffer.price, intent.product ?? "") : null;
+    const sample = l0?.linkedOffer
+      ? gatedPrice != null
+        ? ` — from ¥${gatedPrice}${l0.linkedOffer.sales > 0 ? `, upstream sales ${l0.linkedOffer.sales.toLocaleString()}, from our vetted records` : ", a vetted-archive listing"}.`
+        : " — a vetted-archive listing (price to be confirmed at order time)."
+      : "";
     parts.push(
-      `${what} comes with hard evidence: ${linkedCount} vetted ${linkedCount > 1 ? "factories are" : "factory is"} selling this exact item — listing, EXW price and sales all checked live. The big card up top is my top pick${l0 ? ` (${enName(l0.name)})` : ""}${sample || "."}${altTail}`,
+      `${what} comes with hard evidence: ${linkedCount} vetted ${linkedCount > 1 ? "factories are" : "factory is"} selling this exact item — listing, EXW price and sales are from our vetted records, checkable right on the page. The big card up top is my top pick${l0 ? ` (${enName(l0.name)})` : ""}${sample || "."}${altTail}`,
     );
   } else if (factories.length > 0 && directCount > 0) {
     parts.push(
@@ -440,14 +453,13 @@ function buildFallbackReplyEn(
   }
   if (searchProducts.length > 0) {
     const prices = searchProducts.map((p) => p.promotionPrice ?? p.price).filter((n) => n > 0);
-    const band = prices.length ? `mainstream EXW band runs ¥${Math.min(...prices)} to ¥${Math.max(...prices)}` : "";
+    const band = prices.length ? `mainstream EXW band runs ¥${Math.min(...prices)} to ¥${Math.max(...prices)} (from our records — to be confirmed at order time)` : "";
     parts.push(`Live listings are below${band ? ", " + band : ""}. Tap whatever catches your eye — specs, ladder pricing and landed cost are all in there.`);
   }
   // V111 three-beat closer: after the factory backing, one safety line (dual inspection + buyer-first compensation)
   if (factories.length > 0) parts.push("Order through the platform: pre-shipment inspection plus warehouse re-check are on me, and if the goods don't match I compensate you first — you never have to chase the factory yourself.");
   if (!intent.quantity) parts.push("How many units are you thinking? Quantity changes both the price I negotiate and the factories I pick.");
   else if (!intent.destination) parts.push("Which country is it headed to? With a destination I'll price the landed cost down to the cent.");
-  parts.push("(The write-up ran slow just now, so I've given you the real data first — details as we go.)");
   if (shouldAskSalutation) parts.push("By the way — what should I call you? Keeps the back-and-forth smooth.");
   // Same three-moment rule on the fallback path: known name (and not just given) opens the first line once
   if (salutation && !salutationJustGiven && parts.length) parts[0] = `${salutation}, ` + parts[0];
@@ -771,10 +783,17 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
     }
     if (sRes.status === "fulfilled" && sRes.value) {
       // V145：理由拼装先行（按未代理的原始条目算组内统计），再做图片代理——两步顺序无关但保持字段纯净
-      searchProducts = (await attachReasons(sRes.value.items.slice(0, 8)).catch(() => sRes.value.items.slice(0, 8))).map((p) => ({
+      const rawProducts = (await attachReasons(sRes.value.items.slice(0, 8)).catch(() => sRes.value.items.slice(0, 8))).map((p) => ({
         ...p,
         image: proxyImageUrl(p.image),
       }));
+      // 闸 1（数据出口，罗总 12-17 拍板机制化）：常识阈值【拦截】异常价货源（¥0.92 羽绒服类事故防线），
+      // 统计检测【只告警】攒样本——两层都拦不住真工厂：阈值只写物理不可能底线
+      const gated = gateByFloor(rawProducts, keyword);
+      if (gated.warns.length) log.warn("闸1常识阈值剔除异常价货源", { warns: gated.warns.map((w) => w.detail) });
+      const statsWarn = statsCheck(gated.kept.map((p) => p.promotionPrice ?? p.price), keyword);
+      if (statsWarn) log.warn("闸1统计异常（只告警）", { detail: statsWarn.detail });
+      searchProducts = gated.kept;
     }
   }
 
@@ -1184,6 +1203,15 @@ async function sourcingChatInner(message: string, history: ChatMsg[], radarId?: 
         : "\n\n另外说一句：这类品规格差一点价格差很多，我不给你甩估算数字——让采购团队按你的规格或图纸人工核价，48 小时内出正式报价。";
     }
   }
+
+  // 闸 2（文本出口，罗总 12-17 拍板机制化）：买家可见文本出口必经——
+  // 模板写的也好 LLM 生成的也好，内部视角词（话术/生成/模型/接口/超时…）命中句删除+告警，
+  // 虚功声明（"我核对过"无对应系统行为）标记告警；换模型换模板这道闸都在
+  const scrubbed = scrubOutboundText(reply, locale);
+  if (scrubbed.removed.length || scrubbed.emptyClaims.length) {
+    log.warn("闸2文本出口拦截", { removed: scrubbed.removed, emptyClaims: scrubbed.emptyClaims });
+  }
+  reply = scrubbed.text;
 
   // CO-005-1：旧追问卡已被需求确认卡吞并（决策单 SB-D-2026-11-24-01：两套卡绝不并存），此字段恒 null
   const followUp = null;

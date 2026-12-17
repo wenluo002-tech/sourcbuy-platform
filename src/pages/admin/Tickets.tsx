@@ -231,7 +231,7 @@ function TicketDetail({ ticketId, onReplied }: { ticketId: number; onReplied: ()
 
       {/* AI 预填 + 一键发（发出去的稿是人定的——拍板口径） */}
       <div style={{ marginTop: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, flexWrap: "wrap" }}>
           <button
             type="button"
             onClick={genDraft}
@@ -241,6 +241,8 @@ function TicketDetail({ ticketId, onReplied }: { ticketId: number; onReplied: ()
             {draftMut.isPending ? "生成中…" : "AI 预填草稿"}
           </button>
           {draftNote && <span style={{ fontSize: 11, color: ADM.ink40 }}>{draftNote}</span>}
+          {/* bad case 一键回流（文哥 P1-5：用例库自己长，人工归类零模型依赖） */}
+          <BadCaseMarker ticketId={ticketId} />
         </div>
         <textarea
           value={text}
@@ -264,6 +266,89 @@ function TicketDetail({ ticketId, onReplied }: { ticketId: number; onReplied: ()
           <p style={{ marginTop: 6, fontSize: 11, color: ADM.ink40, textAlign: "right" }}>该工单已关闭，无需回复</p>
         )}
       </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * bad case 一键回流（文哥 P1-5 一期口径）：
+ * 专员在处理工单时一眼识别 AI 失误 → 选六类枚举 → 落 db/bad_cases.jsonl；
+ * 人工归类零模型依赖，二期再上 LLM 自动归类链路。
+ * ========================================================================== */
+const BAD_CASE_CATEGORIES: { key: string; zh: string }[] = [
+  { key: "price_dirty", zh: "价格脏数据" },
+  { key: "self_expose", zh: "自我暴露（内部视角泄漏）" },
+  { key: "low_conf_hardrun", zh: "低置信硬跑" },
+  { key: "retail_misroute", zh: "零售意图误判" },
+  { key: "quality_ungrounded", zh: "质量断言无据" },
+  { key: "other", zh: "其他" },
+];
+
+function BadCaseMarker({ ticketId }: { ticketId: number }) {
+  const [open, setOpen] = useState(false);
+  const [category, setCategory] = useState("price_dirty");
+  const [note, setNote] = useState("");
+  const [doneAt, setDoneAt] = useState<number | null>(null);
+  const mut = trpc.csAdmin.markBadCase.useMutation({
+    onSuccess: () => { setDoneAt(Date.now()); setOpen(false); setNote(""); },
+  });
+
+  useEffect(() => { setOpen(false); setNote(""); setDoneAt(null); setCategory("price_dirty"); }, [ticketId]);
+
+  if (doneAt != null) {
+    return (
+      <span style={{ fontSize: 11, color: ADM.good }}>
+        ✓ 已回流入库 {fmtTime(new Date(doneAt).toISOString())}
+      </span>
+    );
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        style={{ padding: "6px 14px", fontSize: 12.5, borderRadius: 8, border: `1px solid ${ADM.bad}`, background: "rgba(217,83,79,0.06)", color: ADM.bad, cursor: "pointer" }}
+      >
+        标记 bad case
+      </button>
+    );
+  }
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", padding: "8px 10px", border: `1px dashed ${ADM.bad}`, borderRadius: 8, background: "rgba(217,83,79,0.04)" }}>
+      <select
+        value={category}
+        onChange={(e) => setCategory(e.target.value)}
+        style={{ fontSize: 12, padding: "5px 8px", borderRadius: 6, border: `1px solid ${ADM.line}`, background: "#fff" }}
+      >
+        {BAD_CASE_CATEGORIES.map((c) => (
+          <option key={c.key} value={c.key}>{c.zh}</option>
+        ))}
+      </select>
+      <input
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        maxLength={500}
+        placeholder="备注（可选，如：哪一句有问题）"
+        style={{ fontSize: 12, padding: "5px 8px", borderRadius: 6, border: `1px solid ${ADM.line}`, flex: "1 1 160px", minWidth: 140 }}
+      />
+      <button
+        type="button"
+        disabled={mut.isPending}
+        onClick={() => mut.mutate({ ticketId, category: category as any, note: note.trim() || undefined })}
+        style={{ padding: "5px 12px", fontSize: 12, borderRadius: 6, border: "none", background: ADM.bad, color: "#fff", cursor: "pointer", opacity: mut.isPending ? 0.5 : 1 }}
+      >
+        {mut.isPending ? "写入中…" : "确认标记"}
+      </button>
+      <button
+        type="button"
+        onClick={() => { setOpen(false); setNote(""); }}
+        style={{ padding: "5px 10px", fontSize: 12, borderRadius: 6, border: `1px solid ${ADM.line}`, background: "#fff", color: ADM.ink60, cursor: "pointer" }}
+      >
+        取消
+      </button>
+      {mut.isError && <span style={{ fontSize: 11, color: ADM.bad }}>写入失败，请重试</span>}
     </div>
   );
 }

@@ -281,6 +281,37 @@ export async function adminDraftReply(ticketId: number) {
   return { draft: gated ? "" : turn.aiText, gated, evidence: turn.payload.evidence ?? [] };
 }
 
+/** bad case 一键回流（文哥 P1-5 一期口径：人工归类零模型依赖）。
+ *  专员在工单界面一键标记 → 追加 JSONL，验收时按六类失效模式批量转对抗用例——
+ *  用例库自己长，不靠谁记得。二期再做自动归类（LLM 分类链路）。 */
+export async function markBadCase(
+  ticketId: number,
+  category: "price_dirty" | "self_expose" | "low_conf_hardrun" | "retail_misroute" | "quality_ungrounded" | "other",
+  note: string | undefined,
+  agentId: number
+) {
+  const db = getDb();
+  const [t] = await db.select().from(csTickets).where(eq(csTickets.id, ticketId)).limit(1);
+  if (!t) throw new Error("ticket_not_found");
+  const { appendFileSync, mkdirSync } = await import("node:fs");
+  const { dirname, join } = await import("node:path");
+  const file = join(process.cwd(), "db", "bad_cases.jsonl");
+  mkdirSync(dirname(file), { recursive: true });
+  appendFileSync(
+    file,
+    JSON.stringify({
+      ts: new Date().toISOString(),
+      ticketId: t.id,
+      ticketNo: t.ticketNo,
+      category,
+      note: note ?? null,
+      question: t.question.slice(0, 300),
+      agentId,
+    }) + "\n"
+  );
+  return { ok: true };
+}
+
 /** 工单队列：SLA 倒计时排序，超时红标由前端按 slaDue 判定 */
 export async function adminListTickets(input: { status?: string; page?: number; pageSize?: number }) {
   const db = getDb();

@@ -748,6 +748,13 @@ export const appRouter = createRouter({
     draft: opsQuery
       .input(z.object({ ticketId: z.number().int().positive() }))
       .mutation(({ input }) => cs.adminDraftReply(input.ticketId)),
+    markBadCase: opsQuery
+      .input(z.object({
+        ticketId: z.number().int().positive(),
+        category: z.enum(["price_dirty", "self_expose", "low_conf_hardrun", "retail_misroute", "quality_ungrounded", "other"]),
+        note: z.string().max(500).optional(),
+      }))
+      .mutation(({ input, ctx }) => cs.markBadCase(input.ticketId, input.category, input.note, ctx.user.id)),
     takeover: opsQuery
       .input(z.object({ threadId: z.number().int().positive(), online: z.boolean() }))
       .mutation(({ input }) => cs.setAgentOnline(input.threadId, input.online)),

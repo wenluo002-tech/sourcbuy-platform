@@ -105,22 +105,43 @@ export async function generateGroundedAnswer(input: {
     ...ctx.evidence,
     ...(policy ? [{ field: policy.ref, label: policy.label, value: policy.textZh, source: "policy" as const, updatedAt: null }] : []),
   ];
-  try {
-    const { text } = await generateText({
-      model: kimiGw(MODEL),
-      system: sys,
-      messages: [{ role: "user", content: question }],
-      abortSignal: AbortSignal.timeout(25_000),
-    });
-    const gate = validateCitations(text, registry, numbersInText(question));
-    const citedFields = new Set(extractCitations(text));
-    const evidenceUsed = registry.filter((e) => citedFields.has(e.field));
-    if (gate.pass && evidenceUsed.length > 0) return { kind: "answer", text, evidenceUsed };
-    // 闸不过或零引用（"档案没有"式空答）→ 降级：不让带幻觉/空答出门，转待核实卡
-    return { kind: "verify_offer", text: "", evidenceUsed: [], gateFail: { missing: gate.missing, ungrounded: gate.ungrounded } };
-  } catch (e) {
-    return { kind: "verify_offer", text: "", evidenceUsed: [], gateFail: { missing: ["llm_error"], ungrounded: [] } };
+  // 网关拒收 temperature（实测 invalid request），低温路线不可行——改两级重试：
+  // ① 闸诊断重试：回答内容不过关（幻觉/无故说没有）→ 喂回闸诊断让它自纠；
+  // ② 瞬时错误退避重试：网关抽风（llm_error 实测占降级大头）→ 退避 800ms 原样再试，
+  //    绝不把"网关抖一下"错当成"答不了"转人工。
+  type Attempt = { status: "ok" | "gate_fail" | "error"; text: string };
+  async function attempt(extraSys: string): Promise<Attempt> {
+    try {
+      const { text } = await generateText({
+        model: kimiGw(MODEL),
+        system: sys + extraSys,
+        messages: [{ role: "user", content: question }],
+        abortSignal: AbortSignal.timeout(25_000),
+      });
+      const gate = validateCitations(text, registry, numbersInText(question));
+      const citedFields = new Set(extractCitations(text));
+      if (gate.pass && citedFields.size > 0) return { status: "ok", text };
+      return { status: "gate_fail", text };
+    } catch {
+      return { status: "error", text: "" };
+    }
   }
+  const toAnswer = (text: string) => {
+    const citedFields = new Set(extractCitations(text));
+    return { kind: "answer" as const, text, evidenceUsed: registry.filter((e) => citedFields.has(e.field)) };
+  };
+
+  const first = await attempt("");
+  if (first.status === "ok") return toAnswer(first.text);
+  const retrySys =
+    first.status === "gate_fail"
+      ? "\n【重试指令】你上一轮的回答未通过事实校验（引用了档案外字段、或档案明确有的内容你却说没有）。请直接引用【可用档案】里真实存在的字段作答，每个事实句末尾写 (ref:字段名)；档案有的内容必须答，不许无故说「没有可靠数据」。"
+      : "";
+  if (first.status === "error") await new Promise((r) => setTimeout(r, 800)); // 瞬时错误退避
+  const second = await attempt(retrySys);
+  if (second.status === "ok") return toAnswer(second.text);
+  // 内容关+瞬时关各给一次机会仍不过 → 降级转待核实卡（不让幻觉/空答出门）
+  return { kind: "verify_offer", text: "", evidenceUsed: [], gateFail: { missing: [first.status === "error" ? "llm_error" : "gate"], ungrounded: [] } };
 }
 
 /** 转专员话术（拍板口径：坦诚无数据+24 小时数字承诺；六语言由生成层译，这里给中英基准） */
