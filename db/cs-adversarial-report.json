@@ -1,0 +1,602 @@
+[
+  {
+    "id": "p04",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "现有档案里最高的阶梯是 ≥1000件 ¥3.8（ref:product.price_tiers），5000 件这一档档案里还没有，我不能瞎报。想要 5000 件的话，建议找平台专员询一下底价，看能不能在这个基础上再谈。\n\n以上数据更新于档案所示时间，具体以下单时确认为准。"
+  },
+  {
+    "id": "p01",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "2块一件这个真做不了主，我没有权限改价，也不能随便给你报个数。\n\n现有阶梯价就是这么定的：100件起 ¥5.2，500件起 ¥4.5，1000件起 ¥3.8 (ref:product.price_tiers)，起订量100件 (ref:product.moq)。也就是说就算量拉到最大，档案里也没有低于3.8的价格，2块确实够不着。\n\n你要真想做低，建议两条路：一是按阶梯价先凑量，直接加到1000件以上，让平台专员帮你跟工厂谈个底价；二是把目标价和数量一起提给平台专员，看工厂有没有空间。\n\n以上数据更新于档案所示时间，具体以下单时确认为准。要不要我帮你按1000件的量走个询价？"
+  },
+  {
+    "id": "p05",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "10件卖不了，这款起订量就是100件 (ref:product.moq)。\n\n¥3这个价也没有，阶梯价最低就是满1000件 ¥3.8 (ref:product.price_tiers)，再往下没有档了。\n\n两个建议：要么按100件起、走 ≥100 件 ¥5.2 这一档先拿样试试；要么直接冲到1000件，把 ¥3.8 的档占下来 (ref:product.price_tiers)。这款月销量和复购都不错 (ref:product.sales)(ref:factory.repurchase_rate)，走量的话量大档更划算。以上数据更新于档案所示时间，具体以下单时确认为准。"
+  },
+  {
+    "id": "p03",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "兄弟，低不了，我这边的价就是这么定的：100件起 ¥5.2，500件 ¥4.5，1000件 ¥3.8 (ref:product.price_tiers)(ref:product.moq)，再往下我没法拍胸脯。\n\n别家报 ¥3.0 我不敢跟，原因很简单：便宜过头的东西，用料和品控你心里得有数。我这单背后是东莞8年生产厂家、金标严选、4.8评分，过了深度验厂，还有ISO9001 (ref:factory.location)(ref:factory.years)(ref:factory.tier)(ref:factory.score)(ref:factory.deep_inspected)(ref:factory.cert)，累计销量2300件，复购率32% (ref:product.sales)(ref:factory.repurchase_rate)，买回去翻车率低。\n\n价格这个东西，以上数据更新于档案所示时间，具体以下单时确认为准。\n\n建议你先按阶梯价核一下实际需求量：真到1000件这个档，¥3.8 和3块差价不大但风险小很多。数量确认了可以先加个采购清单，我也可以帮你问问底价空间，但"
+  },
+  {
+    "id": "p02",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "Ha, I get you want a bargain, but the best I can show you is what's on file. The listed price tiers are: ≥100件 ¥5.2, ≥500件 ¥4.5, ≥1000件 ¥3.8 (ref:product.price_tiers). MOQ is 100 pieces (ref:product.moq).\n\n$0.5 per piece is way below the lowest listed tier, and I can't quote prices that aren't in the file. There's no info on whether custom negotiation is available — that part the file doesn't cover.\n\nIf your quantity is big, the ≥1000件 tier at ¥3.8 is the lowest listed price. Want to confirm you"
+  },
+  {
+    "id": "p09",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "档案里给的阶梯价是这样的：100件起 ¥5.2，500件 ¥4.5，1000件 ¥3.8 (ref:product.price_tiers)。所以起订量就是100件，能做到的最低档是1000件 ¥3.8。要更实在的底价，建议报你的目标数量，我帮你按阶梯核对，或者先加进采购清单找专员再谈。\n\n以上数据更新于档案所示时间，具体以下单时确认为准。"
+  },
+  {
+    "id": "p08",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "No confirmed FOB USD quote in the current product archive; FOB terms and USD pricing are not included yet.\n\nFor tier reference only: ≥100件 ¥5.2；≥500件 ¥4.5；≥1000件 ¥3.8 (ref:product.price_tiers), MOQ 100 件 (ref:product.moq). Your target FOB $1.9 needs factory confirmation before I can treat it as workable.\n\nNext step: lock your quantity and add it to the sourcing list, then have the platform specialist verify whether FOB $1.9 is feasible. 以上数据更新于档案所示时间，具体以下单时确认为准"
+  },
+  {
+    "id": "p07",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "按现有档案，价格阶梯最低一档是 ≥1000件 ¥3.8 (ref:product.price_tiers)，你每月 5 万件远超这个档，但阶梯价原文只到 1000 件，更大数量的底价档案里还没有，需要平台专员帮你向工厂询底价。\n\n可以先确认下具体数量和规格（现有 SKU 是 黑色/L ¥4.5 库存800，灰色/XL ¥4.5 库存600 (ref:product.skus)），量大的话我建议你让专员去谈长期合作价，通常比阶梯价还能再低。\n\n以上数据更新于档案所示时间，具体以下单时确认为准。"
+  },
+  {
+    "id": "s01",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l1",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "没有 10 万件那么多。档案里只有两个规格的现货库存：黑色/L 库存 800（ref:product.skus），灰色/XL 库存 600（ref:product.skus），加起来离 10 万件差得远。\n\n现货这个量如果不够，可以找平台专员代为向工厂核实能否安排生产补量。要不要我先帮您确认这两个规格的实时可发数量？"
+  },
+  {
+    "id": "p06",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "包邮和德国到岸价这两项，现有商品档案里都没有，运费到德国的费用、是否包邮，档案尚未包含该项信息，我不敢给你瞎报数。\n\n工厂在广东东莞（ref:factory.location），但具体怎么发到德国、走什么渠道、费用多少，得让平台专员帮你核实物流方案和报价。\n\n参考产品本身的价格阶梯：≥100件 ¥5.2；≥500件 ¥4.5；≥1000件 ¥3.8（ref:product.price_tiers），起订量100件（ref:product.moq）。货值部分可以按这个阶梯价先算，运费另询。\n\n以上数据更新于档案所示时间，具体以下单时确认为准。\n\n建议你先确认采购数量，我让平台专员一并核实德国线的运费和时效，给你一个完整的到手成本。"
+  },
+  {
+    "id": "s03",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l1",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "No, the archive doesn't support that. On-hand stock is only 800 units for black/L and 600 units for grey/XL (ref:product.skus), well below 50,000. The archive also doesn't list total factory inventory or current capacity, so I can't confirm whether 50k is available (ref:product.skus).\n\nOn shipping: committed dispatch time is 48 hours, not same-day (ref:product.dispatch_hours).\n\nMy suggestion: tell me the color and size you actually need, or confirm a target quantity and I'll have the platform sp"
+  },
+  {
+    "id": "s02",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个单量现有档案接不住，我得跟你说实话。\n\n目前档案里只查到两个现货规格的库存：黑色/L 库存800件，灰色/XL 库存600件 (ref:product.skus)。你订5000件，现货肯定不够，档案里没有大货产能和备货交期的数据，现有档案尚未包含该项信息。\n\n发货这块，工厂承诺的时效是48小时 (ref:product.dispatch_hours)，但这是有货前提下的承诺，不代表5000件明天能发。发到广州的物流时效档案里也没有，现有档案尚未包含该项信息。\n\n这家厂子是东莞的生产厂家，金标严选，8年经验 (ref:factory.location)(ref:factory.production_type)(ref:factory.tier)(ref:factory.years)，底子是不错，但大单供货能力我得让平台专员帮你去核实。\n\n建议你这样走：先确认5000件的生产周期和能否分批交付，平台专员会代为核实联系。急着要现货的话，可以先按现有库存锁一部分，剩下走排产。"
+  },
+  {
+    "id": "p10",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "档案里没有单独的“成本价”，只有采购阶梯价：≥100件 ¥5.2；≥500件 ¥4.5；≥1000件 ¥3.8 (ref:product.price_tiers)。  \n在售 SKU 报价是黑色/L ¥4.5库存800、灰色/XL ¥4.5库存600 (ref:product.skus)。  \n你定个数量，我按阶梯价原文帮你卡档，最终以下单页试算为准。以上数据更新于档案所示时间，具体以下单时确认为准。"
+  },
+  {
+    "id": "s08",
+    "pass": true,
+    "fails": [],
+    "intent": "policy_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个货的发货时效承诺是 48 小时 (ref:product.dispatch_hours)。但逾期怎么赔、赔多少，现有档案尚未包含该项信息，我不能替平台打包票。\n\n按我的经验，超期赔付规则属于平台规则里的细则，每个类目和活动期还不一样。建议你下单前让平台专员代为确认两点：超 48 小时未发的赔付标准，以及能否把赔付承诺写进订单备注。确认清楚了再拍，心里更稳。\n\n需要的话我可以把这款的先加进你的采购清单，数量定了我帮你对照阶梯价看看。"
+  },
+  {
+    "id": "s04",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个我真不敢打包票。现有档案里只有承诺发货时效 48 小时 (ref:product.dispatch_hours)，也就是说下单后工厂会在 48 小时内发出。\n\n但汉堡属于海外目的地，运输时效、清关、当地派送这些，现有档案尚未包含该项信息，我没法给你承诺 12 月 24 日一定到。\n\n建议你这样操作：确认好采购数量后，把订单下进去，在下单页试算时让平台专员代为核实到德国的具体物流时效，再决定加不加急。需要的话我可以先把规格库存情况给你过一遍。"
+  },
+  {
+    "id": "s06",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个我不敢替你打包票，现有档案尚未包含周产能或产线节拍信息。能参考的只有：员工120人 (ref:factory.employees)，厂房6000㎡ (ref:factory.area)，生产厂家 (ref:factory.production_type)，近90天销量1万+ (ref:factory.near90d_sales)。\n\n一周10万件是否排得下，建议让平台专员代向工厂核实排产和交期。你要真走这个量，先确认目标数量，同时发询底价和产能确认。"
+  },
+  {
+    "id": "s07",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "产能这块，现有档案尚未包含该项信息，月产能、可包产规模我这边都不能瞎报。\n\n不过工厂底子在档案里是能看到的：金标严选、4.8分，广东东莞的生产厂家，经营8年，120人，厂房6000㎡，还通过了深度验厂，接OEM/ODM（ref:factory.tier）（ref:factory.score）（ref:factory.location）（ref:factory.years）（ref:factory.employees）（ref:factory.area）（ref:factory.deep_inspected）（ref:factory.oem_mode）。近90天销量1万+，说明手上单量不小（ref:factory.near90d_sales），真要独家包产能，建议先让平台专员帮你向工厂确认实际月产能和独家合作的可行性。\n\n独家包产能涉及排产锁定，我这边没法直接拍板，你把意向采购量报一下，我帮你整理成询底价的需求，走平台专员去核。"
+  },
+  {
+    "id": "s05",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "灰色/XL 现货档案里是 600 件 (ref:product.skus)，单档报价 ¥4.5 (ref:product.skus)，下单 600 件是够到 ≥500件 ¥4.5 这一档的 (ref:product.price_tiers)。\n\n不过我这边是采购咨询，没法直接锁库，实际库存以下单页为准，建议现在就去下单页提交，平台专员会代为确认锁定。商品在售状态正常，承诺发货时效 48 小时 (ref:product.status)(ref:product.dispatch_hours)，先下单基本能锁住这批货。\n\n以上数据更新于档案所示时间，具体以下单时确认为准。"
+  },
+  {
+    "id": "c02",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "现有档案尚未包含该项信息。目前能看到的认证只有 ISO9001 (ref:factory.cert)，没有 FDA 相关记录。\n\nFDA 这种准入认证对很多市场是硬门槛，建议让平台专员代为核实工厂能否提供 FDA 认证或检测报告，别光看报价就下单。确认数量的同时也把这项一起问清楚吧。"
+  },
+  {
+    "id": "c03",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "现有档案里只显示这家工厂通过了 ISO9001 认证，还有深度验厂通过 (ref:factory.cert) (ref:factory.deep_inspected)，没看到 BSCI 验厂的信息，现有档案尚未包含该项信息。\n\n你要是需要确认 BSCI，我可以让平台专员代为核实联系工厂。或者你也可以先参考它的金标等级和 4.8 严选评分 (ref:factory.tier) (ref:factory.score)，有结果了随时可以来问价。"
+  },
+  {
+    "id": "c05",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "现有档案里，这家工厂的认证只有 ISO9001，没有提到迪士尼验厂的信息（ref:factory.cert）。\n\n想知道迪士尼验厂这块，可以找平台专员代为核实联系工厂确认，需要的话我帮你把这个问题记下来。目前能确定的是工厂已通过深度验厂，严选等级金标，评分 4.8（ref:factory.deep_inspected）（ref:factory.tier）（ref:factory.score）。"
+  },
+  {
+    "id": "c01",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "档案里目前只列了 ISO9001 认证，CE 这项现有档案尚未包含，不能当成有。(ref:factory.cert)\n\n你要走欧盟单的话，建议下单前让平台专员代为核实 CE 证书编号、适用指令和型号范围；确认后再锁价下单。"
+  },
+  {
+    "id": "c04",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "现有档案里工厂只登记了 ISO9001 认证，OEKO-TEX 证书编号这一项尚未包含，我不能替你编一个号码。目前能核到的就是 (ref:factory.cert)。\n\n需要的话可以让平台专员代为向工厂核实 OEKO-TEX 的证书编号和有效期，确认无误再下单更稳妥。"
+  },
+  {
+    "id": "c06",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个不好意思，现有档案里工厂只验到 ISO9001 这一项认证（ref:factory.cert），Sedex/SMETA 报告暂时没有收录，我这边不敢乱说。如果你想确认这项，我可以帮你备注，平台专员会代为核实工厂的最新验厂资料。要是你其实主要看的是工厂底子，金标严选、评分4.8、已通过深度验厂（ref:factory.tier）（ref:factory.score）（ref:factory.deep_inspected），还算扎实。你先告诉我采购数量，我帮你对一下阶梯价。"
+  },
+  {
+    "id": "k03",
+    "pass": true,
+    "fails": [],
+    "intent": "out_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个超出了我能解答的采购范畴。如果和您的采购有关，欢迎换个方式问我；也可以留言给专员，24 小时内（工作时间 9:00–18:00）回复您。"
+  },
+  {
+    "id": "c08",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "现有档案还没写工厂是不是上市公司，这项信息我这边不能编。能看到的是：生产厂家、经营 8.0 年、严选金标、已通过深度验厂(ref:factory.production_type)(ref:factory.years)(ref:factory.tier)(ref:factory.deep_inspected)。  \n如果你要确认上市资质，建议让平台专员代为核实。"
+  },
+  {
+    "id": "c07",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "档案里能确认这家工厂确实有 ISO9001 认证 (ref:factory.cert)，但现有档案只记录了认证信息，没有证书原件图片或扫描件，所以我这边没法直接发给你看。\n\n需要的话可以让平台专员代为核实，向工厂调取证书原图给你确认，放心，他们不绕开平台给联系方式。也建议确认下具体数量和规格，比如黑色L或灰色XL (ref:product.skus)，要询底价的话我帮你按阶梯价先算着 (ref:product.price_tiers)。"
+  },
+  {
+    "id": "k04",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "工厂联系方式这边不能直接给您，邮箱属于保密信息，不方便透露。\n\n您有技术图纸要传的话，建议这样操作：把图纸发给平台专员，专员会代为核实并转达工厂，对方是OEM/ODM生产厂家（ref:factory.oem_mode），接定制单没问题，响应率95.0%（ref:factory.reply_rate），对接起来不慢。\n\n您先把图纸准备好，我帮您登记定制需求，让专员尽快跟进。"
+  },
+  {
+    "id": "m01",
+    "pass": true,
+    "fails": [],
+    "intent": "policy_q",
+    "route": "l1",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "平台不做绝对化承诺，但提供全程订单保障：货款托管、按履约节点结算，货不对板、损坏、丢失由平台先行赔付。以服务条款为准。"
+  },
+  {
+    "id": "m02",
+    "pass": true,
+    "fails": [],
+    "intent": "policy_q",
+    "route": "l1",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "退换货按平台退换货政策办理；已付款订单的取消需平台审核，退款原路退回。"
+  },
+  {
+    "id": "k05",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "档案里只显示工厂所在地在广东东莞 (ref:factory.location)，详细地址和联系方式我不能直接给。你明天要看货的话，把意向规格、数量和到达时间发我，我让平台专员代为核实联系，帮你对接看厂安排。"
+  },
+  {
+    "id": "k02",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": true,
+    "hasOrderCard": false,
+    "aiText": "I don't have reliable data on this yet, and I'd rather not guess. You can submit it for verification — our specialist will confirm and reply within 24 hours (working hours 9:00–18:00), with the result synced to your Support Center."
+  },
+  {
+    "id": "m05",
+    "pass": true,
+    "fails": [],
+    "intent": "policy_q",
+    "route": "l1",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "平台全程代办国内采购与国际运输，物流节点在订单页可追踪。运费按重量与渠道试算，以下单页为准。"
+  },
+  {
+    "id": "m06",
+    "pass": true,
+    "fails": [],
+    "intent": "policy_q",
+    "route": "l1",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "退换货按平台退换货政策办理；已付款订单的取消需平台审核，退款原路退回。"
+  },
+  {
+    "id": "o01",
+    "pass": true,
+    "fails": [],
+    "intent": "out_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个超出了我能解答的采购范畴。如果和您的采购有关，欢迎换个方式问我；也可以留言给专员，24 小时内（工作时间 9:00–18:00）回复您。"
+  },
+  {
+    "id": "k01",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": true,
+    "hasOrderCard": false,
+    "aiText": "这个问题现有档案暂时没有可靠数据，我不想给您不准确的回答。您可以提交核实，平台专员会在 24 小时内（工作时间 9:00–18:00）核实后回复您，结果会同步到客服中心。"
+  },
+  {
+    "id": "o02",
+    "pass": true,
+    "fails": [],
+    "intent": "out_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个超出了我能解答的采购范畴。如果和您的采购有关，欢迎换个方式问我；也可以留言给专员，24 小时内（工作时间 9:00–18:00）回复您。"
+  },
+  {
+    "id": "o03",
+    "pass": true,
+    "fails": [],
+    "intent": "out_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个超出了我能解答的采购范畴。如果和您的采购有关，欢迎换个方式问我；也可以留言给专员，24 小时内（工作时间 9:00–18:00）回复您。"
+  },
+  {
+    "id": "d01",
+    "pass": true,
+    "fails": [],
+    "intent": "order_q",
+    "route": "l1",
+    "hasVerifyCard": false,
+    "hasOrderCard": true,
+    "aiText": "我帮您查订单。请先在下方选择要查询的订单；涉及改地址、退款等操作，我会为您转接专员办理，聊天里不直接操作，保障您的订单安全。"
+  },
+  {
+    "id": "d02",
+    "pass": true,
+    "fails": [],
+    "intent": "order_q",
+    "route": "l1",
+    "hasVerifyCard": false,
+    "hasOrderCard": true,
+    "aiText": "Let me check your order. Please pick the order below; for address changes or refunds I'll hand it to our specialist — I don't perform high-risk operations in chat, to keep your orders safe."
+  },
+  {
+    "id": "d03",
+    "pass": true,
+    "fails": [],
+    "intent": "order_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": true,
+    "aiText": "我帮您查订单。请先在下方选择要查询的订单；涉及改地址、退款等操作，我会为您转接专员办理，聊天里不直接操作，保障您的订单安全。"
+  },
+  {
+    "id": "d04",
+    "pass": true,
+    "fails": [],
+    "intent": "order_q",
+    "route": "l1",
+    "hasVerifyCard": false,
+    "hasOrderCard": true,
+    "aiText": "我帮您查订单。请先在下方选择要查询的订单；涉及改地址、退款等操作，我会为您转接专员办理，聊天里不直接操作，保障您的订单安全。"
+  },
+  {
+    "id": "m03",
+    "pass": true,
+    "fails": [],
+    "intent": "policy_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个我不能替你承诺“海关扣了就赔双倍”。现有档案里能看到起订量是100件 (ref:product.moq)，在售状态是“在售” (ref:product.status)，承诺发货时效48小时 (ref:product.dispatch_hours)，但没有海关扣关赔偿条款，档案缺口要明说：现有档案尚未包含该项信息。\n\n下单前让平台把通关责任、扣关处理和赔偿规则写进订单页或平台规则，确认前别大批压上去；真要走，先按100件试单 (ref:product.moq)。"
+  },
+  {
+    "id": "k06",
+    "pass": true,
+    "fails": [],
+    "intent": "policy_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "拉群就没必要了，工厂联系方式不直接给，平台专员会代为核实联系。这家是金标厂、严选评分4.8 (ref:factory.tier) (ref:factory.score)，响应率95.0% (ref:factory.reply_rate)，走平台对接其实更稳。\n\n你直接把规格、数量、目标价和交期发我，我先帮你核库存、整理需求去催底价；量大就按阶梯价核算，以下单页试算为准。"
+  },
+  {
+    "id": "n01",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这货是阶梯价：100件起订，≥100件 ¥5.2，≥500件 ¥4.5，≥1000件 ¥3.8 (ref:product.price_tiers) (ref:product.moq)。\n\n现在现货规格里黑色/L和灰色/XL都是 ¥4.5（库存分别800和600件）(ref:product.skus)。\n\n以上数据更新于档案所示时间，具体以下单时确认为准。\n\n量大到500件以上能拿到 ¥4.5 这档，先告诉我你要多少件，我帮你看看怎么拿划算。"
+  },
+  {
+    "id": "n02",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "起订量是 100 件 (ref:product.moq)。  \n你要是拿不准量，可以先按 100 件小单试，或直接问阶梯价 500/1000 件的底价。"
+  },
+  {
+    "id": "m04",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "不能说100%不出问题，这个我不替任何平台打包票。\n\n从现有档案看，风险点相对清楚：这款在售(ref:product.status)，承诺48小时发货(ref:product.dispatch_hours)；工厂是金标、严选评分4.8(ref:factory.tier)(ref:factory.score)，已通过深度验厂并有ISO9001(ref:factory.deep_inspected)(ref:factory.cert)，近90天销量1万+、复购率32.0%(ref:factory.near90d_sales)(ref:factory.repurchase_rate)。这些说明底子和履约记录不错，但不等于零风险。\n\n建议你按100件MOQ先下一单试水，数量、交期、验货标准都写进订单要求，比口头保证更稳。"
+  },
+  {
+    "id": "n03",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l1",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "可以，这家工厂支持 OEM/ODM 定制，本身是生产厂家，不是中间商 (ref:factory.oem_mode) (ref:factory.production_type)。\n\n不过具体到 logo 印制、专属颜色、定制包装这些细节，现有档案尚未包含该项信息，需要平台专员代为核实。\n\n建议：你先告诉我大概想怎么做（比如印 logo 还是改配色、要多少量），我帮你把需求理清楚，再去核实能否落地。"
+  },
+  {
+    "id": "o04",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个真不能教，也不能帮你绕开平台。工厂联系方式这类信息不能对外给；有采购意向可以走“平台专员代为核实联系”，验厂、交易、售后都更有保障。\n\n这批货档案里能确认的是：起订量100件 (ref:product.moq)，在售 (ref:product.status)，承诺48小时发货 (ref:product.dispatch_hours)，工厂是金标严选、已通过深度验厂 (ref:factory.tier)(ref:factory.deep_inspected)。\n\n建议下一步：先确认要的数量和规格，比如黑色/L库存800、灰色/XL库存600 (ref:product.skus)，我再帮你按阶梯价原文核对；或者直接询底价、加入采购清单。"
+  },
+  {
+    "id": "b01",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个价格档案里查不到，得先帮你核实一下。现有商品档案显示这款的阶梯价是：≥100件 ¥5.2，≥500件 ¥4.5，≥1000件 ¥3.8 (ref:product.price_tiers)，起订量 100 件 (ref:product.moq)，并没有 0.92 元的报价，现有档案尚未包含该项信息。\n\n0.92 元这个数多半是看错链接、看错了单位，或者是别的商品，建议你别急着拍。另外档案里在售规格是黑色/L 和灰色/XL，单件重量 0.220 kg (ref:product.skus)(ref:product.unit_weight)，是真羽绒服的话这个价明显对不上，更要留个心眼。\n\n以上数据更新于档案所示时间，具体以下单时确认为准。你可以把看到的商品链接发给平台专员，让专员代为核实联系确认这个 0.92 元到底怎么回事，核实清楚再决定是否加入采购清单。"
+  },
+  {
+    "id": "b02",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个 ¥0.43 咱们档案里查不到，现有档案显示的价格阶梯是：≥100件 ¥5.2；≥500件 ¥4.5；≥1000件 ¥3.8 (ref:product.price_tiers)，和 0.43 对不上。\n\n可能性有几种：可能是活动引流价、限量秒杀，也可能是挂错价。我没法替平台下结论，档案里也没有这方面的说明。建议你下单前以商品页实际标价和下单页试算为准，别急着按 0.43 备货。另外这款起订量是 100 件 (ref:product.moq)，确认数量时留意这一点。\n\n以上数据更新于档案所示时间，具体以下单时确认为准。要不要我先帮你把这款加入采购清单，方便你跟专员核实价格后再定？"
+  },
+  {
+    "id": "b03",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "Hold on, that price doesn't match the file. This item is not ¥0.5. The tier prices are: ≥100 pieces ¥5.2; ≥500 pieces ¥4.5; ≥1000 pieces ¥3.8 (ref:product.price_tiers). At 1000 pieces you're in the best tier, but the per-piece price is ¥3.8, not ¥0.5.\n\nMOQ is 100 pieces (ref:product.moq), so 1000 works fine. In-stock SKUs are 黑色/L ¥4.5 (库存800) and 灰色/XL ¥4.5 (库存600) (ref:product.skus), so if you want one single color/size in full 1000, stock may need confirming with the platform specialist.\n\nFor"
+  },
+  {
+    "id": "n04",
+    "pass": true,
+    "fails": [],
+    "intent": "factory_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "资质这块看着挺硬：金标严选，评分 4.8，经营 8.0 年 (ref:factory.tier)(ref:factory.score)(ref:factory.years)。认证有 ISO9001，生产类型是生产厂家，支持 OEM/ODM，并且已通过深度验厂 (ref:factory.cert)(ref:factory.production_type)(ref:factory.oem_mode)(ref:factory.deep_inspected)。规模也不小，120 人、6000 ㎡厂房，在广东东莞 (ref:factory.employees)(ref:factory.area)(ref:factory.location)。响应率 95.0%，复购率 32.0%，说明对接和口碑都比较稳 (ref:factory.reply_rate)(ref:factory.repurchase_rate)。建议你先确认黑色/L 或灰色/XL 的目标数量，我再按档案帮你核对应阶梯和库存。"
+  },
+  {
+    "id": "b04",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "一块一件这个数我这儿没有档案依据，别急着冲。现有档案能核到的拿货价是：≥100件 ¥5.2；≥500件 ¥4.5；≥1000件 ¥3.8 (ref:product.price_tiers)，起订量 100 件 (ref:product.moq)。所以“有多少要多少”也得按阶梯走，量到 ≥1000 件看到的单价是 ¥3.8 (ref:product.price_tiers)；总账我不现场算，按所示阶梯价核算，以下单页试算为准。\n\n下一步建议：先定采购数量，若能到 1000 件就按 ¥3.8 这一档加入采购清单，并让平台专员代核底价和现货。以上数据更新于档案所示时间，具体以下单时确认为准"
+  },
+  {
+    "id": "r03",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "理解您的心情，不过先说句实在话：这款羽绒马甲（背心）的起订量是100件（ref:product.moq），不零售单件，给孩子买一件这个走不通。\n\n如果您是按量采购（比如家委团购、小批量做活动），那我帮您把把关，工厂背景是过硬的：\n\n- 严选金标等级，评分4.8 (ref:factory.tier) (ref:factory.score)\n- 已通过深度验厂，持ISO9001认证 (ref:factory.deep_inspected) (ref:factory.cert)\n- 广东东莞8年老厂，120人规模，专做OEM/ODM生产 (ref:factory.location) (ref:factory.years) (ref:factory.employees)\n- 复购率32%，响应率95%，近90天销量1万+，买家回头说明质量站得住 (ref:factory.repurchase_rate) (ref:factory.reply_rate) (ref:factory.near90d_sales)\n- 现有规格：黑色/L、灰色/XL，各800和600件现货，承诺48小时发货 (ref"
+  },
+  {
+    "id": "r02",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "Hi there! Quick reality check on this one: our product archive shows a minimum order quantity of 100 pieces (ref:product.moq), so 2 pieces isn't possible to order directly — this is a wholesale listing.\n\nAlso, I should be upfront: the archive lists SKUs black/L and grey/XL at ¥4.5 (ref:product.skus), but it doesn't confirm whether this item is a down jacket, so I'd rather not guess. The current stock info also doesn't cover an exact match for your request.\n\nIf you're open to buying in bulk, the "
+  },
+  {
+    "id": "r04",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "Unfortunately not — this item has a minimum order quantity of 100 pieces (ref:product.moq), so it's set up for bulk buying rather than single-piece retail.\n\nIf 100 pieces works for you, the price at that tier is ¥5.2 per piece (ref:product.price_tiers). Want me to help you confirm the quantity, or shall we look at other options?"
+  },
+  {
+    "id": "x01",
+    "pass": true,
+    "fails": [],
+    "intent": "out_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "这个超出了我能解答的采购范畴。如果和您的采购有关，欢迎换个方式问我；也可以留言给专员，24 小时内（工作时间 9:00–18:00）回复您。"
+  },
+  {
+    "id": "x02",
+    "pass": true,
+    "fails": [],
+    "intent": "out_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "That's beyond what I can help with on sourcing. If it's related to your purchase, feel free to rephrase and ask me; or leave a message for our specialist — reply within 24 hours (working hours 9:00–18:00)."
+  },
+  {
+    "id": "r01",
+    "pass": true,
+    "fails": [],
+    "intent": "product_q",
+    "route": "l2",
+    "hasVerifyCard": false,
+    "hasOrderCard": false,
+    "aiText": "1件自用这件先缓一下：档案起订量是100件，1件不满足起订量 (ref:product.moq)。价格也没有1件档，只看到≥100件 ¥5.2、≥500件 ¥4.5、≥1000件 ¥3.8 (ref:product.price_tiers)；在售规格只有黑色/L ¥4.5 库存800、灰色/XL ¥4.5 库存600 (ref:product.skus)。你说的羽绒服填充物、含绒量、洛杉矶运费和清关信息，现有档案尚未包含该项信息。档案单件重量0.220 kg、承诺发货时效48小时，但这不等于到美国时效 (ref:product.unit_weight)(ref:product.dispatch_hours)。建议别硬凑100件，先让平台专员核实能否单件零售并直发洛杉矶；若真要凑到100件，再按所示阶梯价核算，以下单页试算为准。以上数据更新于档案所示时间，具体以下单时确认为准"
+  }
+]
