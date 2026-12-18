@@ -37,7 +37,7 @@ import numpy as np
 import cv2
 
 TPL = np.load(str(ROOT / "db/wm_assets/tpl2.npy")).astype(np.float32)  # 1688.com 干净模板 26x138
-DET_SCALES = np.linspace(0.5, 2.0, 31)
+DET_SCALES = np.linspace(0.5, 2.0, 16)  # 12-19 提速：31→16 档（约1.9×），代价=边缘弱实例漏检率略升；两方向均安全（B更保守进卡/A类人工全复核），哨兵下次重启自动生效
 HIT_BAND = 0.33        # 候选收集下限（原 MANUAL_TH，置信带下沿）
 RECHECK_TH = 0.33      # 清洗后复检阈值
 AB_TH = 0.15           # A/B 分类阈值（骨架笔画 V<140 占比）
