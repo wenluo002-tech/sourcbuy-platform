@@ -72,6 +72,42 @@ console.log(`读取 ${rows.length} 行，DRY=${DRY ? 1 : 0}（${DRY ? "预演不
 const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 15000 });
 await client.connect();
 
+// ── 预飞检：9 个补采列 + 4 个历史漂移列必须存在（已拍板 schema，GitHub 17a29cf）──
+// gitee 分叉点在 17a29cf 之前，PG 库可能缺列；ADD COLUMN IF NOT EXISTS 幂等安全。
+// DRY=1 只检查不修改；DRY=0 自动补齐后再导入。
+const REQUIRED_COLUMNS = [
+  ["found_year", "VARCHAR(8)"],
+  ["service_score", "NUMERIC(3,1)"],
+  ["fans", "VARCHAR(16)"],
+  ["factory_auth", "VARCHAR(255)"],
+  ["factory_auth_org", "VARCHAR(32)"],
+  ["patent_count", "INTEGER"],
+  ["guoshang", "VARCHAR(16)"],
+  ["ranking_tags", "VARCHAR(255)"],
+  ["audit_checked_at", "TIMESTAMPTZ"],
+  ["seller_user_id", "VARCHAR(32)"],
+  ["cards_checked_at", "TIMESTAMPTZ"],
+  ["shopinfo_checked_at", "TIMESTAMPTZ"],
+  ["orders_30d", "INTEGER"],
+];
+const { rows: colRows } = await client.query(
+  `SELECT column_name FROM information_schema.columns WHERE table_name='factories'`);
+const have = new Set(colRows.map((r) => r.column_name));
+const missingCols = REQUIRED_COLUMNS.filter(([c]) => !have.has(c));
+if (missingCols.length) {
+  console.log(`缺列 ${missingCols.length} 个：${missingCols.map(([c]) => c).join(", ")}`);
+  if (DRY) {
+    console.log("DRY=1 不修改库；正式跑（DRY=0）会自动 ADD COLUMN IF NOT EXISTS 补齐");
+  } else {
+    for (const [c, t] of missingCols) {
+      await client.query(`ALTER TABLE factories ADD COLUMN IF NOT EXISTS ${c} ${t}`);
+      console.log(`  已补列 ${c} ${t}`);
+    }
+  }
+} else {
+  console.log("预飞检：13 列全部在位");
+}
+
 let written = 0, already = 0, unmatched = 0, mismatch = 0, formatSkipped = 0;
 const unmatchedList = [], mismatchList = [], formatList = [];
 
